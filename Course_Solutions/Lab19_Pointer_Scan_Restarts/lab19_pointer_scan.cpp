@@ -1,5 +1,5 @@
 // ============================================================================
-// [Lab 19] Pointer Scan Across Restarts (Tier E+ | Difficulty: 2.1/10)
+// [Lab 19] Pointer Scan Across Restarts (Tier E+ | Difficulty: 2.2/10)
 // ============================================================================
 // PURPOSE:
 //   Builds on Lab 18. Every start of this program lays the heap out differently,

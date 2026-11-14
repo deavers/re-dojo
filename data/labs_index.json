@@ -336,7 +336,7 @@
       "kind": "lab",
       "title": "Pointer scan через перезапуски",
       "tier": "E+",
-      "difficulty_raw": 2.1,
+      "difficulty_raw": 2.2,
       "status": "built",
       "prereqs": [
         "lab18"

@@ -1,4 +1,4 @@
-# Lab 19 — Pointer Scan Across Restarts (Tier E+ · 2.1)
+# Lab 19 — Pointer Scan Across Restarts (Tier E+ · 2.2)
 
 **Предпосылки:** Lab 18 (статический указатель, цепочка из трёх уровней).
 

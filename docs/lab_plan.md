@@ -69,7 +69,7 @@ harmony_bepinex (3), speedhack (2), archive_format (2), il2cpp_dump (2), emulato
 | 13 | lab04 | E · 1.8 | MultiLevel Pointers (есть) | lab03 | 3 указателя | QUEST |
 | 14 | cm02 | E · 1.9 | Mathematical Lock (есть) | cm01 | keygen | Ф |
 | 15 | lab18 | E+ · 2.0 | Синглтон с ленивой инициализацией | lab04 | статический указатель, объект позже | Т |
-| 16 | lab19 | E+ · 2.1 | Pointer scan через перезапуски | lab18 | ASLR; путь переживает 3 запуска | Ч |
+| 16 | lab19 | E+ · 2.2 | Pointer scan через перезапуски | lab18 | ASLR; путь переживает 3 запуска | Ч |
 | 17 | lab20 | E+ · 2.2 | STL в памяти | lab17 | vector, string SSO, map | Т·MSVC |
 | 18 | lab05 | E+ · 2.3 | Code Injection & NOP (есть) | lab04 | HW-брейкпоинт, NOP, `alloc` | QUEST |
 | 19 | lab21 | D- · 2.4 | Устойчивая AOB-сигнатура | lab05 | wildcard-ы; /O1 и /O2 | Ч |
