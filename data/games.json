@@ -1112,7 +1112,7 @@
       "exp": 350,
       "path": "Crackmes_and_CTF/10_Checksum_Serial/crackme10_checksum_serial.cpp",
       "prerequisite_text": "Python keygen",
-      "concept": "Rule-based serial with a per-run challenge block: reverse the rules, write a key generator",
+      "concept": "A serial that must contain a block printed by each run",
       "prerequisites": {
         "labs": [
           "cm02"
