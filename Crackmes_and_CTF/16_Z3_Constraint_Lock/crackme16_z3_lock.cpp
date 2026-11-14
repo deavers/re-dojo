@@ -1,13 +1,13 @@
 // ============================================================================
-// [Crackme 16] The Constraint Lock (Tier A | Difficulty: 6.6/10)
+// [Crackme 16] The Constraint Lock (Tier A- | Difficulty: 6.2/10)
 // ============================================================================
 // SKILLS LEARNED:
 //   Builds on Crackme 10 (rule-based serials). The key is four 64-bit numbers
-//   tied together by five constraints with wrap-around arithmetic. Enumerating
-//   a 64-bit component is out of reach, and a right shift before the
-//   multiplication mixes high bits into low ones, so solving bit by bit from
-//   the bottom does not work either. An SMT solver (Z3, bit-vectors) is the
-//   convenient tool: it finds the one key in well under a second.
+//   tied together by five constraints with wrap-around arithmetic. Plain
+//   enumeration of a 64-bit component is out of reach; a careful split of the
+//   constraints into 32-bit halves cuts the search to seconds, but describing
+//   the system to an SMT solver (Z3, bit-vectors) is the convenient route: it
+//   finds the one key in well under a second.
 //
 // Format: four 64-bit hex numbers, 16 digits each, joined by '-'
 // Exit codes: 0 accepted (flag printed), 1 a constraint failed, 2 wrong format,
@@ -85,7 +85,7 @@ bool CheckKey(const std::uint64_t k[4])
 int main()
 {
     std::cout << "====================================================================\n";
-    std::cout << "  [CRACKME 16 | TIER A] THE CONSTRAINT LOCK\n";
+    std::cout << "  [CRACKME 16 | TIER A-] THE CONSTRAINT LOCK\n";
     std::cout << "====================================================================\n";
     std::cout << "Enter the key (4 x 16 hex digits joined by '-'): ";
 
@@ -113,7 +113,7 @@ int main()
         canonical << (i ? "-" : "") << std::setw(16) << key[i];
     }
     std::cout << "\n********************************************************************\n";
-    std::cout << "  [CRACKME 16 SOLVED - TIER A CLEARED!]\n";
+    std::cout << "  [CRACKME 16 SOLVED - TIER A- CLEARED!]\n";
     std::cout << "  FLAG{" << canonical.str() << "}\n";
     std::cout << "********************************************************************\n";
     return 0;

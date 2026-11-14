@@ -1462,8 +1462,8 @@
       "order": 67,
       "kind": "crackme",
       "title": "Z3: первая система ограничений",
-      "tier": "A",
-      "difficulty_raw": 6.6,
+      "tier": "A-",
+      "difficulty_raw": 6.2,
       "status": "built",
       "prereqs": [
         "cm10",
