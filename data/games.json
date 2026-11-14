@@ -1039,7 +1039,7 @@
         {
           "level": 3,
           "kind": "near_spoiler",
-          "text": "В lab19_core.hpp стабильный путь такой: g_World +0x18 -> Registry, +0x08 -> list, +0x18 (элемент 3) -> герой, +0x2C = gold. Ловушки: lastSpawned на +0x10 и heroSnapshot на +0x20.",
+          "text": "В lab19_core.hpp стабильный путь такой: g_World +0x18 -> Registry, +0x08 -> list, +0x18 (элемент 3) -> герой, +0x2C = gold. Ловушки: lastSpawned на +0x10, heroSnapshot на +0x20 и список nearby с +0x28: путь через него верен только до следующей сборки мира.",
           "source": "my_notes",
           "refs": [
             "Course_Solutions/Lab19_Pointer_Scan_Restarts/lab19_core.hpp"

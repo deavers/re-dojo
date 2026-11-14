@@ -103,7 +103,7 @@ int main()
     }
     if (!CheckKey(key))
     {
-        std::cout << ">> [FAILED] At least one constraint does not hold. Ask a solver.\n";
+        std::cout << ">> [FAILED] The lock holds.\n";
         return 1;
     }
     std::ostringstream canonical;

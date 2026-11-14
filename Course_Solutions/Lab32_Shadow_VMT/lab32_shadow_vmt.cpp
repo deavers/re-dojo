@@ -62,7 +62,7 @@ static void PrintState()
 int main()
 {
     std::cout << "Select Training Mode:\n";
-    std::cout << "  [1] Apprentice Mode (Shows objects and vptr values)\n";
+    std::cout << "  [1] Apprentice Mode (Shows memory addresses on screen)\n";
     std::cout << "  [2] Hardcore Mode   (Hides addresses - find them yourself)\n> ";
     int mode = 1;
     if (!(std::cin >> mode))

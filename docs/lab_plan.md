@@ -124,13 +124,13 @@ harmony_bepinex (3), speedhack (2), archive_format (2), il2cpp_dump (2), emulato
 | 68 | lab56 | A · 6.7 | Мини-«UE»: вызов вроде ProcessEvent | lab47, lab48 | UFunction и параметры | Ф·W |
 | 69 | cm06 | A · 6.8 | Custom Stack VM (есть) | cm05 | стековая VM | Ф |
 | 70 | lab57 | A+ · 6.9 | Lua: метатаблицы и readonly-таблицы | lab53 | `__newindex`, rawset | Ф·W |
-| 71 | lab58 | A+ · 7.0 | .NET: своя обфускация переименованием | lab39 | имена по строкам и вызовам | Ф·N |
-| 72 | lab59 | A+ · 7.0 | Свой IL2CPP-подобный бинарь | lab47 | метаданные в отдельном файле | Ч |
-| 73 | lab10 | A+ · 7.2 | Integrity Boss (есть) | lab09 | CRC32 `.text` + XOR-RAM | QUEST·W |
-| 74 | lab60 | S- · 7.2 | Эмулятор: банки памяти и save-state | lab55, lab26 | адрес зависит от банка | Т |
-| 75 | lab61 | S- · 7.3 | Lua: свой luac-байткод | lab57, cm06 | разбор байткода | Ч |
-| 76 | lab62 | S- · 7.3 | Unity Mono, свой проект | lab40 | Mono Dissector | Ф·W·U |
-| 77 | cm17 | A+ · 6.9 | Регистровая VM | cm06 | регистры вместо стека | Ф |
+| 71 | cm17 | A+ · 6.9 | Регистровая VM | cm06 | регистры вместо стека | Ф |
+| 72 | lab58 | A+ · 7.0 | .NET: своя обфускация переименованием | lab39 | имена по строкам и вызовам | Ф·N |
+| 73 | lab59 | A+ · 7.0 | Свой IL2CPP-подобный бинарь | lab47 | метаданные в отдельном файле | Ч |
+| 74 | lab10 | A+ · 7.2 | Integrity Boss (есть) | lab09 | CRC32 `.text` + XOR-RAM | QUEST·W |
+| 75 | lab60 | S- · 7.2 | Эмулятор: банки памяти и save-state | lab55, lab26 | адрес зависит от банка | Т |
+| 76 | lab61 | S- · 7.3 | Lua: свой luac-байткод | lab57, cm06 | разбор байткода | Ч |
+| 77 | lab62 | S- · 7.3 | Unity Mono, свой проект | lab40 | Mono Dissector | Ф·W·U |
 | 78 | lab63 | S- · 7.5 | Unity IL2CPP, свой проект + Il2CppDumper | lab59, lab62 | GameAssembly + metadata | Ч·W·U |
 | 79 | lab64 | S · 7.6 | Плагин BepInEx/Harmony к своей Unity-игре | lab41, lab62 | загрузчик плагинов | Ч·W·U |
 | 80 | cm18 | S · 7.6 | Свой упаковщик: OEP, дамп, импорт | cm15, lab10 | распаковка своего exe | Ф·W |

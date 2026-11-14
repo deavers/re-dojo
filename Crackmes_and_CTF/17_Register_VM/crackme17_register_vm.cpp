@@ -164,7 +164,7 @@ int main()
     const int rc = RunVm(key);
     if (rc != 0)
     {
-        std::cout << ">> [FAILED] HALT_FAIL. Disassemble the bytecode and follow the registers.\n";
+        std::cout << ">> [FAILED] The machine rejects the key.\n";
         return rc;
     }
     std::cout << "\n********************************************************************\n";
