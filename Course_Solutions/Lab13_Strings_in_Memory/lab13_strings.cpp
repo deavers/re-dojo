@@ -38,10 +38,10 @@ static void PrintState()
     std::cout << "\n====================================================================\n";
     std::cout << "  [LAB 13 | TIER E--] THE HALL OF LEGENDS (Strings in Memory)\n";
     std::cout << "====================================================================\n";
-    std::cout << "   Hero name (UTF-16)        : " << lab13::NameAscii(g_Card);
+    std::cout << "   Hero name : " << lab13::NameAscii(g_Card);
     PrintAddress(&g_Card.heroName);
-    std::cout << "\n   Guild tag (length-prefix) : [" << lab13::TagAscii(g_Card) << "]";
-    PrintAddress(&g_Card.tagLength);
+    std::cout << "\n   Guild tag : [" << lab13::TagAscii(g_Card) << "]";
+    PrintAddress(&g_Card.guildTag);
     std::cout << "\n--------------------------------------------------------------------\n";
     std::cout << "  The Hall admits only DRAGONSLAYER of guild [DOJO].\n";
 }
@@ -122,7 +122,7 @@ int main()
         }
         if (choice == 9)
         {
-            std::cout << ">> The doorman shakes his head. Check how both texts are stored.\n";
+            std::cout << ">> The doorman shakes his head.\n";
         }
     }
 }
