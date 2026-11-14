@@ -103,11 +103,11 @@ int main()
         {
             if (g_Roster[0]->IsBribable() || g_Roster[1]->IsBribable())
             {
-                std::cout << ">> The Marshal notices that EVERY guard takes bribes. You patched the shared table.\n";
+                std::cout << ">> The Marshal notices: another guard takes bribes too.\n";
             }
             else
             {
-                std::cout << ">> The Captain refuses. His IsBribable() still answers false.\n";
+                std::cout << ">> The bribe is refused.\n";
             }
         }
     }
