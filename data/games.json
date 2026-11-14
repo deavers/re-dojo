@@ -1805,7 +1805,7 @@
       "exp": 1250,
       "path": "Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp",
       "prerequisite_text": "Rule-based serials, XOR",
-      "concept": "A system of coupled 64-bit constraints that only a solver handles in reasonable time",
+      "concept": "A key bound by five coupled 64-bit constraints",
       "prerequisites": {
         "labs": [
           "cm10",
@@ -1833,7 +1833,7 @@
         {
           "level": 2,
           "kind": "concept",
-          "text": "Одна часть ключа определяет остальные, но перебирать её — 2^64 вариантов, это нереально. Опиши систему решателю Z3: четыре BitVec ширины 64, сдвиг по кругу — RotateLeft, сдвиг вправо — LShR. Решение одно, Z3 находит его за доли секунды.",
+          "text": "Одна часть ключа определяет остальные, но её 2^64 вариантов не перебрать, а сдвиг вправо перед умножением подмешивает старшие биты в младшие, так что и подбор по битам снизу вверх не сходится. Удобнее всего описать систему решателю Z3: четыре BitVec ширины 64, сдвиг по кругу — RotateLeft, сдвиг вправо — LShR. Решение одно, Z3 находит его за доли секунды.",
           "source": "my_notes",
           "refs": [
             "Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp"
@@ -1842,7 +1842,7 @@
         {
           "level": 3,
           "kind": "near_spoiler",
-          "text": "В crackme16_z3_lock.cpp: a + b == kK1, (a ^ c) == kK2, Rotl(b, 23) + d == kK3, ((c * kGolden) ^ d) == kK4, (a & 0xFFFFFFFFULL) * 3ULL + (d >> 32) == kK5. Ответ — a-b-c-d в hex по 16 цифр.",
+          "text": "В crackme16_z3_lock.cpp: a + b == kK1, (a ^ c) == kK2, Rotl(b, 23) + d == kK3, (((c ^ (c >> 17)) * kGolden) ^ d) == kK4, (a & 0xFFFFFFFFULL) * 3ULL + (d >> 32) == kK5. Ответ — a-b-c-d в hex по 16 цифр.",
           "source": "my_notes",
           "refs": [
             "Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp"

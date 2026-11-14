@@ -1,8 +1,12 @@
 """[Crackme 16] Reference solution (SPOILER): describe the five constraints to Z3 and let it find the key.
 
 Needs z3-solver. The constants are read from crackme16_z3_lock.cpp - no key here.
-Four 64-bit unknowns: one component still determines the others, but that is a search over 2^64 values
-(at the review's measured 2^32 keys / 169 s that is ~23,000 years); Z3 solves the system in well under a second.
+Four 64-bit unknowns: one component still determines the others, but that is a search over 2^64 values.
+Lifting the key bit by bit from the bottom (guess the 23 high bits of b that the rotation brings down, then fix
+one bit of a per step) broke the previous version in about 2 s; the xorshift (c ^ (c >> 17)) before the
+multiplication makes low bits depend on bits 17 places higher, so that search now finds nothing and a lifting
+attack would have to guess about 47 bits (~2^47 steps, years on one core). Z3 solves the system in well under
+a second.
 """
 import re
 from pathlib import Path
@@ -25,7 +29,7 @@ def holds(key: tuple[int, int, int, int]) -> list[bool]:
     a, b, c, d = key
     rot = ((b << 23) | (b >> (BITS - 23))) & m
     return [(a + b) & m == k["kK1"], a ^ c == k["kK2"], (rot + d) & m == k["kK3"],
-            ((c * k["kGolden"]) & m) ^ d == k["kK4"], ((a & 0xFFFFFFFF) * 3 + (d >> 32)) & m == k["kK5"]]
+            (((c ^ (c >> 17)) * k["kGolden"]) & m) ^ d == k["kK4"], ((a & 0xFFFFFFFF) * 3 + (d >> 32)) & m == k["kK5"]]
 
 
 def solve(skip_mul: bool = False, avoid: tuple[int, int, int, int] | None = None) -> tuple[int, int, int, int]:
@@ -36,7 +40,7 @@ def solve(skip_mul: bool = False, avoid: tuple[int, int, int, int] | None = None
         a + b == k["kK1"],
         a ^ c == k["kK2"],
         z3.RotateLeft(b, 23) + d == k["kK3"],
-        (c * k["kGolden"]) ^ d == k["kK4"],
+        ((c ^ z3.LShR(c, 17)) * k["kGolden"]) ^ d == k["kK4"],
         (a & 0xFFFFFFFF) * 3 + z3.LShR(d, 32) == k["kK5"],
     ]
     s = z3.Solver()

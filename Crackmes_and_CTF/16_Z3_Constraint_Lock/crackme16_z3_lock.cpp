@@ -3,9 +3,11 @@
 // ============================================================================
 // SKILLS LEARNED:
 //   Builds on Crackme 10 (rule-based serials). The key is four 64-bit numbers
-//   tied together by five constraints with wrap-around arithmetic. Brute force
-//   over 64-bit values is hopeless; describe the constraints to an SMT solver
-//   (Z3, bit-vectors) and let it find the one key that satisfies all of them.
+//   tied together by five constraints with wrap-around arithmetic. Enumerating
+//   a 64-bit component is out of reach, and a right shift before the
+//   multiplication mixes high bits into low ones, so solving bit by bit from
+//   the bottom does not work either. An SMT solver (Z3, bit-vectors) is the
+//   convenient tool: it finds the one key in well under a second.
 //
 // Format: four 64-bit hex numbers, 16 digits each, joined by '-'
 // Exit codes: 0 accepted (flag printed), 1 a constraint failed, 2 wrong format,
@@ -24,7 +26,7 @@ namespace
 constexpr std::uint64_t kK1 = 0x8B7E0CF748717711ULL;
 constexpr std::uint64_t kK2 = 0xEB7C866297A4BF22ULL;
 constexpr std::uint64_t kK3 = 0x6978DCC798EA2514ULL;
-constexpr std::uint64_t kK4 = 0x98EFAED7EA37181BULL;
+constexpr std::uint64_t kK4 = 0xB9E64C6AECDEC503ULL;
 constexpr std::uint64_t kK5 = 0x0000000137A5519BULL;
 constexpr std::uint64_t kGolden = 0x9E3779B97F4A7C15ULL;
 constexpr std::size_t kDigits = 16;
@@ -74,7 +76,7 @@ bool CheckKey(const std::uint64_t k[4])
     return a + b == kK1                                       // 1. wrap-around addition
            && (a ^ c) == kK2                                  // 2. XOR
            && Rotl(b, 23) + d == kK3                          // 3. rotation, then addition
-           && ((c * kGolden) ^ d) == kK4                      // 4. multiplication modulo 2^64, then XOR
+           && (((c ^ (c >> 17)) * kGolden) ^ d) == kK4        // 4. xorshift, multiplication mod 2^64, XOR
            && (a & 0xFFFFFFFFULL) * 3ULL + (d >> 32) == kK5;  // 5. masked mix
 }
 
