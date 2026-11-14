@@ -115,12 +115,12 @@ harmony_bepinex (3), speedhack (2), archive_format (2), il2cpp_dump (2), emulato
 | 59 | lab49 | A- · 6.0 | Detour-хук вручную | lab48 | пролог, трамплин | Т·W |
 | 60 | lab50 | A- · 6.1 | MinHook: несколько хуков и снятие | lab49 | чистое снятие | Ф·W |
 | 61 | lab51 | A- · 6.2 | Оверлей: хук своего Present-интерфейса | lab50, lab32 | VMT + detour | Ф·W |
-| 62 | lab52 | A- · 6.3 | Встроенная Lua 5.4: lua_State | lab09, lab17 | стек, глобалы | Ф·W |
-| 63 | lab53 | A · 6.4 | Вызов Lua из DLL | lab52, lab50 | luaL_dostring | Ф·W |
-| 64 | cm15 | A · 6.4 | Анти-отладка через TLS callback | cm05 | код до main | Ф·W |
-| 65 | lab54 | A · 6.5 | Свой эмулятор: гостевая RAM | lab18, lab24 | гость → хост | Т |
-| 66 | lab55 | A · 6.6 | Гость с big-endian | lab54 | порядок байт | Т |
-| 67 | cm16 | A- · 6.2 | Z3: первая система ограничений | cm10, cm13 | подготовка к CM08 | Ф |
+| 62 | cm16 | A- · 6.2 | Z3: первая система ограничений | cm10, cm13 | подготовка к CM08 | Ф |
+| 63 | lab52 | A- · 6.3 | Встроенная Lua 5.4: lua_State | lab09, lab17 | стек, глобалы | Ф·W |
+| 64 | lab53 | A · 6.4 | Вызов Lua из DLL | lab52, lab50 | luaL_dostring | Ф·W |
+| 65 | cm15 | A · 6.4 | Анти-отладка через TLS callback | cm05 | код до main | Ф·W |
+| 66 | lab54 | A · 6.5 | Свой эмулятор: гостевая RAM | lab18, lab24 | гость → хост | Т |
+| 67 | lab55 | A · 6.6 | Гость с big-endian | lab54 | порядок байт | Т |
 | 68 | lab56 | A · 6.7 | Мини-«UE»: вызов вроде ProcessEvent | lab47, lab48 | UFunction и параметры | Ф·W |
 | 69 | cm06 | A · 6.8 | Custom Stack VM (есть) | cm05 | стековая VM | Ф |
 | 70 | lab57 | A+ · 6.9 | Lua: метатаблицы и readonly-таблицы | lab53 | `__newindex`, rawset | Ф·W |
