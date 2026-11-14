@@ -124,3 +124,6 @@ dojo_add_lab(ID lab26 TARGET lab26_save_ledger DIR Course_Solutions/Lab26_Save_L
 dojo_add_lab(ID lab36 TARGET lab36_pak_archive DIR Course_Solutions/Lab36_Pak_Archive
              SOURCE   Course_Solutions/Lab36_Pak_Archive/lab36_pak_archive.cpp
              SELFTEST Course_Solutions/Lab36_Pak_Archive/check/lab36_selftest.cpp)
+dojo_add_lab(ID lab42 TARGET lab42_view_matrix DIR Course_Solutions/Lab42_View_Matrix
+             SOURCE   Course_Solutions/Lab42_View_Matrix/lab42_view_matrix.cpp
+             SELFTEST Course_Solutions/Lab42_View_Matrix/check/lab42_selftest.cpp)

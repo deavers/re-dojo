@@ -1063,7 +1063,7 @@
       "title": "ViewMatrix в памяти своего софт-рендера",
       "tier": "B-",
       "difficulty_raw": 5.1,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "lab08"
       ],

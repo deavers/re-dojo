@@ -1644,6 +1644,77 @@
       }
     },
     {
+      "id": "lab42",
+      "kind": "lab",
+      "label": "Lab 42",
+      "title": "View Matrix",
+      "tier": "B-",
+      "difficulty_raw": 5.1,
+      "difficulty": 3,
+      "exp": 770,
+      "path": "Course_Solutions/Lab42_View_Matrix/lab42_view_matrix.cpp",
+      "prerequisite_text": "WorldToScreen",
+      "concept": "Marking a creature the renderer never draws",
+      "prerequisites": {
+        "labs": [
+          "lab08"
+        ],
+        "games": [],
+        "source": "derived"
+      },
+      "notes": [
+        {
+          "path": "Course_Solutions/Lab42_View_Matrix/lab42_view_matrix.cpp",
+          "kind": "lab_source"
+        },
+        {
+          "path": "Course_Solutions/Lab42_View_Matrix/lab42_core.hpp",
+          "kind": "lab_source"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Камеры в памяти нет — только матрица, которой рендер проецирует. Ищи рядом с размером экрана блок из 16 float. Проверяй себя на фонарях: экран показывает, куда рендер их нарисовал, и твоя формула должна давать те же числа, прежде чем ставить маркер на Тень.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab42_View_Matrix/lab42_view_matrix.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "16 float матрицы лежат либо по строкам, либо по столбцам — фонари покажут, какой порядок верный. Проекция: clip = M * (x, y, z, 1), деление на w, затем перевод в пиксели с началом в левом верхнем углу (y растёт вниз). Маркер хранит x, y и глубину — это сам w. Тень — сущность, которую рендер не рисует.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab42_View_Matrix/lab42_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab42_core.hpp: viewProj на +0x10, column-major (строка r, столбец c — индекс c * 4 + r); сущности с +0x60 по 0x20, позиция на +0x08, kind 2 — Тень. screenX = (ndc.x + 1) / 2 * width, screenY = (1 - ndc.y) / 2 * height. Маркер — overlay на +0x50: x, y, depth на +0x08 = clip.w, shown на +0x0C = 1.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab42_View_Matrix/lab42_core.hpp"
+          ]
+        }
+      ],
+      "hints_status": "draft",
+      "safety": {
+        "restricted": false
+      },
+      "check": "selftest",
+      "platform": {
+        "windows_only": false,
+        "msvc_only": false,
+        "needs_unity": false,
+        "needs_dotnet": false
+      },
+      "hints_batch": "labs_01.json"
+    },
+    {
       "id": "cm05",
       "kind": "crackme",
       "label": "CM 05",
@@ -3097,7 +3168,8 @@
         "labs": [
           "lab01",
           "lab11",
-          "lab08"
+          "lab08",
+          "lab42"
         ],
         "games": [],
         "source": "derived"
@@ -3182,7 +3254,8 @@
         "labs": [
           "lab02",
           "lab12",
-          "lab08"
+          "lab08",
+          "lab42"
         ],
         "games": [],
         "source": "derived"
@@ -10090,6 +10163,7 @@
       "prerequisites": {
         "labs": [
           "lab08",
+          "lab42",
           "lab52"
         ],
         "games": [],

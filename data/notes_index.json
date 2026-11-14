@@ -204,6 +204,12 @@
         "path": "Course_Solutions/Lab36_Pak_Archive/lab36_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "lab42": [
+      {
+        "path": "Course_Solutions/Lab42_View_Matrix/lab42_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }
