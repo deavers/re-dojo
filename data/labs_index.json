@@ -866,7 +866,7 @@
       "title": "Архив .pak: оглавление + XOR",
       "tier": "C",
       "difficulty_raw": 4.3,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "lab26",
         "cm04"

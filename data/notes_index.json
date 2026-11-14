@@ -198,6 +198,12 @@
         "path": "Course_Solutions/Lab26_Save_Ledger/lab26_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "lab36": [
+      {
+        "path": "Course_Solutions/Lab36_Pak_Archive/lab36_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }
