@@ -39,12 +39,22 @@ struct PackedLoot
 };
 #pragma pack(pop)
 
+// What the screen shows: rounded display values the game rebuilds from the real fields every turn.
+// Writing here changes only the picture, never the hero.
+struct Hud
+{
+    std::int32_t critPercent; // Hud +0x00  crit * 100, rounded
+    std::int32_t condition;   // Hud +0x04  durability as a percentage of kDurabilityFull
+    std::int32_t lootSilver;  // Hud +0x08  loot gold * 10, rounded down to thousands
+};
+
 struct Hero
 {
     std::uint32_t id; // Hero +0x00
     Stats stats;      // Hero +0x08  (8-aligned because of the double inside)
     Armor armor;      // Hero +0x20
     PackedLoot loot;  // Hero +0x28
+    Hud hud;          // Hero +0x30  display cache
 };
 
 static_assert(offsetof(Stats, crit) == 0x10, "Stats.crit offset");
@@ -56,18 +66,28 @@ static_assert(sizeof(PackedLoot) == 0x07, "PackedLoot size");
 static_assert(offsetof(Hero, stats) == 0x08, "Hero.stats offset");
 static_assert(offsetof(Hero, armor) == 0x20, "Hero.armor offset");
 static_assert(offsetof(Hero, loot) == 0x28, "Hero.loot offset");
-static_assert(sizeof(Hero) == 0x30, "Hero size");
+static_assert(offsetof(Hero, hud) == 0x30, "Hero.hud offset");
+static_assert(sizeof(Hero) == 0x40, "Hero size");
 // Absolute offsets inside g_Hero: crit +0x18, durability +0x22, loot gold +0x29.
 
-// Legend requirements: crit exactly 1.0 (training stops at 0.5), armor durability exactly 9999 (repairs stop
-// at 2000), loot gold value exactly 1000000 (the appraiser never changes it).
+// Legend requirements: crit exactly 1.0, armor durability exactly 9999, loot gold value exactly 1000000.
+// No action in the game changes these fields; the target randomises them at start (the screen shows only
+// the rounded display cache), so neither a scan for a number on screen nor one from this file finds them.
 constexpr double kCritGoal = 1.0;
 constexpr std::uint16_t kDurabilityGoal = 9999;
 constexpr std::uint32_t kLootGoal = 1000000;
-constexpr double kCritCap = 0.5;
-constexpr std::uint16_t kDurabilityCap = 2000;
+constexpr std::int32_t kDurabilityFull = 2000;
 
-inline Hero g_Hero = {7, {3, 14, 9, 0.05}, {2, 640, 0}, {1, 120, 2}};
+inline Hero g_Hero = {7, {3, 14, 9, 0.05}, {2, 640, 3}, {1, 120, 2}, {}};
+
+// Rebuilds the display cache from the real fields (the target calls it before every frame).
+inline void RefreshHud(Hero& h)
+{
+    const std::uint32_t lootGold = h.loot.goldValue;
+    h.hud.critPercent = static_cast<std::int32_t>(h.stats.crit * 100.0 + 0.5);
+    h.hud.condition = static_cast<std::int32_t>(h.armor.durability) * 100 / kDurabilityFull;
+    h.hud.lootSilver = static_cast<std::int32_t>(lootGold / 100U * 1000U);
+}
 
 inline bool CheckWin(const Hero& h)
 {
