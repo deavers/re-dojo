@@ -5,6 +5,8 @@
 // order, sizes and junk allocations in between), so the hero's address changes every time. Only the
 // path from the static object g_World survives a rebuild. Two decoys look right on screen: a mob
 // whose gold mirrors the hero's every turn, and a snapshot copy of the hero refreshed every turn.
+// A third decoy is a real path to the hero's gold: the nearby list inside g_World holds the hero in
+// a different slot after every rebuild, so that path works in the current run only.
 // ============================================================================
 #pragma once
 
@@ -49,6 +51,7 @@ struct World
     Entity* lastSpawned;  // +0x10  decoy: a mob whose gold mirrors the hero's every turn
     Registry* registry;   // +0x18  the stable path
     Entity* heroSnapshot; // +0x20  decoy: a copy of the hero, refreshed every turn
+    Entity* nearby[8];    // +0x28  decoy: all entities in a new order every rebuild (hero never in the same slot)
 };
 
 static_assert(sizeof(void*) == 8, "the reference offsets assume a 64-bit build");
@@ -57,6 +60,8 @@ static_assert(sizeof(Entity) == 0x30, "Entity size");
 static_assert(offsetof(Registry, list) == 0x08, "list offset");
 static_assert(offsetof(World, registry) == 0x18, "registry offset");
 static_assert(offsetof(World, heroSnapshot) == 0x20, "snapshot offset");
+static_assert(offsetof(World, nearby) == 0x28, "nearby offset");
+static_assert(sizeof(World) == 0x68, "World size");
 
 // Stable path: g_World +0x18 -> Registry, +0x08 -> list, +0x18 (= 3 * 8) -> hero, +0x2C = gold.
 constexpr std::size_t kHeroIndex = 3;
@@ -65,6 +70,7 @@ constexpr std::size_t kMaxOffsets = 8;
 constexpr int kRebuilds = 3;
 
 inline World g_World{};
+inline std::uint32_t g_NearbyHeroSlot = kEntityCount; // hero's slot in nearby after the last build (none yet)
 inline std::vector<void*> g_Junk; // junk allocations that shift the heap layout (never freed)
 
 // Small own PRNG (xorshift32): no dependence on a standard library's distributions.
@@ -123,6 +129,33 @@ inline void BuildWorld(std::uint32_t seed)
     g_World.registry = reg;
     g_World.lastSpawned = reg->list[mob];
     g_World.heroSnapshot = new Entity(*reg->list[kHeroIndex]);
+
+    // nearby: a fresh order of all entities; the hero always lands in a slot other than last time.
+    std::array<std::uint32_t, kEntityCount> shuffled = {0, 1, 2, 3, 4, 5, 6, 7};
+    for (std::uint32_t i = kEntityCount - 1; i > 0; --i)
+    {
+        const std::uint32_t j = rng.Next() % (i + 1);
+        const std::uint32_t t = shuffled[i];
+        shuffled[i] = shuffled[j];
+        shuffled[j] = t;
+    }
+    std::uint32_t heroSlot = 0;
+    while (shuffled[heroSlot] != kHeroIndex)
+    {
+        ++heroSlot;
+    }
+    if (heroSlot == g_NearbyHeroSlot)
+    {
+        const std::uint32_t other = (heroSlot + 1) % kEntityCount;
+        shuffled[heroSlot] = shuffled[other];
+        shuffled[other] = static_cast<std::uint32_t>(kHeroIndex);
+        heroSlot = other;
+    }
+    for (std::uint32_t i = 0; i < kEntityCount; ++i)
+    {
+        g_World.nearby[i] = reg->list[shuffled[i]];
+    }
+    g_NearbyHeroSlot = heroSlot;
 }
 
 // One game turn: both decoys follow the hero, so on screen they look exactly like it.

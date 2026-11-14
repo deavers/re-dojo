@@ -107,7 +107,7 @@ int main()
         }
         if (choice == 5)
         {
-            std::cout << "Offsets, e.g. 0x10 0x2C: ";
+            std::cout << "Offsets, e.g. 0x100 0x8 0x4: ";
             std::string line;
             std::cin >> std::ws;
             if (!std::getline(std::cin, line))
