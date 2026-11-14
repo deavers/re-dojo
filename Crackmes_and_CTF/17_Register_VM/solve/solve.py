@@ -1,20 +1,22 @@
 """[Crackme 17] Reference solution (SPOILER): dump the bytecode, disassemble it, invert the checks.
 
 The program is read from kProgram in crackme17_register_vm.cpp (in a real binary: dump the array from .rdata).
-Each check is  r0 = input[i]; r0 ^= k; r0 += acc; compare with e  ->  input[i] = (e - acc) ^ k, and then the
-accumulator absorbs the character: acc = ((acc + input[i]) * 2) ^ input[i]. acc is never reset to a constant, so
-character i can only be recovered after characters 0 .. i-1 (taking acc = previous e gives values above 255).
+Each check is  r0 = input[i]; r0 ^= k; r0 += acc; r0 ^= e; err |= r0  -> r0 must be 0, so input[i] = (e - acc) ^ k,
+and then the accumulator absorbs the character: acc = ((acc + input[i]) * 2) ^ input[i]. acc is never reset to a
+constant, so character i can only be recovered after characters 0 .. i-1. There is no early exit: every block
+runs, the errors are OR-ed into one register and the single verdict (err == 0) comes at the end.
 The solver does not hard-code that: it tracks which register holds a value derived from an input byte,
-records the operations applied to it, inverts them at the compare, and from then on uses the recovered byte
-as a concrete value, so the accumulator stays concrete along the chain.
+records the operations applied to it, and when such a value is OR-ed into another register it solves
+"value == 0" by inverting the recorded operations. From then on it uses the recovered byte as a concrete
+value, so the accumulator stays concrete along the chain.
 """
 import re
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "crackme17_register_vm.cpp"
-NAMES = {0x10: "LDI", 0x11: "LDB", 0x20: "ADD", 0x21: "XOR", 0x24: "MOV", 0x30: "CMP", 0x31: "JNE",
+NAMES = {0x10: "LDI", 0x11: "LDB", 0x20: "ADD", 0x21: "XOR", 0x22: "OR", 0x24: "MOV", 0x30: "CMP", 0x31: "JNE",
          0x40: "HALT_OK", 0x41: "HALT_FAIL"}
-SIZE = {0x10: 6, 0x11: 3, 0x20: 3, 0x21: 3, 0x24: 3, 0x30: 3, 0x31: 3, 0x40: 1, 0x41: 1}
+SIZE = {0x10: 6, 0x11: 3, 0x20: 3, 0x21: 3, 0x22: 3, 0x24: 3, 0x30: 3, 0x31: 3, 0x40: 1, 0x41: 1}
 MASK = 0xFFFFFFFF
 
 
@@ -39,7 +41,7 @@ def disassemble(code: list[int]) -> list[tuple[int, str, list[int]]]:
 
 
 def key() -> str:
-    regs: dict[int, object] = {}  # register -> int constant, or ("sym", index, [ops])
+    regs: dict[int, object] = {r: 0 for r in range(4)}  # register -> int constant, or ("sym", index, [ops])
     solved: dict[int, int] = {}
     for _, name, a in disassemble(program()):
         if name == "LDI":
@@ -56,13 +58,21 @@ def key() -> str:
                 regs[a[0]] = (dst ^ src) if name == "XOR" else (dst + src) & MASK
         elif name == "MOV":
             regs[a[0]] = regs[a[1]]
+        elif name == "OR":
+            dst, src = regs[a[0]], regs[a[1]]
+            if isinstance(src, tuple):
+                value = 0                               # err |= r: the key is right only if r == 0
+                for op, c in reversed(src[2]):          # invert the recorded operations
+                    value = (value ^ c) if op == "XOR" else (value - c) & MASK
+                solved[src[1]] = value
+                regs[a[1]] = 0
+            elif isinstance(dst, tuple):
+                raise ValueError("OR into an unknown value: not a pattern this solver inverts")
+            else:
+                regs[a[0]] = dst | src
         elif name == "CMP":
-            sym, target = regs[a[0]], regs[a[1]]
-            value = target
-            for op, c in reversed(sym[2]):          # invert the recorded operations
-                value = (value ^ c) if op == "XOR" else (value - c) & MASK
-            solved[sym[1]] = value
-            regs[a[0]] = target                     # after a passing compare the register equals the target
+            if isinstance(regs[a[0]], tuple) or isinstance(regs[a[1]], tuple):
+                raise ValueError("compare on an unknown value: not a pattern this solver inverts")
     return "".join(chr(solved[i]) for i in sorted(solved))
 
 
