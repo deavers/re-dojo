@@ -38,13 +38,13 @@ static void PrintState()
     std::cout << "\n====================================================================\n";
     std::cout << "  [LAB 11 | TIER F-] THE CURSED VAULT (Integer Widths & Signedness)\n";
     std::cout << "====================================================================\n";
-    std::cout << "   Morale  (1 byte, signed)   : " << static_cast<int>(g_Treasury.morale);
+    std::cout << "   Morale  : " << static_cast<int>(g_Treasury.morale);
     PrintAddress(&g_Treasury.morale);
-    std::cout << "\n   Potions (1 byte, unsigned) : " << static_cast<int>(g_Treasury.potions);
+    std::cout << "\n   Potions : " << static_cast<int>(g_Treasury.potions);
     PrintAddress(&g_Treasury.potions);
-    std::cout << "\n   Arrows  (2 bytes, unsigned): " << g_Treasury.arrows;
+    std::cout << "\n   Arrows  : " << g_Treasury.arrows;
     PrintAddress(&g_Treasury.arrows);
-    std::cout << "\n   Gold    (8 bytes, signed)  : " << g_Treasury.gold;
+    std::cout << "\n   Gold    : " << g_Treasury.gold;
     PrintAddress(&g_Treasury.gold);
     std::cout << "\n--------------------------------------------------------------------\n";
     std::cout << "  Vault needs: Morale = -100, Arrows = 65535, Gold = 5,000,000,000, Potions <= 3\n";
@@ -67,8 +67,8 @@ int main()
         PrintState();
         std::cout << "Actions:\n";
         std::cout << "  [1] Sell a potion          (+250 Gold, -1 Potion)\n";
-        std::cout << "  [2] Shoot an arrow         (-1 Arrow - nobody checks for zero!)\n";
-        std::cout << "  [3] Rest at the campfire   (+10 Morale, stored in one signed byte)\n";
+        std::cout << "  [2] Shoot an arrow         (-1 Arrow)\n";
+        std::cout << "  [3] Rest at the campfire   (+10 Morale)\n";
         std::cout << "  [4] Hear grim news         (-1 Morale)\n";
         std::cout << "  [9] Knock on the Cursed Vault\n";
         std::cout << "  [0] Quit\n> ";
@@ -111,7 +111,7 @@ int main()
         }
         if (choice == 9)
         {
-            std::cout << ">> The Vault stays shut. Check every requirement and its size in bytes.\n";
+            std::cout << ">> The Vault stays shut.\n";
         }
     }
 }
