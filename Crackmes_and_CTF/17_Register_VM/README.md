@@ -1,4 +1,4 @@
-# CM 17 — The Register Machine (Tier S- · 7.4)
+# CM 17 — The Register Machine (Tier A+ · 6.9)
 
 **Предпосылки:** CM 06 (стековая VM, свой дизассемблер).
 

@@ -1686,8 +1686,8 @@
       "order": 77,
       "kind": "crackme",
       "title": "Регистровая VM",
-      "tier": "S-",
-      "difficulty_raw": 7.4,
+      "tier": "A+",
+      "difficulty_raw": 6.9,
       "status": "built",
       "prereqs": [
         "cm06"

@@ -1,9 +1,12 @@
 """[Crackme 17] Reference solution (SPOILER): dump the bytecode, disassemble it, invert the checks.
 
 The program is read from kProgram in crackme17_register_vm.cpp (in a real binary: dump the array from .rdata).
-Each check is  r0 = input[i]; r0 ^= k; r0 += acc; compare with e; acc = r0  ->  input[i] = (e - acc) ^ k.
+Each check is  r0 = input[i]; r0 ^= k; r0 += acc; compare with e  ->  input[i] = (e - acc) ^ k, and then the
+accumulator absorbs the character: acc = ((acc + input[i]) * 2) ^ input[i]. acc is never reset to a constant, so
+character i can only be recovered after characters 0 .. i-1 (taking acc = previous e gives values above 255).
 The solver does not hard-code that: it tracks which register holds a value derived from an input byte,
-records the operations applied to it, and inverts them at the compare.
+records the operations applied to it, inverts them at the compare, and from then on uses the recovered byte
+as a concrete value, so the accumulator stays concrete along the chain.
 """
 import re
 from pathlib import Path
@@ -42,9 +45,11 @@ def key() -> str:
         if name == "LDI":
             regs[a[0]] = a[1]
         elif name == "LDB":
-            regs[a[0]] = ("sym", a[1], [])
+            regs[a[0]] = solved[a[1]] if a[1] in solved else ("sym", a[1], [])
         elif name in ("XOR", "ADD"):
             dst, src = regs[a[0]], regs[a[1]]
+            if isinstance(src, tuple):
+                raise ValueError("two unknown input bytes in one operation: not a pattern this solver inverts")
             if isinstance(dst, tuple):
                 dst[2].append((name, src))
             else:

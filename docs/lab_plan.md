@@ -130,7 +130,7 @@ harmony_bepinex (3), speedhack (2), archive_format (2), il2cpp_dump (2), emulato
 | 74 | lab60 | S- · 7.2 | Эмулятор: банки памяти и save-state | lab55, lab26 | адрес зависит от банка | Т |
 | 75 | lab61 | S- · 7.3 | Lua: свой luac-байткод | lab57, cm06 | разбор байткода | Ч |
 | 76 | lab62 | S- · 7.3 | Unity Mono, свой проект | lab40 | Mono Dissector | Ф·W·U |
-| 77 | cm17 | S- · 7.4 | Регистровая VM | cm06 | регистры вместо стека | Ф |
+| 77 | cm17 | A+ · 6.9 | Регистровая VM | cm06 | регистры вместо стека | Ф |
 | 78 | lab63 | S- · 7.5 | Unity IL2CPP, свой проект + Il2CppDumper | lab59, lab62 | GameAssembly + metadata | Ч·W·U |
 | 79 | lab64 | S · 7.6 | Плагин BepInEx/Harmony к своей Unity-игре | lab41, lab62 | загрузчик плагинов | Ч·W·U |
 | 80 | cm18 | S · 7.6 | Свой упаковщик: OEP, дамп, импорт | cm15, lab10 | распаковка своего exe | Ф·W |
