@@ -1288,9 +1288,9 @@
       "title": "Detour-хук вручную",
       "tier": "A-",
       "difficulty_raw": 6.0,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
-        "lab48"
+        "lab09"
       ],
       "trains": [
         "detour_hook"
@@ -1302,7 +1302,10 @@
         "needs_unity": false,
         "needs_dotnet": false
       },
-      "ci": "full"
+      "ci": "full",
+      "prereqs_plan": [
+        "lab48"
+      ]
     },
     "lab50": {
       "order": 60,

@@ -182,6 +182,7 @@ Compile all 18 practice binaries into `build/bin/` with a single command (`.\bui
 | **CM 05** | `B` | `5.5` | [`crackme05_antidebug.cpp`](./Crackmes_and_CTF/05_AntiDebug_Sentinel/crackme05_antidebug.cpp) | x64dbg breakpoints | Bypassing `IsDebuggerPresent`, `PEB`, & `0xCC` (`INT3`) scans + FNV-1a |
 | **Lab 45** | `B+` | `5.6` | [`lab45_name_pool.cpp`](./Course_Solutions/Lab45_MiniUE_Name_Pool/lab45_name_pool.cpp) | Struct layout, XOR | Engine-style name pool: find it, decode a name index, dump every name | | offset / 2; write a dumper |
 | **Lab 09** | `B+` | `5.8` | [`lab09_internal_hook_target.cpp`](./Course_Solutions/Lab09_Internal_DLL_and_Hooks/lab09_internal_hook_target.cpp) | Engine structs | **Internal DLL Injection:** Calling internal engine functions by RVA pointer |
+| **Lab 49** | `A-` | `6.0` | [`lab49_detour_hook.cpp`](./Course_Solutions/Lab49_Detour_Hook/lab49_detour_hook.cpp) | Internal DLL | Changing one function for one caller while it keeps working for the rest |
 | **Lab 52** | `A-` | `6.3` | [`lab52_embedded_lua.cpp`](./Course_Solutions/Lab52_Embedded_Lua/lab52_embedded_lua.cpp) | Internal DLL | Changing game logic through the game's own scripting VM |
 | **Lab 54** | `A` | `6.5` | [`lab54_emulator.cpp`](./Course_Solutions/Lab54_Emulator_Guest_RAM/lab54_emulator.cpp) | Pointer chains | Guest addresses versus host addresses in an emulator |
 | **CM 16** | `A-` | `6.2` | [`crackme16_z3_lock.cpp`](./Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp) | Rule-based serials, XOR | A key bound by five coupled 64-bit constraints |

@@ -1863,6 +1863,77 @@
       }
     },
     {
+      "id": "lab49",
+      "kind": "lab",
+      "label": "Lab 49",
+      "title": "Detour Hook",
+      "tier": "A-",
+      "difficulty_raw": 6.0,
+      "difficulty": 3,
+      "exp": 1100,
+      "path": "Course_Solutions/Lab49_Detour_Hook/lab49_detour_hook.cpp",
+      "prerequisite_text": "Internal DLL",
+      "concept": "Changing one function for one caller while it keeps working for the rest",
+      "prerequisites": {
+        "labs": [
+          "lab09"
+        ],
+        "games": [],
+        "source": "derived"
+      },
+      "notes": [
+        {
+          "path": "Course_Solutions/Lab49_Detour_Hook/lab49_detour_hook.cpp",
+          "kind": "lab_source"
+        },
+        {
+          "path": "Course_Solutions/Lab49_Detour_Hook/lab49_core.hpp",
+          "kind": "lab_source"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Заморозка HP героя не пройдёт: глашатай смотрит на код функции урона. Открой ApplyDamage в дизассемблере (адрес — в режиме Apprentice), выпиши инструкции и найди, откуда она берёт цель и урон. За функцией на той же странице есть свободное место под свой код.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab49_Detour_Hook/lab49_detour_hook.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Детур: первые байты функции заменяются переходом на твой код, а затёртые целые инструкции переносятся в трамплин, который прыгает обратно сразу за них. Первая инструкция здесь длинная (в ней адрес арены), и 5-байтовый jmp крадёт ровно её. Сначала скопируй украденное, потом патчи пролог. Твой код: если цель — герой, вернуть его HP; иначе — в трамплин.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab49_Detour_Hook/lab49_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab49_core.hpp: первая инструкция (48 B8 и 8 байт адреса) занимает 10 байт, следующая — на +0x0A. Цель лежит в [rax], у сущности kind на +0x04 (герой — 1), hp на +0x10. Хук: копия украденных 10 байт, mov rcx, [rax], сравнение kind с 1, jne на трамплин, иначе mov eax, [rcx+0x10] и ret. Трамплин: копия тех же 10 байт и E9 на +0x0A. Пролог: E9 rel32 на хук.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab49_Detour_Hook/lab49_core.hpp"
+          ]
+        }
+      ],
+      "hints_status": "draft",
+      "safety": {
+        "restricted": false
+      },
+      "check": "selftest",
+      "platform": {
+        "windows_only": true,
+        "msvc_only": false,
+        "needs_unity": false,
+        "needs_dotnet": false
+      },
+      "hints_batch": "labs_01.json"
+    },
+    {
       "id": "lab52",
       "kind": "lab",
       "label": "Lab 52",
@@ -3455,7 +3526,8 @@
         "labs": [
           "lab03",
           "lab16",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -4659,7 +4731,8 @@
           "lab11",
           "lab02",
           "lab12",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -4708,7 +4781,8 @@
       ],
       "prerequisites": {
         "labs": [
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -4990,7 +5064,8 @@
           "lab11",
           "lab02",
           "lab12",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -6427,7 +6502,8 @@
       ],
       "prerequisites": {
         "labs": [
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -7724,7 +7800,8 @@
           "lab16",
           "lab05",
           "lab39",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -8657,7 +8734,8 @@
           "lab01",
           "lab11",
           "lab39",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -8988,7 +9066,8 @@
       "prerequisites": {
         "labs": [
           "lab39",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -9105,6 +9184,7 @@
       "prerequisites": {
         "labs": [
           "lab09",
+          "lab49",
           "lab52"
         ],
         "games": [],
@@ -9242,7 +9322,8 @@
       "prerequisites": {
         "labs": [
           "lab39",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -9623,7 +9704,8 @@
           "lab11",
           "lab07",
           "lab32",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -10225,7 +10307,8 @@
         "labs": [
           "lab07",
           "lab32",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -11486,7 +11569,8 @@
       ],
       "prerequisites": {
         "labs": [
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -11865,6 +11949,7 @@
       "prerequisites": {
         "labs": [
           "lab09",
+          "lab49",
           "lab45"
         ],
         "games": [],
@@ -12304,7 +12389,8 @@
       ],
       "prerequisites": {
         "labs": [
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -12475,7 +12561,8 @@
         "labs": [
           "lab01",
           "lab11",
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -12675,6 +12762,7 @@
           "lab03",
           "lab16",
           "lab09",
+          "lab49",
           "lab52"
         ],
         "games": [],
@@ -13025,7 +13113,8 @@
       ],
       "prerequisites": {
         "labs": [
-          "lab09"
+          "lab09",
+          "lab49"
         ],
         "games": [],
         "source": "derived"
@@ -13679,6 +13768,7 @@
           "lab07",
           "lab32",
           "lab09",
+          "lab49",
           "cm05",
           "lab10"
         ],

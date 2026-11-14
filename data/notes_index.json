@@ -210,6 +210,12 @@
         "path": "Course_Solutions/Lab42_View_Matrix/lab42_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "lab49": [
+      {
+        "path": "Course_Solutions/Lab49_Detour_Hook/lab49_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

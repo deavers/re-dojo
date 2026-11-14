@@ -127,3 +127,7 @@ dojo_add_lab(ID lab36 TARGET lab36_pak_archive DIR Course_Solutions/Lab36_Pak_Ar
 dojo_add_lab(ID lab42 TARGET lab42_view_matrix DIR Course_Solutions/Lab42_View_Matrix
              SOURCE   Course_Solutions/Lab42_View_Matrix/lab42_view_matrix.cpp
              SELFTEST Course_Solutions/Lab42_View_Matrix/check/lab42_selftest.cpp)
+dojo_add_lab(ID lab49 TARGET lab49_detour_hook DIR Course_Solutions/Lab49_Detour_Hook
+             SOURCE   Course_Solutions/Lab49_Detour_Hook/lab49_detour_hook.cpp
+             SELFTEST Course_Solutions/Lab49_Detour_Hook/check/lab49_selftest.cpp
+             LABELS windows)
