@@ -579,9 +579,8 @@
       "title": "Сейв: заголовок, версия, CRC32",
       "tier": "D+",
       "difficulty_raw": 3.2,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
-        "lab24",
         "cm03"
       ],
       "trains": [
@@ -594,7 +593,11 @@
         "needs_unity": false,
         "needs_dotnet": false
       },
-      "ci": "full"
+      "ci": "full",
+      "prereqs_plan": [
+        "lab24",
+        "cm03"
+      ]
     },
     "lab27": {
       "order": 28,

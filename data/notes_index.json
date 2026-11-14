@@ -192,6 +192,12 @@
         "path": "Course_Solutions/Lab52_Embedded_Lua/lab52_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "lab26": [
+      {
+        "path": "Course_Solutions/Lab26_Save_Ledger/lab26_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

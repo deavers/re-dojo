@@ -118,3 +118,6 @@ dojo_add_dotnet_lab(ID lab39 DIR Course_Solutions/Lab39_DotNet_Decompile PROJECT
 dojo_add_lab(ID cm16 TARGET crackme16_z3_lock DIR Crackmes_and_CTF/16_Z3_Constraint_Lock
              SOURCE   Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp
              LABELS z3)
+dojo_add_lab(ID lab26 TARGET lab26_save_ledger DIR Course_Solutions/Lab26_Save_Ledger
+             SOURCE   Course_Solutions/Lab26_Save_Ledger/lab26_save_ledger.cpp
+             SELFTEST Course_Solutions/Lab26_Save_Ledger/check/lab26_selftest.cpp)
