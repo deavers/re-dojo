@@ -5,6 +5,7 @@
 //            poke <off> <type> <value>        write into g_Arena (types as in dojo_selftest.hpp)
 //            round                            fight one round now (edits may follow it); without any "round"
 //                                             command three rounds are fought after all edits
+//            lossreset                        write 0 over the game's hero-loss counter (models a memory edit)
 // Exit: 0 wager won (flag), 1 not won / the patched code faulted or looped, 2 malformed command or out of bounds.
 #include <cctype>
 #include <functional>
@@ -77,6 +78,10 @@ int ApplyCommands(const std::function<int()>& fight, int& rounds)
                 return 2;
             }
             std::memcpy(g_Page + x, bytes.data(), bytes.size());
+        }
+        else if (cmd == "lossreset")
+        {
+            lab49::g_HeroLoss = 0;
         }
         else if (cmd == "round")
         {
@@ -183,6 +188,16 @@ int main()
         return cpu.Call(page, reinterpret_cast<std::uintptr_t>(g_Stack) + sizeof(g_Stack), 2000) ==
                x64emu::Stop::Returned;
     });
+    const bool spared = probed && lab49::ProbeHero(lab49::g_Arena, [&](std::size_t) {
+        return cpu.Call(page, reinterpret_cast<std::uintptr_t>(g_Stack) + sizeof(g_Stack), 2000) ==
+               x64emu::Stop::Returned;
+    });
+    if (probed && !spared)
+    {
+        std::cout << "FAILED: the herald's last strike hurt the hero";
+        std::cout << std::endl;
+        return 1;
+    }
     if (!probed)
     {
         std::cout << "FAILED: the trampoline never ran\n";

@@ -127,6 +127,10 @@ int main()
                 lab49::ProbeTrampoline(g_Arena, page, d, [page](std::size_t) {
                     CallApplyDamage(page);
                     return true;
+                }) &&
+                lab49::ProbeHero(g_Arena, [page](std::size_t) {
+                    CallApplyDamage(page);
+                    return true;
                 }))
             {
                 std::cout << "\n********************************************************************\n";

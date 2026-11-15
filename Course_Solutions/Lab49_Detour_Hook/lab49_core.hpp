@@ -254,6 +254,22 @@ inline bool ProbeTrampoline(Arena& a, unsigned char* page, const Detour& d, Call
     return reached;
 }
 
+// At judgment the herald strikes the hero once more through ApplyDamage: the code in the page must spare the hero
+// right now. Nothing stored can be reset to fake it (g_HeroLoss is a plain counter a value scan finds). The arena
+// is restored afterwards.
+template <typename Call>
+inline bool ProbeHero(Arena& a, Call&& call)
+{
+    const Arena saved = a;
+    a.combat.target = &a.entities[0];
+    a.combat.damage = kDamage[0];
+    const std::int32_t before = a.entities[0].hp;
+    const bool ran = call(std::size_t{0});
+    const bool spared = ran && a.entities[0].hp >= before;
+    a = saved;
+    return spared;
+}
+
 inline std::uint64_t Fnv1a64(const std::string& text)
 {
     std::uint64_t h = 0xCBF29CE484222325ULL;

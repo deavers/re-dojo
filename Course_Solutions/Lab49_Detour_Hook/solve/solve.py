@@ -66,6 +66,9 @@ WRONG = [
     # back to 100 after the rounds / after every round (a freeze): the hero still lost HP inside the calls.
     detour(hook_body="") + "round\nround\nround\npoke 0x28 i32 100\n",
     detour(hook_body="") + "round\npoke 0x28 i32 100\nround\npoke 0x28 i32 100\nround\npoke 0x28 i32 100\n",
+    # ... and the game's hero-loss counter zeroed too (a value scan finds it: 7 per round): the herald's last
+    # strike at judgment still hurts the hero.
+    detour(hook_body="") + "round\nround\npoke 0x28 i32 100\nlossreset\n",
     # The same with rounds and a poke but no detour at all.
     "round\nround\npoke 0x28 i32 100\n",
     # Out of the page and malformed bytes (exit 2).
