@@ -15,6 +15,8 @@
 //   +0x18  payload, stored XOR-ed with a keystream derived from the session (see Keystream)
 // Payload (plain):
 //   +0x00 u32 gold, +0x04 u16 level, +0x06 u16 hp, +0x08 u32 flags, +0x0C u32 playtime, +0x10 char[16] name
+// The game's own writer (Serialize) caps gold at kGoldCap and level at kLevelCap, so a hero edited in memory
+// and saved by the game never reaches the legend: the file itself has to be edited.
 // ============================================================================
 #pragma once
 
@@ -138,8 +140,13 @@ inline std::vector<unsigned char> Serialize(const Game& g)
     Put<std::uint32_t>(f, 0x08, g.session);
     Put<std::uint32_t>(f, 0x0C, kPayloadSize);
     const auto ks = Keystream(g.session);
+    // The game writes its own limits at most: a hero edited in memory still saves capped gold and level, so the
+    // legend can only come from editing the file itself.
+    Hero h = g.hero;
+    h.gold = h.gold > kGoldCap ? kGoldCap : h.gold;
+    h.level = h.level > kLevelCap ? kLevelCap : h.level;
     unsigned char plain[kPayloadSize];
-    std::memcpy(plain, &g.hero, kPayloadSize);
+    std::memcpy(plain, &h, kPayloadSize);
     for (std::size_t i = 0; i < kPayloadSize; ++i)
     {
         f[kHeaderSize + i] = static_cast<unsigned char>(plain[i] ^ ks[i]);

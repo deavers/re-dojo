@@ -62,6 +62,12 @@ def expected_flag(challenge: str, payload: str) -> str:
 WRONG = [
     # The untouched save of a new game: it loads, but there is no legend.
     lambda c: hexdump(save(int(c), 120, 3, 0x05)),
+    # What the game itself writes after the hero was edited in memory to the legend: gold and level capped
+    # (9999, 20), favour + Sky Key kept - it loads, but there is no legend. Then each goal alone with the other
+    # field exactly at its cap.
+    lambda c: hexdump(save(int(c), 9999, 20, 0x09)),
+    lambda c: hexdump(save(int(c), 9999, 50, 0x09)),
+    lambda c: hexdump(save(int(c), 1000000, 20, 0x09)),
     # Fields changed, CRC left as it was.
     lambda c: hexdump(save(int(c), fix_crc=False)),
     # CRC computed over the plain payload instead of the bytes in the file.
