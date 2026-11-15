@@ -6,7 +6,9 @@ TOC of 0x20-byte records: char[20] name, u32 offset, u32 size, u32 FNV-1a 32 of 
 XOR-ed with xorshift32 seeded by FNV-1a 32(name) ^ install id, byte = bits 16..23. The new settings.ini is longer
 than the shipped one, so the archive has to be packed again: every later entry moves, the TOC changes (offset,
 size, checksum). This reference repacks in order; appending the new data after the TOC and pointing the record
-at it is also accepted. The shipped files are read from lab36_core.hpp - nothing is hard-coded here.
+at it is also accepted. The shipped files are read from lab36_core.hpp - nothing is hard-coded here. The game's
+own installer packs every file with its build-time size (settings.ini: 41 bytes), so it can never be made to
+write the legend for you: the grown entry has to be built by hand.
 """
 import re
 import struct
@@ -18,9 +20,15 @@ LEGEND = "difficulty=legend\nhardcore=1\nlanguage=en\ndevmenu=1\n"
 
 
 def shipped() -> list[tuple[str, bytes]]:
-    body = re.search(r"kShipped = \{\{(.*?)\}\};", SRC.read_text(encoding="utf-8"), re.S).group(1)
-    pairs = re.findall(r'\{"([^"]+)", "((?:[^"\\]|\\.)*)"\}', body)
-    return [(n, d.encode().decode("unicode_escape").encode("latin-1")) for n, d in pairs]
+    text = SRC.read_text(encoding="utf-8")
+    body = re.search(r"kShipped = \{\{(.*?)\}\};", text, re.S).group(1)
+    pairs = re.findall(r'\{"([^"]+)", (k\w+)\}', body)
+
+    def literal(ident: str) -> bytes:
+        d = re.search(r"inline constexpr char " + ident + r'\[\] = "((?:[^"\\]|\\.)*)";', text).group(1)
+        return d.encode().decode("unicode_escape").encode("latin-1")
+
+    return [(n, literal(i)) for n, i in pairs]
 
 
 def fnv32(data: bytes) -> int:
@@ -98,6 +106,37 @@ def _xor_swapped(c: str) -> str:
     return "installed " + a.hex() + "\n" + hexdump(bytes(raw))
 
 
+NEAR = LEGEND.replace("devmenu=1", "devmenu=0")
+SHIPPED_SETTINGS = 41  # the installer packs settings.ini with its build-time size, whatever the text in memory says
+
+
+def _near_flip(c: str) -> str:
+    # A near-legend written over the settings literal in memory; the installer packs only its first 41 bytes. The
+    # known plaintext of that entry lets the bytes be turned into the legend's by XOR and the TOC checksum fixed -
+    # but only 41 of them: the legend needs 51, so the entry has to grow.
+    packed = NEAR[:SHIPPED_SETTINGS].encode()
+    want = LEGEND[:SHIPPED_SETTINGS].encode()
+    raw = bytearray(pack(int(c), with_settings(packed.decode())))
+    rec = struct.unpack_from("<I", raw, 0x08)[0] + 2 * 0x20
+    off, size = struct.unpack_from("<II", raw, rec + 0x14)
+    raw[off:off + size] = bytes(x ^ p ^ q for x, p, q in zip(raw[off:off + size], packed, want))
+    struct.pack_into("<I", raw, rec + 0x1C, fnv32(want))
+    return "installed " + packed.hex() + "\n" + hexdump(bytes(raw))
+
+
+def _near_size_bumped(c: str) -> str:
+    # The same game-packed archive with the settings size in the TOC raised to 51 (it then reads 10 bytes of the
+    # next entry) and the checksum fixed for what that decrypts to: not the legend.
+    packed = NEAR[:SHIPPED_SETTINGS].encode()
+    raw = bytearray(pack(int(c), with_settings(packed.decode())))
+    rec = struct.unpack_from("<I", raw, 0x08)[0] + 2 * 0x20
+    off = struct.unpack_from("<I", raw, rec + 0x14)[0]
+    struct.pack_into("<I", raw, rec + 0x18, len(LEGEND))
+    plain = crypt(bytes(raw[off:off + len(LEGEND)]), "settings.ini", int(c))
+    struct.pack_into("<I", raw, rec + 0x1C, fnv32(plain))
+    return "installed " + packed.hex() + "\n" + hexdump(bytes(raw))
+
+
 def _other_file_changed(c: str) -> str:
     files = with_settings(LEGEND)
     files[3] = (files[3][0], files[3][1].replace(b"tower", b"Tower"))
@@ -134,7 +173,9 @@ WRONG = [
     # The value above the goal: hardcore=2.
     lambda c: hexdump(pack(int(c), with_settings(LEGEND.replace("hardcore=1", "hardcore=2")))),
     # The legend text written over the settings.ini literal in memory, then the game's own Install packs it: the
-    # archive is exactly what the installer wrote ("installed" line = what this run's installer packed).
+    # archive is exactly what the installer wrote ("installed" line = what this run's installer packed). The real
+    # installer packs only 41 bytes (see _near_flip); a full legend needs its size patched in the code, and then
+    # the installer's mark still rejects it.
     lambda c: "installed " + LEGEND.encode().hex() + "\n" + hexdump(pack(int(c), with_settings(LEGEND))),
     # The same with the lines in another order (the literal can hold any order the legend allows).
     lambda c: ("installed " + _reordered().encode().hex() + "\n"
@@ -142,6 +183,9 @@ WRONG = [
     # The game packed the legend; the known plaintext of that entry gives its keystream, so the lines are swapped by
     # XOR (same length) and the TOC checksum fixed - the same settings in another order, still the installer's.
     _xor_swapped,
+    # A near-legend in the literal, the game packs it (41 bytes only), bytes flipped by XOR / the TOC size raised.
+    _near_flip,
+    _near_size_bumped,
     # Another file changed (with its checksum fixed): every other file must stay as shipped.
     _other_file_changed,
     # A second settings.ini record next to the shipped one.

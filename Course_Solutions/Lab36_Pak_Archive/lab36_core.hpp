@@ -48,12 +48,17 @@ struct Entry
 };
 
 // The data the game ships. Index 2 is the settings file the legend is about.
+inline constexpr char kReadme[] = "Welcome to the Hall of Crowns.\n";
+inline constexpr char kItems[] = "id,name,price\n1,torch,5\n2,rope,8\n3,crown,9000\n";
+inline constexpr char kSettingsIni[] = "difficulty=normal\nhardcore=0\nlanguage=en\n";
+inline constexpr char kQuests[] = "1 Light the torches\n2 Climb the tower\n3 Claim the crown\n";
+inline constexpr char kCredits[] = "Made for RE:DOJO practice.\n";
 constexpr std::array<Entry, kEntryCount> kShipped = {{
-    {"readme.txt", "Welcome to the Hall of Crowns.\n"},
-    {"items.csv", "id,name,price\n1,torch,5\n2,rope,8\n3,crown,9000\n"},
-    {"settings.ini", "difficulty=normal\nhardcore=0\nlanguage=en\n"},
-    {"quests.txt", "1 Light the torches\n2 Climb the tower\n3 Claim the crown\n"},
-    {"credits.txt", "Made for RE:DOJO practice.\n"},
+    {"readme.txt", kReadme},
+    {"items.csv", kItems},
+    {"settings.ini", kSettingsIni},
+    {"quests.txt", kQuests},
+    {"credits.txt", kCredits},
 }};
 constexpr std::size_t kSettings = 2;
 
@@ -110,6 +115,10 @@ inline T Get(const std::vector<unsigned char>& f, std::size_t at)
 
 // The archive as the installer writes it: header, entry data in order, TOC at the end. 'packedSettings' (optional)
 // receives the settings text exactly as it was packed (the installer remembers what it wrote).
+// Every file is packed with the size it had when the game was built: the sizes are constants in the installer's
+// code, not read from the text in memory. So the installer never writes a settings.ini longer than the shipped
+// 41 bytes, whatever the text in memory says, and a legend (51 bytes or more) only comes from an archive that was
+// repacked by hand - the entry has to grow.
 inline std::vector<unsigned char> BuildShipped(std::uint32_t install, std::string* packedSettings = nullptr)
 {
     std::vector<unsigned char> f(kHeaderSize, 0);
@@ -118,17 +127,26 @@ inline std::vector<unsigned char> BuildShipped(std::uint32_t install, std::strin
     Put<std::uint16_t>(f, 0x06, static_cast<std::uint16_t>(kEntryCount));
     Put<std::uint32_t>(f, 0x0C, install);
     std::array<std::uint32_t, kEntryCount> offsets{};
-    for (std::size_t i = 0; i < kEntryCount; ++i)
+    std::array<std::uint32_t, kEntryCount> sizes{};
+    std::array<std::uint32_t, kEntryCount> sums{};
+    const auto pack = [&](std::size_t i, std::size_t size)
     {
-        std::string d = kShipped[i].data;
+        std::string d(kShipped[i].data, size);
         if (i == kSettings && packedSettings != nullptr)
         {
             *packedSettings = d;
         }
+        sizes[i] = static_cast<std::uint32_t>(size);
+        sums[i] = Fnv1a32(d);
         Crypt(d, kShipped[i].name, install);
         offsets[i] = static_cast<std::uint32_t>(f.size());
         f.insert(f.end(), d.begin(), d.end());
-    }
+    };
+    pack(0, sizeof(kReadme) - 1);
+    pack(1, sizeof(kItems) - 1);
+    pack(2, sizeof(kSettingsIni) - 1);
+    pack(3, sizeof(kQuests) - 1);
+    pack(4, sizeof(kCredits) - 1);
     const std::size_t toc = f.size();
     Put<std::uint32_t>(f, 0x08, static_cast<std::uint32_t>(toc));
     f.resize(toc + kEntryCount * kTocRecord, 0);
@@ -137,8 +155,8 @@ inline std::vector<unsigned char> BuildShipped(std::uint32_t install, std::strin
         const std::size_t r = toc + i * kTocRecord;
         std::memcpy(f.data() + r, kShipped[i].name, std::strlen(kShipped[i].name));
         Put<std::uint32_t>(f, r + 0x14, offsets[i]);
-        Put<std::uint32_t>(f, r + 0x18, static_cast<std::uint32_t>(std::strlen(kShipped[i].data)));
-        Put<std::uint32_t>(f, r + 0x1C, Fnv1a32(kShipped[i].data));
+        Put<std::uint32_t>(f, r + 0x18, sizes[i]);
+        Put<std::uint32_t>(f, r + 0x1C, sums[i]);
     }
     return f;
 }
