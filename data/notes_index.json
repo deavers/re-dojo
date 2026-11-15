@@ -264,6 +264,12 @@
         "path": "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp",
         "kind": "lab_source"
       }
+    ],
+    "cm13": [
+      {
+        "path": "Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

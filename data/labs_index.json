@@ -933,7 +933,7 @@
       "title": "Строки из XOR-фрагментов",
       "tier": "C+",
       "difficulty_raw": 4.5,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "cm03"
       ],

@@ -928,6 +928,38 @@
           ]
         }
       ]
+    },
+    "cm13": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Ввод сравнивается только через хэш, поэтому точка останова на сравнении ничего не покажет, а слух на экране — приманка. Найди функцию, которая собирает каждый текст программы перед печатью: она читает несколько таблиц. Все тексты лежат там же, в том числе те, что программа никогда не печатает.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Текст склеен из осколков: строка таблицы писем — номера осколков до байта-терминатора, у каждого осколка смещение и длина в общем блобе. Ключ осколка зависит от его номера и меняется после каждого байта с участием шифротекста. Напиши скрипт, который расшифрует все письма разом, и найди то, которое не печатается.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme13_archivist_letters.cpp: осколок j — kShards[j] = {смещение в kBlob, длина}; ключ начинается с (j * 0x1F + 0x6D) & 0xFF, для каждого байта c: открытый = c ^ key, затем key = Rol8(key, 1) ^ c. Письмо n — осколки kLetters[n] до 0xFF. Слова — в письме с печатью (Sealed letter), без точки в конце.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp"
+          ]
+        }
+      ]
     }
   }
 }

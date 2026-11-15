@@ -101,6 +101,8 @@ dojo_add_lab(ID cm11 TARGET crackme11_courier_satchel DIR Crackmes_and_CTF/11_Co
              SOURCE   Crackmes_and_CTF/11_Courier_Satchel/crackme11_courier_satchel.cpp)
 dojo_add_lab(ID cm12 TARGET crackme12_guild_charter DIR Crackmes_and_CTF/12_Guild_Charter
              SOURCE   Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp)
+dojo_add_lab(ID cm13 TARGET crackme13_archivist_letters DIR Crackmes_and_CTF/13_Archivist_Letters
+             SOURCE   Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp)
 dojo_add_lab(ID lab32 TARGET lab32_shadow_vmt DIR Course_Solutions/Lab32_Shadow_VMT
              SOURCE   Course_Solutions/Lab32_Shadow_VMT/lab32_shadow_vmt.cpp
              SELFTEST Course_Solutions/Lab32_Shadow_VMT/check/lab32_selftest.cpp)
