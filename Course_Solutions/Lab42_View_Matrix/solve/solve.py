@@ -142,6 +142,16 @@ def _moved_shade(c: str) -> str:
     return f"poke {hex(off)} f32 {p[0]!r}\n" + marker(*project(vp, p))
 
 
+def _shade_flagged(c: str) -> str:
+    vp, pos, shade = scene(int(c))
+    return f"poke {hex(0x60 + 0x20 * shade + 0x18)} u32 1\n" + marker(*project(vp, pos[shade]))
+
+
+def _shade_kind(c: str) -> str:
+    vp, pos, shade = scene(int(c))
+    return f"poke {hex(0x60 + 0x20 * shade + 0x04)} u32 1\n" + marker(*project(vp, pos[shade]))
+
+
 def _edited_matrix(c: str) -> str:
     # Change one matrix element and mark the Shade as projected by the edited matrix.
     vp, pos, shade = scene(int(c))
@@ -168,6 +178,9 @@ WRONG = [
     # The scene itself changed so that the marker fits: Shade moved, or the matrix edited.
     _moved_shade,
     _edited_matrix,
+    # The Shade's flags or kind changed (flags |= 1 makes an unchecked renderer draw it), marker right.
+    _shade_flagged,
+    _shade_kind,
     # Shown, but the marker left at (0, 0).
     "poke 0x5C u32 1\n",
     # Right place on screen, depth 1.0 off.

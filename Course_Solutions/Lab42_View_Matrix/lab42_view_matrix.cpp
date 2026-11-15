@@ -22,6 +22,7 @@
 using lab42::g_Renderer;
 
 static bool g_BlindMode = false;
+static std::uint32_t g_Seed = 0;
 
 static void PrintState()
 {
@@ -34,10 +35,11 @@ static void PrintState()
                   << std::dec << "\n";
     }
     std::cout << "   Frame " << g_Renderer.frame << ", screen " << g_Renderer.width << " x " << g_Renderer.height << "\n";
-    for (const lab42::Entity& e : g_Renderer.entities)
+    for (std::size_t i = 0; i < lab42::kEntities; ++i)
     {
+        const lab42::Entity& e = g_Renderer.entities[i];
         double x = 0.0, y = 0.0, depth = 0.0;
-        if ((e.flags & lab42::kFlagDrawn) &&
+        if (lab42::MayDraw(g_Renderer, g_Seed, i) &&
             lab42::WorldToScreen(g_Renderer.viewProj, e.pos, g_Renderer.width, g_Renderer.height, x, y, depth))
         {
             std::cout << "   Lantern #" << e.id << " drawn at (" << static_cast<long>(x) << ", " << static_cast<long>(y)
@@ -53,6 +55,7 @@ int main()
 {
     std::random_device rd;
     const std::uint32_t seed = static_cast<std::uint32_t>(rd());
+    g_Seed = seed;
     lab42::Reset(g_Renderer, seed);
 
     std::cout << "Select Training Mode:\n";

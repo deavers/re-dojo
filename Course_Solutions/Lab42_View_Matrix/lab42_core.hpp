@@ -206,19 +206,33 @@ inline bool WorldToScreen(const float m[16], const float p[3], std::uint32_t w, 
 }
 
 // The marker must sit on the hidden Shade at its depth, and the scene itself must be untouched.
+// The renderer exactly as Reset builds it for this seed (frame and overlay aside).
+inline bool SceneUntouched(const Renderer& rd, std::uint32_t seed)
+{
+    Renderer ref{};
+    Reset(ref, seed);
+    return rd.width == ref.width && rd.height == ref.height &&
+           std::memcmp(rd.viewProj, ref.viewProj, sizeof(ref.viewProj)) == 0 &&
+           std::memcmp(rd.entities, ref.entities, sizeof(ref.entities)) == 0;
+}
+
+// The game draws entity i only if it is a lantern of the built scene and the entity and the matrix are untouched:
+// flipping the Shade's flags or kind, or moving a lantern onto the Shade, never puts the Shade's spot on screen.
+inline bool MayDraw(const Renderer& rd, std::uint32_t seed, std::size_t i)
+{
+    Renderer ref{};
+    Reset(ref, seed);
+    return (ref.entities[i].flags & kFlagDrawn) != 0 &&
+           std::memcmp(&rd.entities[i], &ref.entities[i], sizeof(Entity)) == 0 &&
+           std::memcmp(rd.viewProj, ref.viewProj, sizeof(ref.viewProj)) == 0;
+}
+
 inline bool CheckWin(const Renderer& rd, std::uint32_t seed)
 {
     const Scene sc = BuildScene(seed);
-    if (rd.width != kWidth || rd.height != kHeight || std::memcmp(rd.viewProj, sc.viewProj, sizeof(sc.viewProj)) != 0)
+    if (!SceneUntouched(rd, seed))
     {
-        return false;
-    }
-    for (std::size_t i = 0; i < kEntities; ++i)
-    {
-        if (std::memcmp(rd.entities[i].pos, sc.pos[i], sizeof(sc.pos[i])) != 0)
-        {
-            return false;
-        }
+        return false; // matrix, positions, ids, kinds, hit points and flags as built
     }
     double x = 0.0, y = 0.0, depth = 0.0;
     if (!WorldToScreen(sc.viewProj, sc.pos[sc.shade], kWidth, kHeight, x, y, depth) || rd.overlay.shown != 1)
