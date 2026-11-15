@@ -1,4 +1,4 @@
-# CM 13 — The Archivist's Letters (Tier C+ · 4.5)
+# CM 13 — The Archivist's Letters (Tier C+ · 4.6)
 
 **Предпосылки:** CM 03 (разбор цикла шифрования в дизассемблере и обратное преобразование на Python).
 

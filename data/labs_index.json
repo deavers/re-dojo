@@ -932,7 +932,7 @@
       "kind": "crackme",
       "title": "Строки из XOR-фрагментов",
       "tier": "C+",
-      "difficulty_raw": 4.5,
+      "difficulty_raw": 4.6,
       "status": "built",
       "prereqs": [
         "cm03"
