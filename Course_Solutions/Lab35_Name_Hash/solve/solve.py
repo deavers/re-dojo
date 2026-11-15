@@ -1,10 +1,12 @@
 """[Lab 35] Reference solution (SPOILER). The selftest prints CHALLENGE: <seed>; the answer is a Cheat Engine-like
 write through g_World +0x08 (souls) into the Warden's allegiance.
 
-NameHash = FNV-1a 32 over the lowercase name, prime 0x01000193, basis 0x6E5A3C2B (not the standard 0x811C9DC5).
-In the game: compute NameHash("Warden"), scan memory for that 4-byte value - one soul - and write 2 (u8) at +0x04
-of it. Here the Warden's index is taken from the seed exactly as lab35_core.hpp picks it (the first draws of the
-seed), which stands in for that scan.
+NameHash = FNV-1a 32 over the lowercase name, prime 0x01000193, start value 0x6E5A3C2B XOR the salt of the run
+(u32 at g_World +0x10; not the standard 0x811C9DC5). The salt changes from run to run, so every hash does too: no
+hash is a constant to find in the program or in two censuses. In the game: read the salt, compute
+NameHash("Warden"), scan memory for that 4-byte value - one soul - and write 2 (u8) at +0x04 of it. Here the
+Warden's index is taken from the seed exactly as lab35_core.hpp picks it (the first draws of the seed), which
+stands in for that scan.
 """
 SOULS = 96
 SOUL_SIZE = 0x30
@@ -43,6 +45,12 @@ def picks(seed: int) -> tuple[int, int, int]:
     while upper in (warden, lower):
         upper = rng.next() % SOULS
     return warden, lower, upper
+
+
+def salt(seed: int) -> int:
+    rng = Rng(seed ^ 0x5A17C0DE)
+    rng.next()
+    return rng.next()
 
 
 def write(index: int, value: int = 2, kind: str = "u8", field: int = ALLEGIANCE) -> str:
@@ -89,8 +97,13 @@ WRONG = [
     lambda ch: write(_w(ch), 2, "u32"),
     # Right soul, but its hit points changed too.
     lambda ch: write(_w(ch)) + write(_w(ch), 999, "i32", 0x08),
-    # Another soul given the Warden's hash and made an ally (the Warden's own hash left alone).
-    lambda ch: write((_w(ch) + 1) % SOULS, name_hash("Warden"), "u32", 0x00) + write((_w(ch) + 1) % SOULS),
+    # Another soul given the Warden's hash (with this run's salt) and made an ally (the Warden's own hash left alone).
+    lambda ch: (write((_w(ch) + 1) % SOULS, name_hash("Warden", 0x6E5A3C2B ^ salt(int(ch))), "u32", 0x00)
+                + write((_w(ch) + 1) % SOULS)),
+    # The salt in the world set to 0 (the unsalted hash) and the Warden made an ally: the world must stay as built.
+    lambda ch: write(_w(ch)) + "poke 0x10 u32 0\n",
+    # The salt left alone, the reserved word after it changed.
+    lambda ch: write(_w(ch)) + "poke 0x14 u32 1\n",
     # Wrong stride (0x28 instead of 0x30).
     lambda ch: f"chain obj 0x08 {hex(_w(ch) * 0x28 + ALLEGIANCE)} u8 2\n" if _w(ch) else write(1),
     # The souls pointer itself changed (census moved).
