@@ -1,0 +1,1029 @@
+{
+  "batch": "labs_01",
+  "entries": {
+    "lab11": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Не все числа здесь 4-байтовые. Посмотри на каждое требование хранилища: какое значение не поместится в 4 байта, а какое выглядит как предел маленького типа? Под каждое выбирай свою ширину скана и записи.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab11_Integer_Widths/lab11_integer_widths.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Беззнаковое число при вычитании из нуля становится максимумом своего типа, а знаковый байт после 127 уходит в минус — так две цели достижимы прямо в игре. Золото 4-байтовый скан найдёт (пока оно маленькое), но 5 млрд в 4 байта не запишешь.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab11_Integer_Widths/lab11_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab11_core.hpp: morale — int8_t на +0x00, potions — uint8_t на +0x01, arrows — uint16_t на +0x02, gold — int64_t на +0x08. Пиши каждое поле своей шириной: 4-байтовая запись в morale заденет potions и arrows, а зелий должно остаться не больше 3.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab11_Integer_Widths/lab11_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab12": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Число на экране округлено, поэтому точный скан по нему ничего не найдёт. Начни с «Unknown initial value», а дальше отсеивай по тому, как значение меняется после твоих действий.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab12_Double_and_Fuzzy_Scan/lab12_double_fuzzy.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Эссенция и чистота — разные типы с плавающей точкой: одна занимает 8 байт, другая 4. Сканируй и пиши каждую своим типом. Значение, записанное не тем типом, испортит соседние байты или окажется крошечным числом.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab12_Double_and_Fuzzy_Scan/lab12_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab12_core.hpp: essence — double на +0x00, catalystPurity — float на +0x08. Фильтр в игре упирается в kPurityCap, а камню нужны ровно 1000000 эссенции и чистота ровно 1.0 (100 %), так что обе величины ставь правкой памяти.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab12_Double_and_Fuzzy_Scan/lab12_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab13": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Имя героя хранится не однобайтовыми буквами. Если скан строки по видимому имени ничего не находит, подумай, какой кодировкой Windows-программы часто хранят текст, и включи её в поиске.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab13_Strings_in_Memory/lab13_strings.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Перед буквами тега лежит отдельный байт длины, и игра читает ровно столько букв, сколько в нём записано. Поменять только буквы мало: нужно поменять и длину, не затерев её самими буквами.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab13_Strings_in_Memory/lab13_strings.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab13_core.hpp: heroName — char16_t[16] на +0x00 (UTF-16LE, с нулём в конце), tagLength — байт на +0x20, guildTag — ASCII на +0x21. Имя целиком помещается в буфер, ограничение 8 букв есть только в меню.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab13_Strings_in_Memory/lab13_core.hpp"
+          ]
+        }
+      ]
+    },
+    "cm09": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Строки с паролем в бинаре нет. Найди место, где ввод сравнивается с массивом байтов, и посмотри, что с вводом делают до сравнения.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/09_Mirror_Gate/crackme09_mirror.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Цикл берёт символы ввода не по порядку, а с противоположного конца, и к каждому прибавляет одно и то же число. Обе операции обратимы: примени обратные в обратном порядке.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/09_Mirror_Gate/crackme09_mirror.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme09_mirror.cpp массив kEncoded из 13 байт сравнивается с input[n - 1 - i] + kShift. Вычти kShift из каждого байта и разверни результат — получится пароль.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/09_Mirror_Gate/crackme09_mirror.cpp"
+          ]
+        }
+      ]
+    },
+    "lab15": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "На экране дробные числа, но скан Float их не находит. Значит, дробь хранится не во float. Попробуй найти топливо как обычное 4-байтовое целое через «Unknown initial value» и «Increased / Decreased».",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab15_Fixed_Point/lab15_fixed_point.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Это фиксированная точка 16.16: младшие 16 бит — дробная часть, сырое значение = число на экране × 65536. Посчитай сырое целое для текущего топлива и проверь находку точным сканом.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab15_Fixed_Point/lab15_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab15_core.hpp: fuel — int32 на +0x00, thrust — int32 на +0x04, оба 16.16. Для прыжка нужны точные сырые значения: 1000 × 65536 для топлива и 3.25 × 65536 для тяги. Пиши их как 4 Bytes, а не как Float.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab15_Fixed_Point/lab15_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab16": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Найди HP одного бойца точным сканом, а потом HP следующего. Разница между их адресами — размер одной структуры. Дальше все бойцы находятся арифметикой, без новых сканов.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab16_Array_of_Structs/lab16_array_of_structs.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "У каждого бойца одни и те же поля в одном порядке. Кроме HP, в структуре есть поле состояния: павший боец отличается от живого битом в нём, а не только нулевым HP.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab16_Array_of_Structs/lab16_array_of_structs.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab16_core.hpp: sizeof(Unit) == 0x18 — это шаг. HP — на +0x04 каждого элемента, flags — на +0x14, бит 0 — «жив». Павший боец — элемент 5: ему нужны и HP, и этот бит.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab16_Array_of_Structs/lab16_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab17": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Открой объект героя в Structure Dissect (или ReClass.NET) и не считай смещения в уме: компилятор вставляет пустые байты между полями разного размера.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab17_Nested_Structs_and_Padding/lab17_nested_padding.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Поле выравнивается по своему размеру: double — по 8, uint16 — по 2. Поэтому вложенная структура с double сама начинается с границы 8. Только у упакованной структуры пустых байтов нет, и её поле может стоять на нечётном адресе.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab17_Nested_Structs_and_Padding/lab17_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab17_core.hpp смещения внутри g_Hero: crit (double) — +0x18, durability (uint16) — +0x22, goldValue упакованной добычи (uint32) — +0x29. Их закрепляют static_assert.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab17_Nested_Structs_and_Padding/lab17_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab18": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Статический указатель на менеджер существует с самого запуска, но пока ты ни разу не зашёл в подземелье, в нём ноль. Сначала дай игре создать объекты, потом ищи.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab18_Lazy_Singleton/lab18_lazy_singleton.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Найди самоцветы точным сканом, затем «что обращается к этому адресу»: получишь смещение внутри инвентаря и адрес самого инвентаря. Дальше ищи, кто хранит указатель на инвентарь, и так вверх до статического указателя.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab18_Lazy_Singleton/lab18_lazy_singleton.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab18_core.hpp цепочка такая: [g_pGameManager] +0x08 -> Player, Player +0x08 -> Inventory, Inventory +0x10 = gems (int32). Пиши 99999 только после первого входа в подземелье.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab18_Lazy_Singleton/lab18_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab19": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Адрес золота меняется при каждом запуске, так что сохранённый адрес бесполезен. Сделай сканирование указателей на золото, перезапусти программу, найди золото заново и отсей список указателей по новому адресу. Повтори это несколько раз: самый короткий путь из первого скана не обязательно переживёт перезапуск.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab19_Pointer_Scan_Restarts/lab19_pointer_scan.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Скан значения найдёт ещё две копии золота: у существа, которое каждый ход копирует золото героя, и у копии героя. Указатели на них к герою не ведут. А настоящих путей к золоту за запуск около двадцати, и несколько из них одной формы: героя держат несколько списков, журнал событий и составы, и после каждой сборки мира он в них на новом месте. Оставляй пути, пережившие несколько перезапусков.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab19_Pointer_Scan_Restarts/lab19_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab19_core.hpp стабильный путь: g_World +0x768 -> Session, +0xC0 (rosters[4]) -> Registry, +0xF0 -> list, +0x128 (элемент 37) -> герой, +0x12C = gold. Ловушки: lastSpawned +0x10, heroSnapshot +0x18, nearby с +0x20, журнал events +0x120, party в Session с +0x10 и остальные пять rosters: эти пути верны только до следующей сборки мира.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab19_Pointer_Scan_Restarts/lab19_core.hpp"
+          ]
+        }
+      ]
+    },
+    "cm10": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Здесь нет одного правильного серийника, с которым сравнивают ввод, а второй блок каждый раз новый. Найди все проверки, которые получают разобранные цифры и возвращают да/нет, — каждая из них отдельное правило.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/10_Checksum_Serial/crackme10_checksum_serial.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Одно правило проходит по цифрам справа налево и удваивает каждую вторую — это алгоритм Луна, контрольная цифра. Остальные связывают блоки: второй блок должен совпасть с вызовом, у первого задана сумма цифр, третий вычисляется из первых двух.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/10_Checksum_Serial/crackme10_checksum_serial.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme10_checksum_serial.cpp: блок B = вызов, сумма цифр блока A = 20, блок C = (A * 7 + B * 3 + 1234) % 10000, последняя цифра — контрольная по Луну над 13 цифрами. Кейген: выбери A, возьми B из вызова, вычисли C и контрольную цифру.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/10_Checksum_Serial/crackme10_checksum_serial.cpp"
+          ]
+        }
+      ]
+    },
+    "lab32": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Все три стражника используют одну и ту же таблицу виртуальных методов. Сравни их vptr: если поменять слот в самой таблице, подкупными станут все, и Маршал это заметит.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab32_Shadow_VMT/lab32_shadow_vmt.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Сделай Капитану собственную копию таблицы — всех слотов, а не части: выдели память, скопируй таблицу и запиши адрес копии в его vptr. Меняй слот только в копии; нужная функция, которая отвечает true, уже есть у Торговца. Целиком подменить vptr на таблицу Торговца нельзя — Капитан перестанет быть Капитаном.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab32_Shadow_VMT/lab32_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab32_core.hpp: IsBribable — slot 2 (table +0x10), в таблице 4 слота. Капитан — g_Guards[2], объект +0x20 от начала массива, его vptr на +0x00 объекта. В копии таблицы запиши в +0x10 значение из таблицы g_Merchant по +0x10.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab32_Shadow_VMT/lab32_core.hpp"
+          ]
+        }
+      ]
+    },
+    "cm17": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Ключ проверяет не C++-код, а байткод. Найди цикл, который читает байт программы и по нему выбирает действие: это диспетчер VM. Выпиши, какой опкод что делает и сколько байт занимают его операнды.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/17_Register_VM/crackme17_register_vm.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Напиши дизассемблер и посмотри на программу целиком: проверка повторяется для каждого символа, и досрочного выхода нет — промахи копятся в одном регистре, вердикт один в конце. Регистр-аккумулятор после каждой проверки впитывает сам символ и входит в следующую проверку, поэтому символ не вычислить по константам одного блока — восстанавливай ключ по порядку, протаскивая аккумулятор по цепочке.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/17_Register_VM/crackme17_register_vm.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme17_register_vm.cpp каждый блок делает: LDB r0, i; LDI r1, k; XOR r0, r1; ADD r0, r2; LDI r1, e; XOR r0, r1; OR r3, r0; LDB r1, i; ADD r2, r1; ADD r2, r2; XOR r2, r1. Символ верен, если r0 после второго XOR равен 0: символ = (e - r2) ^ k, затем r2 = ((r2 + символ) * 2) ^ символ. Начальный r2 задаёт первая LDI; в конце CMP r3 с нулём.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/17_Register_VM/crackme17_register_vm.cpp"
+          ]
+        }
+      ]
+    },
+    "lab54": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Мануал консоли называет гостевые адреса, а Cheat Engine показывает адреса хоста. Найди счёт обычным сканом 2 Bytes, а потом подумай, как его адрес на хосте связан с гостевым адресом из мануала.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab54_Emulator_Guest_RAM/lab54_emulator.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Вычти гостевой адрес счёта из его адреса на хосте — получишь базу гостевой RAM. База меняется при каждом запуске, но эмулятор хранит указатель на неё в своём статическом объекте: найди, кто хранит это значение.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab54_Emulator_Guest_RAM/lab54_emulator.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab54_core.hpp указатель на гостевую RAM — Machine::ram на +0x08 объекта g_Machine. Адрес на хосте = значение этого указателя + гостевой адрес: жизни — гостевой 0x0300 (u8), счёт — гостевой 0x0302 (u16, little-endian).",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab54_Emulator_Guest_RAM/lab54_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab45": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Имён в бинаре открытым текстом нет — они появляются в памяти только после старта. Найди одно знакомое имя строковым сканом в памяти и посмотри, что лежит прямо перед ним и рядом с ним: соседние записи устроены так же.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab45_MiniUE_Name_Pool/lab45_name_pool.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Перед каждым именем два байта заголовка, из них получается длина; записи идут подряд внутри блоков фиксированного размера, блоки лежат в куче. Найди глобальную переменную с указателями на все блоки и пойми, как индекс делится на номер блока и смещение. Порядок имён зависит от seed — дамп делай из того же запуска, seed которого отдаёшь чекеру.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab45_MiniUE_Name_Pool/lab45_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab45_core.hpp: g_NamePool.chunks — массив указателей на +0x08, размер чанка kChunkSize, заголовок = длина << 6 (little-endian), индекс = (chunk << 16) | (offset / 2). Дамп — строка «seed N», затем «индекс имя» для каждой записи.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab45_MiniUE_Name_Pool/lab45_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab52": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Золото и титул хранятся не в C++-структурах, а в Lua-таблице hero. Вместо поиска чисел найди сам lua_State игры: указатель на него где-то хранит движок.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab52_Embedded_Lua/lab52_embedded_lua.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Функции Lua экспортирует lua54.dll, поэтому внедрённая DLL может взять luaL_loadstring и lua_pcallk через GetProcAddress (каркас DLL — Tools_and_Scripts/03_Internal_DLL_Skeleton). Загрузи кусок кода и вызови его в состоянии игры. Окружение урезано: только base, table, string и math — os, io, dofile и loadfile нет.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab52_Embedded_Lua/lab52_embedded_lua.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab52_core.hpp указатель lua_State* лежит в g_Engine на +0x10. Выполни в нём hero.gold = 1000000; hero.title = \"Archmage\" — именно поля таблицы hero, золото числом.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab52_Embedded_Lua/lab52_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab39": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Это управляемая сборка .NET: имена классов и методов сохранились. Открой Lab39.dll в dnSpyEx или ILSpy и найди метод, который сравнивает твой ввод с фразой.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab39_DotNet_Decompile/game/Program.cs"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Фраза не хранится строкой — её собирает отдельный метод из массива чисел. Перепиши этот цикл у себя (C# Interactive, Python) и посмотри, что получится.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab39_DotNet_Decompile/game/Program.cs"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В Program.cs ForgePassphrase делает chars[i] = (Gears[i] ^ (0x2A + i * 5)) - i для каждого элемента Gears. Сравнение точное (Ordinal), регистр важен. Необязательный второй путь — поправить IL-проверку в dnSpyEx и сохранить модуль; он не проверяется автоматически, а верный флаг всё равно даёт только настоящая фраза (она подмешана в флаг).",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab39_DotNet_Decompile/game/Program.cs"
+          ]
+        }
+      ]
+    },
+    "cm16": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Все пять проверок — арифметика над 64-битными числами с переполнением. Выпиши их как уравнения: каждая связывает две-три части ключа.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Одна часть ключа определяет остальные, но лобовой перебор — 2^64 вариантов. Его можно резко сократить, разбирая ограничения по 32-битным половинам, но удобнее описать систему решателю Z3: четыре BitVec ширины 64, сдвиг по кругу — RotateLeft, сдвиг вправо — LShR. Решение одно, Z3 находит его за доли секунды.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme16_z3_lock.cpp: a + b == kK1, (a ^ c) == kK2, Rotl(b, 23) + d == kK3, (((c ^ (c >> 17)) * kGolden) ^ d) == kK4, (a & 0xFFFFFFFFULL) * 3ULL + (d >> 32) == kK5. Ответ — a-b-c-d в hex по 16 цифр.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp"
+          ]
+        }
+      ]
+    },
+    "lab26": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Сейв — маленький двоичный файл. Запиши его дважды за один запуск, с разным золотом, и сравни файлы: меняется не одно поле. Потом найди в коде функцию, которая читает сейв, и выпиши её проверки по порядку — игра отвергает файл при любой ошибке одинаково.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab26_Save_Ledger/lab26_save_ledger.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Файл = заголовок + данные героя. В заголовке метка, версия, размеры, сессия и контрольная сумма. Данные лежат не открыто: они XOR-ятся с потоком байт, который зависит от сессии, а сумма — CRC32 по всему файлу с обнулённым полем суммы. Порядок правки: расшифровать данные, поменять поля, зашифровать тем же потоком, пересчитать CRC, прочитать сейв в том же запуске.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab26_Save_Ledger/lab26_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab26_core.hpp: CRC32 (0xEDB88320, init 0xFFFFFFFF) по всем 0x38 байтам с нулём на +0x10; данные с +0x18, поток — xorshift32 от session * 0x9E3779B1u + 0x7F4A7C15u, байт = биты 8..15 после шага. Цель в данных: gold (+0x00) = 1000000, level (+0x04) = 50, flags (+0x08) = 0x01 | 0x08 (милость и ключ, без проклятия 0x04).",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab26_Save_Ledger/lab26_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab36": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Установи данные два раза за один запуск и сравни архивы: они одинаковые, а в разных запусках — нет. Найди в коде функцию, которая читает архив, и выпиши, что она берёт из заголовка, где ищет оглавление, что лежит в каждой записи и что проверяет. Любая ошибка даёт одно и то же сообщение.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab36_Pak_Archive/lab36_pak_archive.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Архив = заголовок + данные файлов + оглавление в конце. Запись оглавления: имя, смещение, размер и контрольная сумма открытых данных. Каждый файл XOR-ится своим потоком байт, который зависит от имени файла и id установки. Новый settings.ini длиннее старого и на старое место не встанет: перепакуй архив или положи данные в конец файла и поправь запись.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab36_Pak_Archive/lab36_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab36_core.hpp: заголовок 0x10 байт, оглавление по смещению из +0x08, записи по 0x20: имя char[20], +0x14 смещение, +0x18 размер, +0x1C FNV-1a 32 (0x811C9DC5u, 0x01000193u) открытых данных. Поток: xorshift32 от Fnv1a32(name) ^ install, байт = биты 16..23. Нужный settings.ini — строки key=value с переводом строки: difficulty=legend, hardcore=1, language=en, devmenu=1.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab36_Pak_Archive/lab36_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab42": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Камеры в памяти нет — только матрица, которой рендер проецирует. Ищи рядом с размером экрана блок из 16 float. Проверяй себя на фонарях: экран показывает, куда рендер их нарисовал, и твоя формула должна давать те же числа, прежде чем ставить маркер на Тень.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab42_View_Matrix/lab42_view_matrix.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "16 float матрицы лежат либо по строкам, либо по столбцам — фонари покажут, какой порядок верный. Проекция: clip = M * (x, y, z, 1), деление на w, затем перевод в пиксели с началом в левом верхнем углу (y растёт вниз). Маркер хранит x, y и глубину — это сам w. Тень — сущность, которую рендер не рисует.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab42_View_Matrix/lab42_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab42_core.hpp: viewProj на +0x10, column-major (строка r, столбец c — индекс c * 4 + r); сущности с +0x60 по 0x20, позиция на +0x08, kind 2 — Тень. screenX = (ndc.x + 1) / 2 * width, screenY = (1 - ndc.y) / 2 * height. Маркер — overlay на +0x50: x, y, depth на +0x08 = clip.w, shown на +0x0C = 1.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab42_View_Matrix/lab42_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab49": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Вернуть HP героя после раунда — заморозкой или записью числа — не выйдет: глашатай следит, меняется ли HP героя внутри каждого вызова функции урона, и сверяет максимум HP. Менять нужно код. Открой ApplyDamage в дизассемблере (адрес — в режиме Apprentice), выпиши инструкции и найди, откуда она берёт цель и урон. За функцией на той же странице есть свободное место под свой код.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab49_Detour_Hook/lab49_detour_hook.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Детур: первые байты функции заменяются переходом на твой код, а затёртые целые инструкции переносятся в трамплин, который прыгает обратно сразу за них. Первая инструкция здесь длинная (в ней адрес арены), и 5-байтовый jmp крадёт ровно её. Сначала скопируй украденное, потом патчи пролог. Твой код: если цель — герой, вернуть его HP; иначе — в трамплин.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab49_Detour_Hook/lab49_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab49_core.hpp: первая инструкция (48 B8 и 8 байт адреса) занимает 10 байт, следующая — на +0x0A. Цель лежит в [rax], у сущности kind на +0x04 (герой — 1), hp на +0x10. Хук: копия украденных 10 байт, mov rcx, [rax], сравнение kind с 1, jne на трамплин, иначе mov eax, [rcx+0x10] и ret. Трамплин: копия тех же 10 байт и E9 на +0x0A. Пролог: E9 rel32 на хук.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab49_Detour_Hook/lab49_core.hpp"
+          ]
+        }
+      ]
+    },
+    "cm19": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Ключ проверяет не C++, а машинный код, который программа копирует в исполняемую страницу и вызывает. Не верь листингу, прочитанному подряд: следуй переходам (или пройди код по шагу в отладчике) и выписывай только те инструкции, которые реально выполняются.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Для каждого символа повторяются четыре ловушки: прыжок в середину чужой инструкции (константа спрятана в её imm64), пара jz / jnz с мусорным байтом за ними, всегда истинное условие перед мусорным байтом и jmp в собственный второй байт. Сама проверка — цепочка: аккумулятор впитывает каждый символ, промахи копятся в одном регистре, вердикт один в конце.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme19_crooked_corridor.cpp для символа i: movzx edx, byte [rax+i]; xor edx, k (спрятан в 48 B9 после EB 02); add edx, r8d; xor edx, e; or r9d, edx; затем r8d = ((r8d ^ c) * 0x2F) + c. Символ верен, если edx перед or равен 0: c = (e - r8d) ^ k. Начальный r8d задаёт 41 B8 в начале, в конце mov eax, r9d.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp"
+          ]
+        }
+      ]
+    },
+    "lab23": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Вагоны лежат в памяти не подряд: каждый знает адрес следующего. Скан по имени Strongbox даст много совпадений, и почти все они — запасные вагоны вне каравана. Начни с объекта каравана (адрес — в режиме Apprentice) и иди по ссылкам от первого вагона.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab23_Linked_List/lab23_linked_list.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Двусвязный список: у каждого вагона указатели на следующий и предыдущий, у каравана — на голову и хвост. Сундук — четвёртый вагон от головы. Запасные выглядят так же (имя, флаги, старые ссылки, id из того же перемешанного ряда) и даже указывают в список, но от головы до них не дойти. Золото не выводится на экран и игрой не меняется: его место ищи в структуре вагона.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab23_Linked_List/lab23_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab23_core.hpp: head на +0x08 каравана; у вагона next на +0x08, prev на +0x10, имя на +0x18, gold на +0x28. Путь: head -> next -> next -> next -> gold, записать 7777 как u32. Пул запасных вагонов — на +0x18 каравана, его не трогать; гильдия считает один раз за запуск.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab23_Linked_List/lab23_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab24": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Уровень с экрана сканом числа не найти: он делит одно целое с другими полями. Найди это слово по тому, что меняется: тренируйся и ищи «увеличилось» или ищи прогресс квеста. Потом смотри слово в двоичном виде и следи, какие биты двигаются при тренировке и при смене настроения.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab24_Bit_Fields/lab24_bit_fields.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Статус — упакованные поля: настроение, уровень, класс, яд, благословение, резервный бит, а в старших битах прогресс квестов. Меняй только нужные биты: очисти маску поля и впиши новое значение со сдвигом, остальное оставь. Способности — отдельный набор флагов: каждый бит — одна способность, проклятие тоже бит.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab24_Bit_Fields/lab24_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab24_core.hpp: status на +0x04 — mood биты 0..2, level 3..9, class 10..12 (Paladin = 5), poisoned 13, blessed 14, reserved 15, квест 16..31. Запиши только младшие 16 бит (u16 на +0x04): 5 | 99 << 3 | 5 << 10 | 1 << 14 — квест не тронется. abilities на +0x08: 0x0001 | 0x0004 | 0x0020, без 0x8000.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab24_Bit_Fields/lab24_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab25": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Числа на экране — витрина: скорость в км/ч и целые метры. Сами поля — float в других единицах, и гравитация с силой прыжка каждый запуск чуть другие. Прыгни и ищи float, который в полёте уменьшается каждый тик, — это вертикальная скорость; рядом лежат позиция, гравитация и сила прыжка.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab25_Physics/lab25_physics.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Каждый тик вертикальная скорость уменьшается на гравитацию × dt, а позиция растёт на скорость × dt. Позицию не трогай: игра пишет журнал физики каждого тика и решает исход, пересчитывая забег по нему с самого старта, — переставленный руками бегун не засчитывается. Меняй физику — гравитацию, силу прыжка или скорость. Бегун идёт 4 м/с, середина колонны на 42 м — через 10.5 s после прыжка со старта.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab25_Physics/lab25_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab25_core.hpp: pos на +0x00, vel на +0x0C (vel.y — второй float), gravity на +0x18, jumpSpeed на +0x1C, кэш экрана с +0x28. При прыжке 6 м/с: 6 · 10.5 − g · 10.5² / 2 = 12, отсюда g = 0.925 (подходит примерно от 0.893 до 0.96). Запиши gravity и jumpSpeed, прыгни со старта и беги.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab25_Physics/lab25_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab21": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Открой обе сборки в просмотре памяти (адреса — в режиме Apprentice) и найди в каждой функцию, которая уменьшает патроны. Сигнатура должна дать ровно одно место в каждой сборке: проверяй её AOB-сканом Cheat Engine — два результата, по одному на сборку, и оба на записи патронов.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab21_Stable_AOB/lab21_stable_aob.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Байты, которые меняются от сборки к сборке (смещение поля, длина прыжка), заменяй на ??. Но запись патронов выглядит так же, как запись здоровья и очков: добавь соседние инструкции, которые есть только у неё. Сигнатура может начинаться раньше нужной инструкции — тогда допиши в конце смещение +N.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab21_Stable_AOB/lab21_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab21_core.hpp запись патронов — 89 81 + disp32 (0x11C в 1.0, 0x124 в 1.1). Только перед ней стоит sub 2B C2 и только после неё test / jns 85 C0 79; у здоровья jg 7F, у очков add 03 C2. Длина jns разная. Одна из верных сигнатур: 2B C2 89 81 ?? 01 00 00 85 C0 79 ?? +2.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab21_Stable_AOB/lab21_core.hpp"
+          ]
+        }
+      ]
+    },
+    "lab22": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Адрес реликвии живёт одну секунду, стабильного указателя на неё нет, а заморозка держит старый адрес. Нужен скрипт: таймер Cheat Engine, который каждый раз заново находит реликвию сканом байт и пишет заряд. Начни с заголовка реликвии — его видно в просмотре памяти (адрес — в режиме Apprentice).",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab22_CE_Lua_Script/lab22_ce_lua_script.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "В Cheat Engine: createTimer, Interval и OnTimer; внутри AOBScan(шаблон) возвращает список адресов в hex (Count, [0], destroy), адрес — tonumber(строка, 16), запись — writeInteger(адрес, значение). Старые реликвии остаются призраками с тем же заголовком: шаблон должен отличать живую, а призраков трогать нельзя.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab22_CE_Lua_Script/lab22_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab22_core.hpp: заголовок RLC! (52 4C 43 21), на +0x04 alive = 1 у живой и 0 у призраков, на +0x08 charge. В таймере: list = AOBScan(\"52 4C 43 21 01\"); если list.Count == 1 — writeInteger(tonumber(list[0], 16) + 8, 100); затем list.destroy().",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab22_CE_Lua_Script/lab22_core.hpp"
+          ]
+        }
+      ]
+    },
+    "cm11": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Это не пароль, а двоичное сообщение. Найди в дизассемблере цикл, который режет байты на части, и выпиши, какие поля он читает и в каком порядке. Отдельно ищи проверки: каждая часть сообщения проверяется своим правилом, а вердикт один на всё.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/11_Courier_Satchel/crackme11_courier_satchel.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "После байта версии идут записи «тип, длина, значение»; одна из записей сама состоит из таких записей. Типы — по возрастанию и по одному разу. Последняя запись — контрольная сумма всех байт до неё: узнай алгоритм по модулю в цикле и проверь порядок байт, в котором сумма записана.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/11_Courier_Satchel/crackme11_courier_satchel.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme11_courier_satchel.cpp: версия 0x03; 0x01 — номер курьера u32 little-endian = CHALLENGE; 0x02 — город kTowns[(courier >> 5) % 7]; 0x04 — груз из записей 0x41 длины 3 (предмет, количество u16) ровно по kManifest; 0xFF — Adler-32 (по модулю 65521) всех байт до неё, big-endian, последней.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/11_Courier_Satchel/crackme11_courier_satchel.cpp"
+          ]
+        }
+      ]
+    },
+    "cm12": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Грамота — не пароль, а упакованная запись. Иди от разбора текста: таблица символов даёт по 5 бит на символ, биты складываются в байты, байты расшифровываются потоком, зависящим от номера машины. Потом выпиши, какие поля читают проверки и что с ними сравнивается.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "В записи: версия, дата окончания в битовых полях (день, месяц, год от 2020), набор прав, номер машины, свободный байт и контрольная сумма CRC-16. Дата должна существовать и лежать между сегодняшней датой запуска и годом позже. Права — ровно те, что просит гильдия: имена прав и их маски лежат в одной таблице.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme12_guild_charter.cpp: +0x00 = 2, +0x01 дата (день | месяц << 5 | (год - 2020) << 9), +0x03 права 0x0122 (Ledger, Archive, Courier), +0x05 машина, +0x0A CRC-16/CCITT (0x1021, начало 0xFFFF) big-endian. Затем XOR с xorshift32 от (machine ^ 0x5EED1234u) | 1 (старший байт), 96 бит + 4 нулевых бита в kAlphabet.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        }
+      ]
+    },
+    "cm13": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Ввод сравнивается только через хэши, поэтому точка останова на сравнении ничего не покажет, а слух на экране — приманка. Найди функцию, которая собирает каждый текст программы перед печатью: она читает несколько таблиц. Нужного письма среди того, что она умеет собрать, нет — подмена номера письма в вызове его не покажет.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Текст склеен из осколков: строка таблицы писем — номера осколков до байта-терминатора, у каждого осколка смещение и длина в общем блобе. Ключ осколка зависит от его номера и меняется после каждого байта. Напиши скрипт, который расшифрует все осколки, и посмотри на те, что не входят ни в одну строку таблицы писем.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme13_archivist_letters.cpp: осколок j — kShards[j] = {смещение в kBlob, длина}; ключ начинается с (j * 0x1F + 0x6D) & 0xFF, для байта c: открытый = c ^ key, затем key = Rol8(key, 1) ^ c. Письмо с печатью (Sealed letter) — подряд идущие номера осколков, которых нет в kLetters, по порядку; слова — без точки.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp"
+          ]
+        }
+      ]
+    },
+    "cm14": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Каждый символ команды проходит через один большой switch, который компилятор превратил в таблицу переходов: сравнение с верхней границей, переход в default, затем косвенный jmp по таблице смещений. Восстанови таблицу (Ghidra обычно делает это сама) и выпиши, что делает каждый case. Отдельно разберись, как символ превращается в номер case.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/14_Signal_Tower/crackme14_signal_tower.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Номер case — это символ минус константа, XOR с регистром r, а r меняется после каждой команды и зависит от номера выполненного case. Часть номеров ведёт в default или в ловушки: они включают тревогу. Один case отправляет сигнал и должен быть последним. Для каждого диска есть case, которые меняют только его: план удобно искать отдельно по дискам.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/14_Signal_Tower/crackme14_signal_tower.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme14_signal_tower.cpp: диски — байты CHALLENGE (d[0] — младший), цель kSignal = 0x54 0x4F 0x57 0x52. case = (c - 0x21) ^ r, r начинается с (CHALLENGE >> 3) & 0x1F, затем r = (r * 5 + case + 3) & 0x1F. Тревога: case 17, 21, отсутствующие 1, 13, 22, 29 и всё выше 31; case 31 отправляет. BFS по 256 значениям каждого диска даёт план.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/14_Signal_Tower/crackme14_signal_tower.cpp"
+          ]
+        }
+      ]
+    },
+    "lab35": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Имён в памяти нет — сканом текста Стража не найти. Но игра сама ищет его, когда совет судит: найди в коде строку с его именем и функцию, которой она передаётся. Эта функция превращает имя в число; это число и лежит в памяти у нужной души.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab35_Name_Hash/lab35_name_census.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Цикл хэша узнаётся по константе умножения — это FNV-1a 32, буквы перед ним приводятся к нижнему регистру, а начальное значение своё и ещё смешано с солью, которая меняется каждый запуск. Поэтому хэш Стража — не константа: ни в коде, ни в двух переписях его не найти. Прочитай соль этого запуска, посчитай хэш сам и ищи 4-байтное значение; стандартный FNV даёт приманки. Пишется один байт стороны.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab35_Name_Hash/lab35_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab35_core.hpp: NameHash — FNV-1a 32 по имени в нижнем регистре, простое 0x01000193, начало 0x6E5A3C2B XOR соль (u32 в g_World +0x10). Души по 0x30 байт в куче, указатель на массив в g_World +0x08; у души +0x00 хэш, +0x04 сторона (u8: 0 враг, 1 нейтрал, 2 союзник). Найди 4 байта NameHash(\"warden\") с солью этого запуска и запиши 2 в байт +0x04 этой души.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab35_Name_Hash/lab35_core.hpp"
+          ]
+        }
+      ]
+    }
+  }
+}
