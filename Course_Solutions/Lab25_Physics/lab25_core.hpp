@@ -8,7 +8,9 @@
 // above. The track ends at x = 60. x = 42 (the middle of the pillar) comes 10.5 s after a standing jump; with a
 // 6 m/s jump a gravity of 0.925 lands there (anything from about 0.893 to 0.96 does). The game logs the physics
 // of every tick (gravity and velocity as the tick found them) and decides the landing by replaying that log from
-// the start, so a position written by hand ("teleporting") never counts, while edited physics does. Gravity and
+// the start, so a position written by hand ("teleporting") or a jump in the air never counts, while edited physics
+// does. The log itself lives in the heap: forging a whole consistent log is possible, but costs more than the
+// physics edit (a known exception, guide section 6). Gravity and
 // jump speed differ a little on every start. The screen shows a display cache (speed in km/h,
 // height in whole metres), not the physics fields.
 // ============================================================================
@@ -176,9 +178,9 @@ inline void Tick(Runner& r)
 }
 
 // Runs the logged physics again from the start position (0, 0, 0), standing. Every tick takes the velocity and
-// gravity the runner had when that tick began; a logged jump puts the runner in the air. The position the runner
-// had at the start of every tick must be the replayed one (bit for bit: the same Step computes both). True if
-// this run lands on the ledge (before the end of the track).
+// gravity the runner had when that tick began; a logged jump puts the runner in the air and must start from the
+// ground of the replayed run. The position the runner had at the start of every tick must be the replayed one (bit
+// for bit: the same Step computes both). True if this run lands on the ledge (before the end of the track).
 inline bool Replay(const std::vector<LogEntry>& log)
 {
     Vec3 pos{};
@@ -188,6 +190,10 @@ inline bool Replay(const std::vector<LogEntry>& log)
     {
         if (e.jump != 0)
         {
+            if (grounded == 0)
+            {
+                return false; // a jump in the air: the game took it only because "on the ground" was written
+            }
             grounded = 0; // a jump the game accepted: the runner leaves the ground
             continue;
         }

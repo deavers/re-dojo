@@ -96,7 +96,9 @@ int main()
         if (lab25::g_Run.finished)
         {
             std::cout << ">> The run is over"
-                      << (g_Runner.landedOn == 2 ? " (the ledge does not count: the runner was moved by hand)" : "")
+                      << (g_Runner.landedOn == 2
+                              ? " (the ledge does not count: the runner was moved by hand or jumped in the air)"
+                              : "")
                       << ". [3] starts again.\n";
         }
     }
