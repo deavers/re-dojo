@@ -276,6 +276,12 @@
         "path": "Crackmes_and_CTF/14_Signal_Tower/crackme14_signal_tower.cpp",
         "kind": "lab_source"
       }
+    ],
+    "lab35": [
+      {
+        "path": "Course_Solutions/Lab35_Name_Hash/lab35_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

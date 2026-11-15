@@ -180,6 +180,7 @@ Compile all 18 practice binaries into `build/bin/` with a single command (`.\bui
 | **CM 11** | `D+` | `3.4` | [`crackme11_courier_satchel.cpp`](./Crackmes_and_CTF/11_Courier_Satchel/crackme11_courier_satchel.cpp) | Decompiler math | A binary message built anew for each run's courier |
 | **Lab 07** | `C-` | `3.8` | [`lab07_vtable_reclass.cpp`](./Course_Solutions/Lab07_ReClass_and_VMT_Hooking/lab07_vtable_reclass.cpp) | Class pointers | C++ Polymorphism, **ReClass.NET**, & hijacking Virtual Method Tables (`vptr`) |
 | **Lab 32** | `C-` | `3.9` | [`lab32_shadow_vmt.cpp`](./Course_Solutions/Lab32_Shadow_VMT/lab32_shadow_vmt.cpp) | VMT basics | Changing the behaviour of one object of a class without touching the others |
+| **Lab 35** | `C` | `4.2` | [`lab35_name_census.cpp`](./Course_Solutions/Lab35_Name_Hash/lab35_name_census.cpp) | Arrays of structs | An entity known only by the hash of its name |
 | **CM 04** | `C` | `4.3` | [`crackme04_binary_license.cpp`](./Crackmes_and_CTF/04_Struct_License_File/crackme04_binary_license.cpp) | Bitwise checksums | **File Format RE:** Reversing a packed 24-byte `license.dat` struct (`struct.pack`) |
 | **Lab 36** | `C` | `4.3` | [`lab36_pak_archive.cpp`](./Course_Solutions/Lab36_Pak_Archive/lab36_pak_archive.cpp) | Save file formats | A game archive in which one file has to grow |
 | **CM 12** | `C+` | `4.4` | [`crackme12_guild_charter.cpp`](./Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp) | Bitwise checksums | A licence key issued for this machine, this date and exactly these rights |

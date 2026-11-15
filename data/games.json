@@ -1857,6 +1857,78 @@
       "hints_batch": "labs_01.json"
     },
     {
+      "id": "lab35",
+      "kind": "lab",
+      "label": "Lab 35",
+      "title": "Name Hash",
+      "tier": "C",
+      "difficulty_raw": 4.2,
+      "difficulty": 3,
+      "exp": 600,
+      "path": "Course_Solutions/Lab35_Name_Hash/lab35_name_census.cpp",
+      "prerequisite_text": "Arrays of structs",
+      "concept": "An entity known only by the hash of its name",
+      "prerequisites": {
+        "labs": [
+          "lab16",
+          "cm03"
+        ],
+        "games": [],
+        "source": "derived"
+      },
+      "notes": [
+        {
+          "path": "Course_Solutions/Lab35_Name_Hash/lab35_name_census.cpp",
+          "kind": "lab_source"
+        },
+        {
+          "path": "Course_Solutions/Lab35_Name_Hash/lab35_core.hpp",
+          "kind": "lab_source"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Имён в памяти нет — сканом текста Стража не найти. Но игра сама ищет его, когда совет судит: найди в коде строку с его именем и функцию, которой она передаётся. Эта функция превращает имя в число; это число и лежит в памяти у нужной души.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab35_Name_Hash/lab35_name_census.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Цикл хэша узнаётся по константе умножения — это FNV-1a 32, но со своим начальным значением, и буквы перед хэшированием приводятся к нижнему регистру. Посчитай хэш сам и ищи 4-байтное значение: стандартный калькулятор FNV даёт числа приманок. У найденной души поле стороны рядом с хэшем; пишется один байт, остальное не трогать.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab35_Name_Hash/lab35_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab35_core.hpp: NameHash — FNV-1a 32 по имени в нижнем регистре, простое 0x01000193, начало 0x6E5A3C2B вместо 0x811C9DC5. Души по 0x30 байт в куче, указатель на массив в g_World +0x08; у души +0x00 хэш, +0x04 сторона (u8: 0 враг, 1 нейтрал, 2 союзник). Найди 4 байта NameHash(\"warden\") и запиши 2 в байт +0x04 этой души.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab35_Name_Hash/lab35_core.hpp"
+          ]
+        }
+      ],
+      "hints_status": "draft",
+      "safety": {
+        "restricted": false
+      },
+      "check": "selftest",
+      "platform": {
+        "windows_only": false,
+        "msvc_only": false,
+        "needs_unity": false,
+        "needs_dotnet": false
+      },
+      "hints_batch": "labs_01.json"
+    },
+    {
       "id": "cm04",
       "kind": "crackme",
       "label": "CM 04",

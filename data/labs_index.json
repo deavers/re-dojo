@@ -823,13 +823,13 @@
       "title": "Имена через хэш (FNV)",
       "tier": "C",
       "difficulty_raw": 4.2,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "lab16",
         "cm03"
       ],
       "trains": [],
-      "check": "flag",
+      "check": "selftest",
       "platform": {
         "windows_only": false,
         "msvc_only": false,

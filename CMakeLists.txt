@@ -129,6 +129,9 @@ dojo_add_lab(ID cm16 TARGET crackme16_z3_lock DIR Crackmes_and_CTF/16_Z3_Constra
 dojo_add_lab(ID lab26 TARGET lab26_save_ledger DIR Course_Solutions/Lab26_Save_Ledger
              SOURCE   Course_Solutions/Lab26_Save_Ledger/lab26_save_ledger.cpp
              SELFTEST Course_Solutions/Lab26_Save_Ledger/check/lab26_selftest.cpp)
+dojo_add_lab(ID lab35 TARGET lab35_name_census DIR Course_Solutions/Lab35_Name_Hash
+             SOURCE   Course_Solutions/Lab35_Name_Hash/lab35_name_census.cpp
+             SELFTEST Course_Solutions/Lab35_Name_Hash/check/lab35_selftest.cpp)
 dojo_add_lab(ID lab36 TARGET lab36_pak_archive DIR Course_Solutions/Lab36_Pak_Archive
              SOURCE   Course_Solutions/Lab36_Pak_Archive/lab36_pak_archive.cpp
              SELFTEST Course_Solutions/Lab36_Pak_Archive/check/lab36_selftest.cpp)
