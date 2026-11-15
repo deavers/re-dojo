@@ -5,7 +5,10 @@
 // Every round the relic is placed at a new heap address with a new charge; the old one stays behind as a ghost
 // (same header, alive = 0, charge drained to 0) and must not be touched. The vault keeps its pointer only XOR-ed with a key that
 // changes every round, so there is no stable pointer path. The relic must hold a charge of exactly 100 at the end
-// of 10 rounds in a row; a round lasts one second in the game, too short to search and edit by hand.
+// of 10 rounds in a row; a round lasts one second in the game. The series is counted from the relic's charge at
+// the end of every round (g_Good, one byte per round), not from a stored counter: Vault::streak is only shown.
+// In the game a round that lasts kSlowRoundMs or longer (the process was paused to edit by hand) does not count
+// and starts the series over.
 //   Relic (0x20 bytes): +0x00 char[4] "RLC!", +0x04 u8 alive, +0x05 u8 kind, +0x06 u16 round,
 //                       +0x08 i32 charge, +0x0C i32 stability, +0x10 u64 owner, +0x18 u64 reserved
 // The live relic starts with 52 4C 43 21 01 ("RLC!" + alive = 1), a ghost with 52 4C 43 21 00.
@@ -49,6 +52,7 @@ struct Vault
 constexpr std::int32_t kChargeGoal = 100;
 constexpr std::uint32_t kStreakGoal = 10;
 constexpr std::uint32_t kRoundsInGame = 30;
+constexpr long long kSlowRoundMs = 3000; // the game only: a round this long breaks the series
 
 struct Block
 {
@@ -61,6 +65,9 @@ inline std::vector<Relic*> g_Relics;   // every relic ever placed (the last one 
 inline std::vector<std::int32_t> g_GhostCharge; // charge each relic had when it became a ghost
 inline std::vector<Block> g_Blocks;    // relics and junk: what a memory scan of the vault's heap sees
 inline bool g_Tampered = false;
+// One byte per round since the run started or since the last slow round: 1 if the relic ended the round with
+// exactly kChargeGoal. The series is the run of 1s at the end.
+inline std::vector<std::uint8_t> g_Good;
 
 struct Rng
 {
@@ -80,19 +87,31 @@ inline Relic* Live()
     return g_Relics.empty() ? nullptr : g_Relics.back();
 }
 
-// Ends the current round (check) and places the relic for the next one.
-inline void NextRound()
+inline std::uint32_t Series()
+{
+    std::uint32_t n = 0;
+    for (auto it = g_Good.rbegin(); it != g_Good.rend() && *it == 1; ++it)
+    {
+        ++n;
+    }
+    return n;
+}
+
+// Ends the current round (check) and places the relic for the next one. 'slow': the round lasted kSlowRoundMs or
+// longer (the game measures it; the CTest harness has no clock and never passes it).
+inline void NextRound(bool slow = false)
 {
     if (Relic* old = Live())
     {
-        if (old->charge == kChargeGoal)
+        if (slow)
         {
-            g_Vault.streak += 1;
+            g_Good.clear();
         }
         else
         {
-            g_Vault.streak = 0;
+            g_Good.push_back(old->charge == kChargeGoal ? 1 : 0);
         }
+        g_Vault.streak = Series(); // shown on screen, never read back
         old->alive = 0;
         old->charge = 0; // a ghost goes dark: any write to it shows
         g_GhostCharge.push_back(old->charge);
@@ -127,12 +146,13 @@ inline void Start(std::uint32_t seed)
     g_Rng = Rng{seed | 1u};
     g_Vault = Vault{};
     g_Tampered = false;
+    g_Good.clear();
     NextRound();
 }
 
 inline bool Won()
 {
-    return g_Vault.streak >= kStreakGoal && !g_Tampered;
+    return Series() >= kStreakGoal && !g_Tampered;
 }
 
 inline std::uint64_t Fnv1a64(const std::string& text)

@@ -51,6 +51,7 @@ int main()
     }
     std::random_device rd;
     lab22::Start(static_cast<std::uint32_t>(rd()));
+    auto roundStart = std::chrono::steady_clock::now();
     for (std::uint32_t i = 0; i < lab22::kRoundsInGame; ++i)
     {
         std::cout << "   Round " << lab22::g_Vault.round << ": relic placed";
@@ -61,9 +62,13 @@ int main()
         }
         std::cout << ", charge " << lab22::Live()->charge << std::endl;
         std::this_thread::sleep_for(std::chrono::seconds(1));
-        lab22::NextRound();
-        std::cout << "   ... streak " << lab22::g_Vault.streak << (lab22::g_Tampered ? " (a ghost was touched)" : "")
-                  << std::endl;
+        // A round that dragged on (the process was paused) does not count: the series starts over.
+        const bool slow = std::chrono::steady_clock::now() - roundStart >=
+                          std::chrono::milliseconds(lab22::kSlowRoundMs);
+        lab22::NextRound(slow);
+        roundStart = std::chrono::steady_clock::now();
+        std::cout << "   ... streak " << lab22::g_Vault.streak << (slow ? " (the round dragged on: start over)" : "")
+                  << (lab22::g_Tampered ? " (a ghost was touched)" : "") << std::endl;
         if (lab22::Won())
         {
             std::cout << "\n********************************************************************\n";
