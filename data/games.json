@@ -1615,7 +1615,7 @@
       "difficulty": 2,
       "exp": 450,
       "path": "Course_Solutions/Lab26_Save_Ledger/lab26_save_ledger.cpp",
-      "prerequisite_text": "XOR and rotation",
+      "prerequisite_text": "Bit flags, XOR",
       "concept": "A save file the game accepts only when it is consistent",
       "prerequisites": {
         "labs": [
@@ -2477,7 +2477,7 @@
       "difficulty": 3,
       "exp": 960,
       "path": "Course_Solutions/Lab45_MiniUE_Name_Pool/lab45_name_pool.cpp",
-      "prerequisite_text": "Struct layout, XOR",
+      "prerequisite_text": "Struct layout, name hashes",
       "concept": "Engine-style name pool: find it, decode a name index, dump every name | | offset / 2; write a dumper",
       "prerequisites": {
         "labs": [
@@ -2730,7 +2730,7 @@
       "difficulty": 4,
       "exp": 1100,
       "path": "Crackmes_and_CTF/16_Z3_Constraint_Lock/crackme16_z3_lock.cpp",
-      "prerequisite_text": "Rule-based serials, XOR",
+      "prerequisite_text": "Rule-based serials, scripted decryption",
       "concept": "A key bound by five coupled 64-bit constraints",
       "prerequisites": {
         "labs": [
@@ -3013,7 +3013,7 @@
       "difficulty": 4,
       "exp": 1400,
       "path": "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp",
-      "prerequisite_text": "Register VM disassembler",
+      "prerequisite_text": "Jump tables",
       "concept": "A key check in machine code that does not read straight through",
       "prerequisites": {
         "labs": [

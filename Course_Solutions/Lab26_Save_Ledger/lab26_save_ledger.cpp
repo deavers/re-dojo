@@ -2,9 +2,10 @@
 // [Lab 26] The Pilgrim's Ledger (Tier D+ | Difficulty: 3.2/10)
 // ============================================================================
 // PURPOSE:
-//   Builds on CM 03 (XOR and rotation). The game keeps its progress in a save
-//   file. Read the file format from the code, change the save so that the game
-//   accepts it and the pilgrim becomes a legend, then load it.
+//   Builds on Lab 24 (bit flags) and CM 03 (XOR and rotation). The game keeps
+//   its progress in a save file. Read the file format from the code, change the
+//   save so that the game accepts it and the pilgrim becomes a legend, then
+//   load it.
 //
 // QUEST OBJECTIVES (the legend needs ALL of them, from a loaded save):
 //   1. Gold exactly 1,000,000

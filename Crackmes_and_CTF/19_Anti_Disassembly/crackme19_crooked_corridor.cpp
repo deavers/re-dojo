@@ -2,7 +2,8 @@
 // [Crackme 19] The Crooked Corridor (Tier A+ | Difficulty: 7.1/10)
 // ============================================================================
 // SKILLS LEARNED:
-//   Builds on CM 17 (register VM). The key check is raw x86-64 machine code
+//   Builds on CM 14 (jump tables) and CM 17 (register VM). The key check is
+//   raw x86-64 machine code
 //   copied into an executable page and called. The code is laid out so that
 //   a disassembler reading it straight through goes wrong: jumps into the
 //   middle of an instruction, a constant hidden inside another instruction's

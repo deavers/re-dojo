@@ -2,7 +2,8 @@
 // [Crackme 16] The Constraint Lock (Tier A- | Difficulty: 6.2/10)
 // ============================================================================
 // SKILLS LEARNED:
-//   Builds on Crackme 10 (rule-based serials). The key is four 64-bit numbers
+//   Builds on Crackme 10 (rule-based serials) and Crackme 13 (constants read
+//   out of the binary by a script). The key is four 64-bit numbers
 //   tied together by five constraints with wrap-around arithmetic. Plain
 //   enumeration of a 64-bit component is out of reach; a careful split of the
 //   constraints into 32-bit halves cuts the search to seconds, but describing
