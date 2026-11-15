@@ -86,8 +86,9 @@ static_assert(offsetof(Combat, damage) == 0x08 && offsetof(Combat, hits) == 0x0C
 static_assert(offsetof(Arena, entities) == 0x18 && sizeof(Entity) == 0x18, "Arena layout");
 
 inline Arena g_Arena{};
-// HP the hero lost inside ApplyDamage calls since the last rest, counted by Round around every call. Writing the
-// hero's HP back afterwards (a freeze, a poke) does not undo it: the hero has to be spared by the code itself.
+// How much the hero's HP changed inside ApplyDamage calls since the last rest, counted by Round around every call.
+// Any change counts, in either direction (an HP near INT_MIN that wraps upwards under the sub is still a hit).
+// Writing the hero's HP back afterwards (a freeze, a poke) does not undo it: the hero has to be spared by the code.
 inline std::int64_t g_HeroLoss = 0;
 
 inline void Rest(Arena& a)
@@ -126,7 +127,7 @@ inline void BuildPage(unsigned char* page, const Arena* ctx)
 }
 
 // One round: the game calls ApplyDamage once for every entity. 'call' runs the code at the start of the page.
-// Any HP the hero loses during a call is added to g_HeroLoss.
+// Any change of the hero's HP during a call (down, or up by a wrap-around) is added to g_HeroLoss.
 template <typename Call>
 inline bool Round(Arena& a, Call&& call)
 {
@@ -139,10 +140,8 @@ inline bool Round(Arena& a, Call&& call)
         {
             return false;
         }
-        if (a.entities[0].hp < heroBefore)
-        {
-            g_HeroLoss += static_cast<std::int64_t>(heroBefore) - a.entities[0].hp;
-        }
+        const std::int64_t change = static_cast<std::int64_t>(a.entities[0].hp) - heroBefore;
+        g_HeroLoss += change < 0 ? -change : change;
     }
     a.rounds += 1;
     return true;
@@ -208,12 +207,24 @@ inline bool FindDetour(const unsigned char* page, std::uintptr_t base, const uns
     return false;
 }
 
-// The wager: at least two rounds since the last rest, the hero untouched (no HP lost inside any call), every other entity hit exactly as the
-// game hits it, the hit counter of the original code consistent, and ApplyDamage detoured (not rewritten).
+// The wager: at least two rounds since the last rest, every maximum HP as the game set it (kMaxHp), the hero
+// untouched (no HP change inside any call), every other entity hit exactly as the game hits it, the hit counter of
+// the original code consistent, and ApplyDamage detoured (not rewritten).
 inline bool CheckWin(const Arena& a, const unsigned char* page, std::uintptr_t base, const unsigned char* original,
                      Detour& d)
 {
-    if (a.rounds < 2 || a.entities[0].hp != a.entities[0].maxHp || g_HeroLoss != 0)
+    if (a.rounds < 2 || g_HeroLoss != 0)
+    {
+        return false;
+    }
+    for (const Entity& e : a.entities)
+    {
+        if (e.maxHp != kMaxHp)
+        {
+            return false;
+        }
+    }
+    if (a.entities[0].hp != kMaxHp)
     {
         return false;
     }
@@ -255,7 +266,7 @@ inline bool ProbeTrampoline(Arena& a, unsigned char* page, const Detour& d, Call
 }
 
 // At judgment the herald strikes the hero once more through ApplyDamage: the code in the page must spare the hero
-// right now. Nothing stored can be reset to fake it (g_HeroLoss is a plain counter a value scan finds). The arena
+// right now: the hero's HP must not change at all. Nothing stored can be reset to fake it (g_HeroLoss is a plain counter a value scan finds). The arena
 // is restored afterwards.
 template <typename Call>
 inline bool ProbeHero(Arena& a, Call&& call)
@@ -265,7 +276,7 @@ inline bool ProbeHero(Arena& a, Call&& call)
     a.combat.damage = kDamage[0];
     const std::int32_t before = a.entities[0].hp;
     const bool ran = call(std::size_t{0});
-    const bool spared = ran && a.entities[0].hp >= before;
+    const bool spared = ran && a.entities[0].hp == before;
     a = saved;
     return spared;
 }

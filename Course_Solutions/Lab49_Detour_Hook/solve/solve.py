@@ -71,6 +71,14 @@ WRONG = [
     detour(hook_body="") + "round\nround\npoke 0x28 i32 100\nlossreset\n",
     # The same with rounds and a poke but no detour at all.
     "round\nround\npoke 0x28 i32 100\n",
+    # The hero's HP and maximum HP both set to 0x80000003 before every round (a freeze): the sub wraps the HP
+    # upwards, so it never "drops"; the hit counter set as the reference hook leaves it. Any change counts, and the
+    # maximum HP has to stay as the game set it.
+    detour(hook_body="") + "poke 0x2C i32 -2147483645\n"
+    + "poke 0x28 i32 -2147483645\nround\n" * 3 + "poke 0x28 i32 -2147483645\npoke 0x0C u32 9\n",
+    "poke 0x2C i32 -2147483645\n" + "poke 0x28 i32 -2147483645\nround\n" * 3 + "poke 0x28 i32 -2147483645\n",
+    # The reference detour with the maximum HP of the hero raised (the hero's HP matches it).
+    detour() + "poke 0x2C i32 150\npoke 0x28 i32 150\nround\nround\n",
     # Out of the page and malformed bytes (exit 2).
     "cpoke 0x1000 90\n",
     "cpoke 0x100 XYZ\n",
