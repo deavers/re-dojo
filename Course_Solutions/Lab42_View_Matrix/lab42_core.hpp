@@ -155,7 +155,10 @@ inline Scene BuildScene(std::uint32_t seed)
     for (std::size_t i = 0; i < kEntities; ++i)
     {
         const double nx = rng.Uniform(-0.8, 0.8);
-        const double ny = rng.Uniform(-0.7, 0.7);
+        // Never near the horizontal middle line of the screen (|ndc.y| >= 0.05): a marker whose y was not flipped
+        // lands at least 36 px off, so forgetting the flip never happens to be right.
+        const double t = rng.Uniform(-1.0, 1.0);
+        const double ny = t < 0.0 ? -0.05 + 0.65 * t : 0.05 + 0.65 * t;
         const double d = rng.Uniform(8.0, 80.0);
         const double sx = nx * d * aspect / kFocal;
         const double sy = ny * d / kFocal;

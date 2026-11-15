@@ -70,7 +70,10 @@ def scene(seed: int):
             vp[col * 4 + row] = f32(s)
     pos = []
     for _ in range(8):
-        nx, ny, d = rng.uniform(-0.8, 0.8), rng.uniform(-0.7, 0.7), rng.uniform(8.0, 80.0)
+        nx = rng.uniform(-0.8, 0.8)
+        t = rng.uniform(-1.0, 1.0)  # |ndc.y| >= 0.05: an unflipped y is never within the tolerance
+        ny = -0.05 + 0.65 * t if t < 0.0 else 0.05 + 0.65 * t
+        d = rng.uniform(8.0, 80.0)
         sx, sy = nx * d * aspect / FOCAL, ny * d / FOCAL
         pos.append(tuple(f32(eye[i] + f[i] * d + r[i] * sx + u[i] * sy) for i in range(3)))
     return vp, pos, rng.next() % 8
