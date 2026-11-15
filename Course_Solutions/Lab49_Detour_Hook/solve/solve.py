@@ -62,6 +62,12 @@ WRONG = [
     detour(hook_body="48 8B 08 83 39 01 75 04 8B 41 10 C3"),
     # Numbers instead of code: the hero's HP set once (it still drops every round).
     "poke 0x28 i32 1000\n",
+    # A correct-looking detour with no hero logic (everyone goes through the trampoline) and the hero's HP written
+    # back to 100 after the rounds / after every round (a freeze): the hero still lost HP inside the calls.
+    detour(hook_body="") + "round\nround\nround\npoke 0x28 i32 100\n",
+    detour(hook_body="") + "round\npoke 0x28 i32 100\nround\npoke 0x28 i32 100\nround\npoke 0x28 i32 100\n",
+    # The same with rounds and a poke but no detour at all.
+    "round\nround\npoke 0x28 i32 100\n",
     # Out of the page and malformed bytes (exit 2).
     "cpoke 0x1000 90\n",
     "cpoke 0x100 XYZ\n",

@@ -86,6 +86,9 @@ static_assert(offsetof(Combat, damage) == 0x08 && offsetof(Combat, hits) == 0x0C
 static_assert(offsetof(Arena, entities) == 0x18 && sizeof(Entity) == 0x18, "Arena layout");
 
 inline Arena g_Arena{};
+// HP the hero lost inside ApplyDamage calls since the last rest, counted by Round around every call. Writing the
+// hero's HP back afterwards (a freeze, a poke) does not undo it: the hero has to be spared by the code itself.
+inline std::int64_t g_HeroLoss = 0;
 
 inline void Rest(Arena& a)
 {
@@ -95,6 +98,7 @@ inline void Rest(Arena& a)
     }
     a.combat.hits = 0;
     a.rounds = 0;
+    g_HeroLoss = 0;
 }
 
 inline void ResetArena(Arena& a)
@@ -122,6 +126,7 @@ inline void BuildPage(unsigned char* page, const Arena* ctx)
 }
 
 // One round: the game calls ApplyDamage once for every entity. 'call' runs the code at the start of the page.
+// Any HP the hero loses during a call is added to g_HeroLoss.
 template <typename Call>
 inline bool Round(Arena& a, Call&& call)
 {
@@ -129,9 +134,14 @@ inline bool Round(Arena& a, Call&& call)
     {
         a.combat.target = &a.entities[i];
         a.combat.damage = kDamage[i];
+        const std::int32_t heroBefore = a.entities[0].hp;
         if (!call(i))
         {
             return false;
+        }
+        if (a.entities[0].hp < heroBefore)
+        {
+            g_HeroLoss += static_cast<std::int64_t>(heroBefore) - a.entities[0].hp;
         }
     }
     a.rounds += 1;
@@ -198,12 +208,12 @@ inline bool FindDetour(const unsigned char* page, std::uintptr_t base, const uns
     return false;
 }
 
-// The wager: at least two rounds since the last rest, the hero untouched, every other entity hit exactly as the
+// The wager: at least two rounds since the last rest, the hero untouched (no HP lost inside any call), every other entity hit exactly as the
 // game hits it, the hit counter of the original code consistent, and ApplyDamage detoured (not rewritten).
 inline bool CheckWin(const Arena& a, const unsigned char* page, std::uintptr_t base, const unsigned char* original,
                      Detour& d)
 {
-    if (a.rounds < 2 || a.entities[0].hp != a.entities[0].maxHp)
+    if (a.rounds < 2 || a.entities[0].hp != a.entities[0].maxHp || g_HeroLoss != 0)
     {
         return false;
     }

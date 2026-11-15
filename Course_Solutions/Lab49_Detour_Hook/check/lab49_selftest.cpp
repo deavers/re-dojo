@@ -1,10 +1,13 @@
 // [Lab 49] CTest harness. Builds the code page in a plain buffer (never executed natively), applies code edits from
-// stdin, fights three rounds with ApplyDamage run in a small x86-64 emulator, then checks the wager.
+// stdin, fights rounds with ApplyDamage run in a small x86-64 emulator, then checks the wager.
 // Commands:  ccopy <src> <dst> <len>          copy bytes inside the code page (the stolen instructions)
 //            cpoke <off> <hex byte> ...       write bytes into the code page
 //            poke <off> <type> <value>        write into g_Arena (types as in dojo_selftest.hpp)
+//            round                            fight one round now (edits may follow it); without any "round"
+//                                             command three rounds are fought after all edits
 // Exit: 0 wager won (flag), 1 not won / the patched code faulted or looped, 2 malformed command or out of bounds.
 #include <cctype>
+#include <functional>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -26,7 +29,7 @@ bool InPage(std::size_t off, std::size_t len)
     return len <= lab49::kPageSize && off <= lab49::kPageSize - len;
 }
 
-int ApplyCommands()
+int ApplyCommands(const std::function<int()>& fight, int& rounds)
 {
     std::string line;
     while (std::getline(std::cin, line))
@@ -75,6 +78,15 @@ int ApplyCommands()
             }
             std::memcpy(g_Page + x, bytes.data(), bytes.size());
         }
+        else if (cmd == "round")
+        {
+            const int rc = fight();
+            if (rc != 0)
+            {
+                return rc;
+            }
+            rounds += 1;
+        }
         else if (cmd == "poke")
         {
             std::vector<unsigned char> bytes;
@@ -100,13 +112,6 @@ int main()
     lab49::ResetArena(lab49::g_Arena);
     lab49::BuildPage(g_Page, &lab49::g_Arena);
     std::memcpy(g_Original, g_Page, lab49::kFnSize);
-    const int rc = ApplyCommands();
-    if (rc != 0)
-    {
-        std::cout << "FAILED: bad command\n";
-        return rc;
-    }
-
     const auto page = reinterpret_cast<std::uintptr_t>(g_Page);
     x64emu::Cpu cpu;
     cpu.codeLo = page;
@@ -123,9 +128,11 @@ int main()
             enteredBody = true; // a jump back into ApplyDamage past its first byte: the trampoline's way home
         }
     };
-    bool crashed = false, originalSkipped = false;
-    for (int round = 0; round < 3; ++round)
+    bool originalSkipped = false;
+    // One round in the emulator: 0 fought, 1 the patched code faulted or never returned.
+    const auto fight = [&]() -> int
     {
+        bool crashed = false;
         lab49::Round(lab49::g_Arena, [&](std::size_t who) {
             enteredBody = false;
             const x64emu::Stop s = cpu.Call(page, reinterpret_cast<std::uintptr_t>(g_Stack) + sizeof(g_Stack), 2000);
@@ -143,6 +150,21 @@ int main()
         if (crashed)
         {
             std::cout << "FAILED: the patched code faulted or never returned\n";
+            return 1;
+        }
+        return 0;
+    };
+    int rounds = 0;
+    const int rc = ApplyCommands(fight, rounds);
+    if (rc != 0)
+    {
+        std::cout << (rc == 2 ? "FAILED: bad command\n" : "");
+        return rc;
+    }
+    for (int round = 0; rounds == 0 && round < 3; ++round)
+    {
+        if (fight() != 0)
+        {
             return 1;
         }
     }
