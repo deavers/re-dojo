@@ -48,7 +48,7 @@ int main()
     }
     if (!lab25::CheckWin())
     {
-        std::cout << "FAILED: not on the ledge" << (lab25::g_Truth.teleported ? " (moved by hand)" : "") << "\n";
+        std::cout << "FAILED: the replayed run does not land on the ledge\n";
         return 1;
     }
     std::cout << lab25::MakeFlag() << "\n";

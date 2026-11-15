@@ -6,9 +6,10 @@
 //   vel.y -= gravity * dt;  pos += vel * dt.
 // The ledge is the top of a pillar at height 12 between x = 40 and x = 44; landing needs a fall onto it from
 // above. The track ends at x = 60. x = 42 (the middle of the pillar) comes 10.5 s after a standing jump; with a
-// 6 m/s jump a gravity of 0.925 lands there (anything from about 0.893 to 0.96 does). The position is the game's
-// own: it is checked against a copy kept outside the runner on every tick, so writing it ("teleporting") spoils
-// the run. Gravity and jump speed differ a little on every start. The screen shows a display cache (speed in km/h,
+// 6 m/s jump a gravity of 0.925 lands there (anything from about 0.893 to 0.96 does). The game logs the physics
+// of every tick (gravity and velocity as the tick found them) and decides the landing by replaying that log from
+// the start, so a position written by hand ("teleporting") never counts, while edited physics does. Gravity and
+// jump speed differ a little on every start. The screen shows a display cache (speed in km/h,
 // height in whole metres), not the physics fields.
 // ============================================================================
 #pragma once
@@ -20,6 +21,7 @@
 #include <iomanip>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace lab25
 {
@@ -55,15 +57,65 @@ constexpr int kTicksPerSecond = 50;
 
 inline Runner g_Runner{};
 
-// Kept outside the runner (the truth for the win check).
-struct Truth
+// The game's log of the run since the last start: for every tick what the runner held when the tick began
+// (position, velocity and gravity, exactly as read from the runner), and every jump the game accepted. The win is
+// decided by running the physics of the log again from the start position (Replay), not by anything the runner or
+// the game stores about the landing. Edited physics is replayed; a position that is not where the replayed physics
+// put the runner means it was moved by hand, and the run does not count.
+struct LogEntry
 {
-    Vec3 pos{};
-    bool teleported = false;
-    bool onLedge = false;
-    bool finished = false;
+    std::uint32_t jump; // 1 a jump, 0 a tick
+    float gravity;
+    Vec3 pos;
+    Vec3 vel;
 };
-inline Truth g_Truth{};
+
+constexpr std::size_t kMaxLog = 50 * 600; // ten minutes of game time, then the run is over
+
+struct Run
+{
+    bool finished = false;
+    std::vector<LogEntry> log;
+};
+inline Run g_Run{};
+
+enum class Landing
+{
+    None,
+    Ground,
+    Ledge
+};
+
+// One tick of motion. Used by the game on the live runner and by Replay on its own copy, so both compute the same
+// floats in the same order.
+inline Landing Step(Vec3& pos, Vec3& vel, float gravity, std::uint32_t& grounded)
+{
+    if (grounded == 0)
+    {
+        vel.y -= gravity * kDt;
+    }
+    const float prevY = pos.y;
+    pos.x += vel.x * kDt;
+    pos.y += vel.y * kDt;
+    pos.z += vel.z * kDt;
+    const bool overLedge = pos.x >= kLedgeFrom && pos.x <= kLedgeTo;
+    if (grounded == 0 && vel.y <= 0.0f && prevY >= kLedgeTop && pos.y <= kLedgeTop && overLedge)
+    {
+        pos.y = kLedgeTop;
+        vel.y = 0.0f;
+        grounded = 1;
+        return Landing::Ledge;
+    }
+    if (pos.y <= 0.0f)
+    {
+        pos.y = 0.0f;
+        vel.y = 0.0f;
+        const bool wasInAir = grounded == 0;
+        grounded = 1;
+        return wasInAir ? Landing::Ground : Landing::None;
+    }
+    return Landing::None;
+}
 
 inline void RefreshHud(Runner& r)
 {
@@ -84,69 +136,82 @@ inline void Reset(Runner& r, std::uint32_t seed)
     r.gravity = 9.5f + 0.6f * static_cast<float>(s & 0xFFFFu) / 65536.0f;
     r.jumpSpeed = 5.5f + static_cast<float>((s >> 16) & 0xFFFFu) / 65536.0f;
     r.grounded = 1;
-    g_Truth = Truth{};
-    g_Truth.pos = r.pos;
+    g_Run.finished = false;
+    g_Run.log.clear();
     RefreshHud(r);
 }
 
 inline void Jump(Runner& r)
 {
-    if (r.grounded != 0 && !g_Truth.finished)
+    if (r.grounded != 0 && !g_Run.finished)
     {
         r.vel.y = r.jumpSpeed;
         r.grounded = 0;
+        g_Run.log.push_back({1u, 0.0f, r.pos, r.vel});
     }
 }
 
 inline void Tick(Runner& r)
 {
-    if (g_Truth.finished)
+    if (g_Run.finished)
     {
         return;
     }
-    if (std::memcmp(&r.pos, &g_Truth.pos, sizeof(Vec3)) != 0)
+    g_Run.log.push_back({0u, r.gravity, r.pos, r.vel});
+    const Landing l = Step(r.pos, r.vel, r.gravity, r.grounded);
+    if (l == Landing::Ledge)
     {
-        g_Truth.teleported = true;
-    }
-    if (r.grounded == 0)
-    {
-        r.vel.y -= r.gravity * kDt;
-    }
-    const float prevY = r.pos.y;
-    r.pos.x += r.vel.x * kDt;
-    r.pos.y += r.vel.y * kDt;
-    r.pos.z += r.vel.z * kDt;
-    const bool overLedge = r.pos.x >= kLedgeFrom && r.pos.x <= kLedgeTo;
-    if (r.grounded == 0 && r.vel.y <= 0.0f && prevY >= kLedgeTop && r.pos.y <= kLedgeTop && overLedge)
-    {
-        r.pos.y = kLedgeTop;
-        r.vel.y = 0.0f;
-        r.grounded = 1;
         r.landedOn = 2;
-        g_Truth.onLedge = true;
-        g_Truth.finished = true;
+        g_Run.finished = true;
     }
-    else if (r.pos.y <= 0.0f)
+    else if (l == Landing::Ground)
     {
-        r.pos.y = 0.0f;
-        r.vel.y = 0.0f;
-        if (r.grounded == 0)
-        {
-            r.landedOn = 1;
-        }
-        r.grounded = 1;
+        r.landedOn = 1;
     }
-    if (r.pos.x >= kTrackEnd)
+    if (r.pos.x >= kTrackEnd || g_Run.log.size() >= kMaxLog)
     {
-        g_Truth.finished = true;
+        g_Run.finished = true;
     }
-    g_Truth.pos = r.pos;
     RefreshHud(r);
+}
+
+// Runs the logged physics again from the start position (0, 0, 0), standing. Every tick takes the velocity and
+// gravity the runner had when that tick began; a logged jump puts the runner in the air. The position the runner
+// had at the start of every tick must be the replayed one (bit for bit: the same Step computes both). True if
+// this run lands on the ledge (before the end of the track).
+inline bool Replay(const std::vector<LogEntry>& log)
+{
+    Vec3 pos{};
+    Vec3 vel{};
+    std::uint32_t grounded = 1;
+    for (const LogEntry& e : log)
+    {
+        if (e.jump != 0)
+        {
+            grounded = 0; // a jump the game accepted: the runner leaves the ground
+            continue;
+        }
+        if (std::memcmp(&e.pos, &pos, sizeof(Vec3)) != 0)
+        {
+            return false; // moved by hand
+        }
+        vel = e.vel;
+        const Landing l = Step(pos, vel, e.gravity, grounded);
+        if (l == Landing::Ledge)
+        {
+            return true;
+        }
+        if (pos.x >= kTrackEnd)
+        {
+            return false;
+        }
+    }
+    return false;
 }
 
 inline bool CheckWin()
 {
-    return g_Truth.onLedge && !g_Truth.teleported;
+    return Replay(g_Run.log);
 }
 
 inline std::uint64_t Fnv1a64(const std::string& text)

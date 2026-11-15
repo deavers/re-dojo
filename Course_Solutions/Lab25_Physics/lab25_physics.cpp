@@ -93,9 +93,10 @@ int main()
             std::cout << "********************************************************************\n";
             return 0;
         }
-        if (lab25::g_Truth.finished)
+        if (lab25::g_Run.finished)
         {
-            std::cout << ">> The run is over" << (lab25::g_Truth.teleported ? " (the runner was moved by hand)" : "")
+            std::cout << ">> The run is over"
+                      << (g_Runner.landedOn == 2 ? " (the ledge does not count: the runner was moved by hand)" : "")
                       << ". [3] starts again.\n";
         }
     }
