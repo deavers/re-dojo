@@ -6,7 +6,9 @@
 // (same header, alive = 0, charge drained to 0) and must not be touched. The vault keeps its pointer only XOR-ed with a key that
 // changes every round, so there is no stable pointer path. The relic must hold a charge of exactly 100 at the end
 // of 10 rounds in a row; a round lasts one second in the game. The series is counted from the relic's charge at
-// the end of every round (g_Good, one byte per round), not from a stored counter: Vault::streak is only shown.
+// the end of every round (g_Good, one byte per round), not from Vault::streak, which is only shown. g_Good is
+// game memory too (a vector in the heap): writing it during a pause wins without a script, but costs more than the
+// script (a known exception, guide section 6).
 // In the game a round that lasts kSlowRoundMs or longer (the process was paused to edit by hand) does not count
 // and starts the series over.
 //   Relic (0x20 bytes): +0x00 char[4] "RLC!", +0x04 u8 alive, +0x05 u8 kind, +0x06 u16 round,
