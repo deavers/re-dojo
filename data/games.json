@@ -1102,6 +1102,77 @@
       }
     },
     {
+      "id": "lab21",
+      "kind": "lab",
+      "label": "Lab 21",
+      "title": "Stable AOB",
+      "tier": "D-",
+      "difficulty_raw": 2.4,
+      "difficulty": 2,
+      "exp": 350,
+      "path": "Course_Solutions/Lab21_Stable_AOB/lab21_stable_aob.cpp",
+      "prerequisite_text": "Code injection",
+      "concept": "One byte signature that survives a game update",
+      "prerequisites": {
+        "labs": [
+          "lab05"
+        ],
+        "games": [],
+        "source": "derived"
+      },
+      "notes": [
+        {
+          "path": "Course_Solutions/Lab21_Stable_AOB/lab21_stable_aob.cpp",
+          "kind": "lab_source"
+        },
+        {
+          "path": "Course_Solutions/Lab21_Stable_AOB/lab21_core.hpp",
+          "kind": "lab_source"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Открой обе сборки в просмотре памяти (адреса — в режиме Apprentice) и найди в каждой функцию, которая уменьшает патроны. Сигнатура должна дать ровно одно место в каждой сборке: проверяй её AOB-сканом Cheat Engine — два результата, по одному на сборку, и оба на записи патронов.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab21_Stable_AOB/lab21_stable_aob.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Байты, которые меняются от сборки к сборке (смещение поля, длина прыжка), заменяй на ??. Но запись патронов выглядит так же, как запись здоровья и очков: добавь соседние инструкции, которые есть только у неё. Сигнатура может начинаться раньше нужной инструкции — тогда допиши в конце смещение +N.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab21_Stable_AOB/lab21_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab21_core.hpp запись патронов — 89 81 + disp32 (0x11C в 1.0, 0x124 в 1.1). Только перед ней стоит sub 2B C2 и только после неё test / jns 85 C0 79; у здоровья jg 7F, у очков add 03 C2. Длина jns разная. Одна из верных сигнатур: 2B C2 89 81 ?? 01 00 00 85 C0 79 ?? +2.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab21_Stable_AOB/lab21_core.hpp"
+          ]
+        }
+      ],
+      "hints_status": "draft",
+      "safety": {
+        "restricted": false
+      },
+      "check": "checker",
+      "platform": {
+        "windows_only": false,
+        "msvc_only": false,
+        "needs_unity": false,
+        "needs_dotnet": false
+      },
+      "hints_batch": "labs_01.json"
+    },
+    {
       "id": "cm10",
       "kind": "crackme",
       "label": "CM 10",
@@ -4159,7 +4230,8 @@
           "lab11",
           "lab04",
           "lab18",
-          "lab05"
+          "lab05",
+          "lab21"
         ],
         "games": [],
         "source": "derived"
@@ -5244,6 +5316,7 @@
           "lab04",
           "lab18",
           "lab05",
+          "lab21",
           "lab06"
         ],
         "games": [],
@@ -7234,6 +7307,7 @@
           "lab03",
           "lab16",
           "lab05",
+          "lab21",
           "lab52"
         ],
         "games": [],
@@ -8089,6 +8163,7 @@
           "lab03",
           "lab16",
           "lab05",
+          "lab21",
           "lab39",
           "lab09",
           "lab49"
@@ -9146,6 +9221,7 @@
       "prerequisites": {
         "labs": [
           "lab05",
+          "lab21",
           "lab39"
         ],
         "games": [],

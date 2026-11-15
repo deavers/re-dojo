@@ -142,3 +142,5 @@ dojo_add_lab(ID lab24 TARGET lab24_bit_fields DIR Course_Solutions/Lab24_Bit_Fie
 dojo_add_lab(ID lab25 TARGET lab25_physics DIR Course_Solutions/Lab25_Physics
              SOURCE   Course_Solutions/Lab25_Physics/lab25_physics.cpp
              SELFTEST Course_Solutions/Lab25_Physics/check/lab25_selftest.cpp)
+dojo_add_lab(ID lab21 TARGET lab21_stable_aob DIR Course_Solutions/Lab21_Stable_AOB
+             SOURCE   Course_Solutions/Lab21_Stable_AOB/lab21_stable_aob.cpp)

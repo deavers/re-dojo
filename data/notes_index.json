@@ -240,6 +240,12 @@
         "path": "Course_Solutions/Lab25_Physics/lab25_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "lab21": [
+      {
+        "path": "Course_Solutions/Lab21_Stable_AOB/lab21_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

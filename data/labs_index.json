@@ -405,7 +405,7 @@
       "title": "Устойчивая AOB-сигнатура",
       "tier": "D-",
       "difficulty_raw": 2.4,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "lab05"
       ],

@@ -168,6 +168,7 @@ Compile all 18 practice binaries into `build/bin/` with a single command (`.\bui
 | **Lab 18** | `E+` | `2.0` | [`lab18_lazy_singleton.cpp`](./Course_Solutions/Lab18_Lazy_Singleton/lab18_lazy_singleton.cpp) | Pointer chains | A manager pointer that stays empty until first use |
 | **Lab 19** | `E+` | `2.2` | [`lab19_pointer_scan.cpp`](./Course_Solutions/Lab19_Pointer_Scan_Restarts/lab19_pointer_scan.cpp) | Lazy singleton | A path to a value whose address changes on every start |
 | **Lab 05** | `E+` | `2.3` | [`lab05_code_injection.cpp`](./Course_Solutions/Lab05_Code_Injection_and_NOP/lab05_code_injection.cpp) | Heap pointers | Hardware Breakpoints (*"What writes"*), `NOP` (`0x90`), & Auto Assembler `alloc` |
+| **Lab 21** | `D-` | `2.4` | [`lab21_stable_aob.cpp`](./Course_Solutions/Lab21_Stable_AOB/lab21_stable_aob.cpp) | Code injection | One byte signature that survives a game update |
 | **CM 10** | `D-` | `2.6` | [`crackme10_checksum_serial.cpp`](./Crackmes_and_CTF/10_Checksum_Serial/crackme10_checksum_serial.cpp) | Python keygen | A serial that must contain a block printed by each run |
 | **Lab 23** | `D-` | `2.7` | [`lab23_linked_list.cpp`](./Course_Solutions/Lab23_Linked_List/lab23_linked_list.cpp) | Nested structs | Finding the one entity that is really part of a chain |
 | **Lab 24** | `D` | `2.8` | [`lab24_bit_fields.cpp`](./Course_Solutions/Lab24_Bit_Fields/lab24_bit_fields.cpp) | Bitmasks, struct layout | Several small values packed into one integer, plus a set of flags |
