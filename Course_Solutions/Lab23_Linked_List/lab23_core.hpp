@@ -4,9 +4,11 @@
 // Shared by lab23_linked_list.cpp (the target) and check/lab23_selftest.cpp (CTest).
 // The caravan is a doubly linked list on the heap, allocated in a random order with junk in between, so the
 // wagons sit at new, unordered addresses on every start. The guild keeps a pool of 31 spare wagons with the same
-// name, flags and old next / prev pointers as the strongbox, outside the list. Ids are drawn from one shuffled
-// range (kBaseId ..) for all wagons, spares included, so neither the order of ids nor a gap in them marks the
-// strongbox: a scan for the name finds 32 wagons, and only a walk along the list tells which one travels.
+// name, flags, weight and old next / prev pointers as the strongbox, outside the list. Ids are drawn from one
+// shuffled range (kBaseId ..) for all wagons, spares included, so neither the order of ids nor a gap in them marks
+// the strongbox, and the total load on screen minus the other wagons' weights fits all 32 wagons a scan for the name
+// finds. The walk along the list tells which one travels; so does the win check's snapshot g_Start, which keeps raw
+// pointers to the wagons in the order they set off (a known exception, guide section 6).
 // ============================================================================
 #pragma once
 
@@ -135,6 +137,7 @@ inline void Build(std::uint32_t seed)
     {
         Wagon* spare = w[kWagons + k];
         spare->flags = kFlagAttached;    // stale: left over from when it travelled
+        spare->weight = w[kStrongbox]->weight; // the load on screen does not single out the strongbox either
         spare->next = w[kStrongbox + 1]; // old links still set
         spare->prev = w[kStrongbox - 1];
         pool[k] = spare;
