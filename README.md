@@ -170,6 +170,7 @@ Compile all 18 practice binaries into `build/bin/` with a single command (`.\bui
 | **Lab 05** | `E+` | `2.3` | [`lab05_code_injection.cpp`](./Course_Solutions/Lab05_Code_Injection_and_NOP/lab05_code_injection.cpp) | Heap pointers | Hardware Breakpoints (*"What writes"*), `NOP` (`0x90`), & Auto Assembler `alloc` |
 | **CM 10** | `D-` | `2.6` | [`crackme10_checksum_serial.cpp`](./Crackmes_and_CTF/10_Checksum_Serial/crackme10_checksum_serial.cpp) | Python keygen | A serial that must contain a block printed by each run |
 | **Lab 23** | `D-` | `2.7` | [`lab23_linked_list.cpp`](./Course_Solutions/Lab23_Linked_List/lab23_linked_list.cpp) | Nested structs | Finding the one entity that is really part of a chain |
+| **Lab 24** | `D` | `2.8` | [`lab24_bit_fields.cpp`](./Course_Solutions/Lab24_Bit_Fields/lab24_bit_fields.cpp) | Bitmasks, struct layout | Several small values packed into one integer, plus a set of flags |
 | **Lab 06** | `D` | `3.0` | [`lab06_shared_code.cpp`](./Course_Solutions/Lab06_Shared_Code_Disambiguation/lab06_shared_code.cpp) | Auto Assembler | **Shared Engine Code:** Filtering `victim->factionId` (`[rcx+08]`) for 1-Hit Kill |
 | **CM 03** | `D` | `3.1` | [`crackme03_xor_rol.cpp`](./Crackmes_and_CTF/03_XOR_and_Rol_Cipher/crackme03_xor_rol.cpp) | Decompiler math | Bitwise rotation (`ROL8`/`ROR8`) + index-dependent `XOR` cipher inversion |
 | **Lab 26** | `D+` | `3.2` | [`lab26_save_ledger.cpp`](./Course_Solutions/Lab26_Save_Ledger/lab26_save_ledger.cpp) | XOR and rotation | A save file the game accepts only when it is consistent |

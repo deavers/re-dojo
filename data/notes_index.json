@@ -228,6 +228,12 @@
         "path": "Course_Solutions/Lab23_Linked_List/lab23_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "lab24": [
+      {
+        "path": "Course_Solutions/Lab24_Bit_Fields/lab24_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

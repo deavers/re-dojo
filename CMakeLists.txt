@@ -136,3 +136,6 @@ dojo_add_lab(ID cm19 TARGET crackme19_crooked_corridor DIR Crackmes_and_CTF/19_A
 dojo_add_lab(ID lab23 TARGET lab23_linked_list DIR Course_Solutions/Lab23_Linked_List
              SOURCE   Course_Solutions/Lab23_Linked_List/lab23_linked_list.cpp
              SELFTEST Course_Solutions/Lab23_Linked_List/check/lab23_selftest.cpp)
+dojo_add_lab(ID lab24 TARGET lab24_bit_fields DIR Course_Solutions/Lab24_Bit_Fields
+             SOURCE   Course_Solutions/Lab24_Bit_Fields/lab24_bit_fields.cpp
+             SELFTEST Course_Solutions/Lab24_Bit_Fields/check/lab24_selftest.cpp)

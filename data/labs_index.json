@@ -491,7 +491,7 @@
       "title": "Битовые поля и наборы флагов",
       "tier": "D",
       "difficulty_raw": 2.8,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "lab02",
         "lab17"
