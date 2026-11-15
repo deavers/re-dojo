@@ -832,6 +832,38 @@
           ]
         }
       ]
+    },
+    "lab22": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Адрес реликвии живёт одну секунду, стабильного указателя на неё нет, а заморозка держит старый адрес. Нужен скрипт: таймер Cheat Engine, который каждый раз заново находит реликвию сканом байт и пишет заряд. Начни с заголовка реликвии — его видно в просмотре памяти (адрес — в режиме Apprentice).",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab22_CE_Lua_Script/lab22_ce_lua_script.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "В Cheat Engine: createTimer, Interval и OnTimer; внутри AOBScan(шаблон) возвращает список адресов в hex (Count, [0], destroy), адрес — tonumber(строка, 16), запись — writeInteger(адрес, значение). Старые реликвии остаются призраками с тем же заголовком: шаблон должен отличать живую, а призраков трогать нельзя.",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab22_CE_Lua_Script/lab22_core.hpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В lab22_core.hpp: заголовок RLC! (52 4C 43 21), на +0x04 alive = 1 у живой и 0 у призраков, на +0x08 charge. В таймере: list = AOBScan(\"52 4C 43 21 01\"); если list.Count == 1 — writeInteger(tonumber(list[0], 16) + 8, 100); затем list.destroy().",
+          "source": "my_notes",
+          "refs": [
+            "Course_Solutions/Lab22_CE_Lua_Script/lab22_core.hpp"
+          ]
+        }
+      ]
     }
   }
 }

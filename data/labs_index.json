@@ -427,7 +427,7 @@
       "title": "Lua-скрипт в CE",
       "tier": "D-",
       "difficulty_raw": 2.5,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "lab21"
       ],

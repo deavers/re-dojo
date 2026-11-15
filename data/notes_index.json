@@ -246,6 +246,12 @@
         "path": "Course_Solutions/Lab21_Stable_AOB/lab21_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "lab22": [
+      {
+        "path": "Course_Solutions/Lab22_CE_Lua_Script/lab22_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

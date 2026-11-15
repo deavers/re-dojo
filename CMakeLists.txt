@@ -144,3 +144,8 @@ dojo_add_lab(ID lab25 TARGET lab25_physics DIR Course_Solutions/Lab25_Physics
              SELFTEST Course_Solutions/Lab25_Physics/check/lab25_selftest.cpp)
 dojo_add_lab(ID lab21 TARGET lab21_stable_aob DIR Course_Solutions/Lab21_Stable_AOB
              SOURCE   Course_Solutions/Lab21_Stable_AOB/lab21_stable_aob.cpp)
+dojo_add_lab(ID lab22 TARGET lab22_ce_lua_script DIR Course_Solutions/Lab22_CE_Lua_Script
+             SOURCE   Course_Solutions/Lab22_CE_Lua_Script/lab22_ce_lua_script.cpp
+             SELFTEST Course_Solutions/Lab22_CE_Lua_Script/check/lab22_selftest.cpp
+             LIBS lua54
+             LABELS windows)
