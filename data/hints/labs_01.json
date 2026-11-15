@@ -672,6 +672,38 @@
           ]
         }
       ]
+    },
+    "cm19": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Ключ проверяет не C++, а машинный код, который программа копирует в исполняемую страницу и вызывает. Не верь листингу, прочитанному подряд: следуй переходам (или пройди код по шагу в отладчике) и выписывай только те инструкции, которые реально выполняются.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Для каждого символа повторяются четыре ловушки: прыжок в середину чужой инструкции (константа спрятана в её imm64), пара jz / jnz с мусорным байтом за ними, всегда истинное условие перед мусорным байтом и jmp в собственный второй байт. Сама проверка — цепочка: аккумулятор впитывает каждый символ, промахи копятся в одном регистре, вердикт один в конце.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme19_crooked_corridor.cpp для символа i: movzx edx, byte [rax+i]; xor edx, k (спрятан в 48 B9 после EB 02); add edx, r8d; xor edx, e; or r9d, edx; затем r8d = ((r8d ^ c) * 0x2F) + c. Символ верен, если edx перед or равен 0: c = (e - r8d) ^ k. Начальный r8d задаёт 41 B8 в начале, в конце mov eax, r9d.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp"
+          ]
+        }
+      ]
     }
   }
 }

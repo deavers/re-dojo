@@ -216,6 +216,12 @@
         "path": "Course_Solutions/Lab49_Detour_Hook/lab49_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "cm19": [
+      {
+        "path": "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

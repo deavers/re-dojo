@@ -131,3 +131,5 @@ dojo_add_lab(ID lab49 TARGET lab49_detour_hook DIR Course_Solutions/Lab49_Detour
              SOURCE   Course_Solutions/Lab49_Detour_Hook/lab49_detour_hook.cpp
              SELFTEST Course_Solutions/Lab49_Detour_Hook/check/lab49_selftest.cpp
              LABELS windows)
+dojo_add_lab(ID cm19 TARGET crackme19_crooked_corridor DIR Crackmes_and_CTF/19_Anti_Disassembly
+             SOURCE   Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp)

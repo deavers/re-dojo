@@ -1779,11 +1779,11 @@
       "order": 81,
       "kind": "crackme",
       "title": "Анти-дизассемблер",
-      "tier": "S",
-      "difficulty_raw": 7.7,
-      "status": "planned",
+      "tier": "A+",
+      "difficulty_raw": 7.1,
+      "status": "built",
       "prereqs": [
-        "cm14"
+        "cm17"
       ],
       "trains": [],
       "check": "flag",
@@ -1793,7 +1793,10 @@
         "needs_unity": false,
         "needs_dotnet": false
       },
-      "ci": "full"
+      "ci": "full",
+      "prereqs_plan": [
+        "cm14"
+      ]
     },
     "cm07": {
       "order": 82,
