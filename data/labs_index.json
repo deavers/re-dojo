@@ -581,6 +581,7 @@
       "difficulty_raw": 3.2,
       "status": "built",
       "prereqs": [
+        "lab24",
         "cm03"
       ],
       "trains": [
@@ -593,11 +594,7 @@
         "needs_unity": false,
         "needs_dotnet": false
       },
-      "ci": "full",
-      "prereqs_plan": [
-        "lab24",
-        "cm03"
-      ]
+      "ci": "full"
     },
     "lab27": {
       "order": 28,
@@ -1175,7 +1172,7 @@
       "status": "built",
       "prereqs": [
         "lab17",
-        "cm03"
+        "lab35"
       ],
       "trains": [
         "sdk_dump"
@@ -1473,7 +1470,7 @@
       "status": "built",
       "prereqs": [
         "cm10",
-        "cm03"
+        "cm13"
       ],
       "trains": [],
       "check": "flag",
@@ -1483,11 +1480,7 @@
         "needs_unity": false,
         "needs_dotnet": false
       },
-      "ci": "full",
-      "prereqs_plan": [
-        "cm10",
-        "cm13"
-      ]
+      "ci": "full"
     },
     "lab56": {
       "order": 68,
@@ -1783,7 +1776,7 @@
       "difficulty_raw": 7.1,
       "status": "built",
       "prereqs": [
-        "cm17"
+        "cm14"
       ],
       "trains": [],
       "check": "flag",
@@ -1793,10 +1786,7 @@
         "needs_unity": false,
         "needs_dotnet": false
       },
-      "ci": "full",
-      "prereqs_plan": [
-        "cm14"
-      ]
+      "ci": "full"
     },
     "cm07": {
       "order": 82,

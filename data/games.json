@@ -1619,6 +1619,7 @@
       "concept": "A save file the game accepts only when it is consistent",
       "prerequisites": {
         "labs": [
+          "lab24",
           "cm03"
         ],
         "games": [],
@@ -2481,7 +2482,7 @@
       "prerequisites": {
         "labs": [
           "lab17",
-          "cm03"
+          "lab35"
         ],
         "games": [],
         "source": "derived"
@@ -2734,7 +2735,7 @@
       "prerequisites": {
         "labs": [
           "cm10",
-          "cm03"
+          "cm13"
         ],
         "games": [],
         "source": "derived"
@@ -3016,7 +3017,7 @@
       "concept": "A key check in machine code that does not read straight through",
       "prerequisites": {
         "labs": [
-          "cm17"
+          "cm14"
         ],
         "games": [],
         "source": "derived"

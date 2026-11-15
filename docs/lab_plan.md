@@ -91,7 +91,7 @@ harmony_bepinex (3), speedhack (2), archive_format (2), il2cpp_dump (2), emulato
 | 35 | lab32 | C- · 3.9 | Shadow VMT | lab07 | копия таблицы для одного объекта | Т |
 | 36 | lab33 | C · 4.0 | RTTI в MSVC | lab07 | CompleteObjectLocator → имя | Ф·MSVC |
 | 37 | lab34 | C · 4.1 | Множественное наследование | lab32, lab33 | несколько vptr, сдвиг this | Т |
-| 38 | lab35 | C · 4.2 | Имена через хэш (FNV) | lab16, cm03 | сущность по хэшу | Ф |
+| 38 | lab35 | C · 4.2 | Имена через хэш (FNV) | lab16, cm03 | сущность по хэшу | Т |
 | 39 | cm04 | C · 4.3 | Struct License File (есть) | cm03 | формат файла | Ф |
 | 40 | lab36 | C · 4.3 | Архив .pak: оглавление + XOR | lab26, cm04 | распаковка и перепаковка | Ч |
 | 41 | cm12 | C+ · 4.4 | Лицензия с датой и битами функций | cm04, lab24 | битовые функции + срок | Ф |
