@@ -960,6 +960,38 @@
           ]
         }
       ]
+    },
+    "cm14": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Каждый символ команды проходит через один большой switch, который компилятор превратил в таблицу переходов: сравнение с верхней границей, переход в default, затем косвенный jmp по таблице смещений. Восстанови таблицу (Ghidra обычно делает это сама) и выпиши, что делает каждый case. Отдельно разберись, как символ превращается в номер case.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/14_Signal_Tower/crackme14_signal_tower.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "Номер case — это символ минус константа, XOR с регистром r, а r меняется после каждой команды и зависит от номера выполненного case. Часть номеров ведёт в default или в ловушки: они включают тревогу. Один case отправляет сигнал и должен быть последним. Для каждого диска есть case, которые меняют только его: план удобно искать отдельно по дискам.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/14_Signal_Tower/crackme14_signal_tower.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme14_signal_tower.cpp: диски — байты CHALLENGE (d[0] — младший), цель kSignal = 0x54 0x4F 0x57 0x52. case = (c - 0x21) ^ r, r начинается с (CHALLENGE >> 3) & 0x1F, затем r = (r * 5 + case + 3) & 0x1F. Тревога: case 17, 21, отсутствующие 1, 13, 22, 29 и всё выше 31; case 31 отправляет. BFS по 256 значениям каждого диска даёт план.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/14_Signal_Tower/crackme14_signal_tower.cpp"
+          ]
+        }
+      ]
     }
   }
 }

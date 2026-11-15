@@ -1107,7 +1107,7 @@
       "title": "switch и таблица переходов",
       "tier": "B",
       "difficulty_raw": 5.3,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "cm11"
       ],

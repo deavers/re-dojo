@@ -270,6 +270,12 @@
         "path": "Crackmes_and_CTF/13_Archivist_Letters/crackme13_archivist_letters.cpp",
         "kind": "lab_source"
       }
+    ],
+    "cm14": [
+      {
+        "path": "Crackmes_and_CTF/14_Signal_Tower/crackme14_signal_tower.cpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }
