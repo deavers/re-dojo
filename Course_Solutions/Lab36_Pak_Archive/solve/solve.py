@@ -7,8 +7,10 @@ XOR-ed with xorshift32 seeded by FNV-1a 32(name) ^ install id, byte = bits 16..2
 than the shipped one, so the archive has to be packed again: every later entry moves, the TOC changes (offset,
 size, checksum). This reference repacks in order; appending the new data after the TOC and pointing the record
 at it is also accepted. The shipped files are read from lab36_core.hpp - nothing is hard-coded here. The game's
-own installer packs every file with its build-time size (settings.ini: 41 bytes), so it can never be made to
-write the legend for you: the grown entry has to be built by hand.
+own installer packs every slot with its build-time size (settings.ini: 41 bytes), so in its own slot it never
+packs the legend for you: the grown entry has to be built by hand. (Swapping the name pointers in kShipped makes it
+pack a longer slot under the settings name; finishing the legend from that still takes an appended record and the
+TOC - a known exception, guide section 6.)
 """
 import re
 import struct
@@ -107,7 +109,7 @@ def _xor_swapped(c: str) -> str:
 
 
 NEAR = LEGEND.replace("devmenu=1", "devmenu=0")
-SHIPPED_SETTINGS = 41  # the installer packs settings.ini with its build-time size, whatever the text in memory says
+SHIPPED_SETTINGS = 41  # the installer packs the settings slot with its build-time size, whatever the text says
 
 
 def _near_flip(c: str) -> str:
@@ -174,8 +176,8 @@ WRONG = [
     lambda c: hexdump(pack(int(c), with_settings(LEGEND.replace("hardcore=1", "hardcore=2")))),
     # The legend text written over the settings.ini literal in memory, then the game's own Install packs it: the
     # archive is exactly what the installer wrote ("installed" line = what this run's installer packed). The real
-    # installer packs only 41 bytes (see _near_flip); a full legend needs its size patched in the code, and then
-    # the installer's mark still rejects it.
+    # installer packs only 41 bytes (see _near_flip); a full legend needs its size patched in the code (or the
+    # settings name moved to a longer slot), and then the installer's mark still rejects it.
     lambda c: "installed " + LEGEND.encode().hex() + "\n" + hexdump(pack(int(c), with_settings(LEGEND))),
     # The same with the lines in another order (the literal can hold any order the legend allows).
     lambda c: ("installed " + _reordered().encode().hex() + "\n"

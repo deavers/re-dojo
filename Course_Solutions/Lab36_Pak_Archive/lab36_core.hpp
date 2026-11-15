@@ -116,9 +116,11 @@ inline T Get(const std::vector<unsigned char>& f, std::size_t at)
 // The archive as the installer writes it: header, entry data in order, TOC at the end. 'packedSettings' (optional)
 // receives the settings text exactly as it was packed (the installer remembers what it wrote).
 // Every file is packed with the size it had when the game was built: the sizes are constants in the installer's
-// code, not read from the text in memory. So the installer never writes a settings.ini longer than the shipped
-// 41 bytes, whatever the text in memory says, and a legend (51 bytes or more) only comes from an archive that was
-// repacked by hand - the entry has to grow.
+// code, not read from the text in memory. The sizes belong to the slots of kShipped, not to the names: in its own
+// slot settings.ini is always packed with the shipped 41 bytes, whatever the text in memory says, so a legend
+// (51 bytes) needs a grown entry. Swapping the name pointers in kShipped puts the settings name on a longer slot
+// and the installer packs more bytes under it; turning that into the legend still takes the TOC and a grown,
+// appended record (a known exception, guide section 6).
 inline std::vector<unsigned char> BuildShipped(std::uint32_t install, std::string* packedSettings = nullptr)
 {
     std::vector<unsigned char> f(kHeaderSize, 0);
