@@ -234,6 +234,12 @@
         "path": "Course_Solutions/Lab24_Bit_Fields/lab24_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "lab25": [
+      {
+        "path": "Course_Solutions/Lab25_Physics/lab25_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

@@ -514,7 +514,7 @@
       "title": "Физика: скорость и гравитация",
       "tier": "D",
       "difficulty_raw": 2.9,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "lab12",
         "lab16"

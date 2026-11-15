@@ -139,3 +139,6 @@ dojo_add_lab(ID lab23 TARGET lab23_linked_list DIR Course_Solutions/Lab23_Linked
 dojo_add_lab(ID lab24 TARGET lab24_bit_fields DIR Course_Solutions/Lab24_Bit_Fields
              SOURCE   Course_Solutions/Lab24_Bit_Fields/lab24_bit_fields.cpp
              SELFTEST Course_Solutions/Lab24_Bit_Fields/check/lab24_selftest.cpp)
+dojo_add_lab(ID lab25 TARGET lab25_physics DIR Course_Solutions/Lab25_Physics
+             SOURCE   Course_Solutions/Lab25_Physics/lab25_physics.cpp
+             SELFTEST Course_Solutions/Lab25_Physics/check/lab25_selftest.cpp)
