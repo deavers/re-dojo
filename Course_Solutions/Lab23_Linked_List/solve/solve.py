@@ -3,8 +3,9 @@
 g_Caravan +0x08 = head; every wagon has next at +0x08, prev at +0x10, name at +0x18, gold at +0x28. The strongbox
 is the fourth wagon from the head: head -> next -> next -> next. A scan for the name "Strongbox" finds 32 wagons:
 31 of them are spares in the pool at g_Caravan +0x18 (same flags, old links still set, not reachable from the
-head). The gold is never shown and no action changes it, so value scans do not find it, and the guild counts
-once per run. Walking from the tail works as well (tail +0x10 -> prev -> prev).
+head). All 37 wagons take their ids from one shuffled range, so the ids of the other caravan wagons leave no gap
+that names the strongbox; picking one by id is a guess among 32 (31 spares: the pool entries below). The gold is
+never shown and no action changes it, so value scans do not find it, and the guild counts once per run. Walking from the tail works as well (tail +0x10 -> prev -> prev).
 """
 
 GOLD = 0x28

@@ -4,8 +4,9 @@
 // Shared by lab23_linked_list.cpp (the target) and check/lab23_selftest.cpp (CTest).
 // The caravan is a doubly linked list on the heap, allocated in a random order with junk in between, so the
 // wagons sit at new, unordered addresses on every start. The guild keeps a pool of 31 spare wagons with the same
-// name and flags as the strongbox, outside the list (their old next / prev pointers still set): a scan for the name
-// finds 32 wagons, and only a walk along the list tells which one travels.
+// name, flags and old next / prev pointers as the strongbox, outside the list. Ids are drawn from one shuffled
+// range (kBaseId ..) for all wagons, spares included, so neither the order of ids nor a gap in them marks the
+// strongbox: a scan for the name finds 32 wagons, and only a walk along the list tells which one travels.
 // ============================================================================
 #pragma once
 
@@ -54,6 +55,7 @@ constexpr std::size_t kWagons = 6;
 constexpr std::size_t kStrongbox = 3; // fourth wagon from the head
 constexpr std::array<const char*, kWagons> kNames = {"Lead", "Grain", "Cloth", "Strongbox", "Spice", "Rear"};
 constexpr std::size_t kSpares = 31;
+constexpr std::uint32_t kBaseId = 400;
 constexpr std::uint32_t kGoldGoal = 7777;
 
 inline Caravan g_Caravan{};
@@ -97,12 +99,24 @@ inline void Build(std::uint32_t seed)
         order[i] = order[j];
         order[j] = t;
     }
+    std::array<std::uint32_t, kAll> ids{}; // one id range for the caravan and the spares, in a random order
+    for (std::size_t i = 0; i < kAll; ++i)
+    {
+        ids[i] = kBaseId + static_cast<std::uint32_t>(i);
+    }
+    for (std::size_t i = kAll - 1; i > 0; --i)
+    {
+        const std::size_t j = rng.Next() % (i + 1);
+        const std::uint32_t t = ids[i];
+        ids[i] = ids[j];
+        ids[j] = t;
+    }
     std::array<Wagon*, kAll> w{};
     for (const std::size_t i : order)
     {
         g_Junk.push_back(::operator new(16 + rng.Next() % 512));
         w[i] = new Wagon{};
-        w[i]->id = 400 + static_cast<std::uint32_t>(i);
+        w[i]->id = ids[i];
         const char* name = (i >= kWagons) ? kNames[kStrongbox] : kNames[i];
         std::memcpy(w[i]->name, name, std::strlen(name));
         w[i]->gold = 70000 + rng.Next() % 800000; // always above 0xFFFF
@@ -187,11 +201,13 @@ inline std::uint64_t Fnv1a64(const std::string& text)
     return h;
 }
 
-// The flag mixes a neutral tag with the strongbox's id and gold, read from the list.
+// The flag mixes a neutral tag with the strongbox's place in the caravan (as a number from kBaseId) and its gold,
+// read from the list. The id itself changes from run to run, the flag does not.
 inline std::string MakeFlag()
 {
     const Wagon* box = g_Start.order[kStrongbox];
-    const std::string seal = "lab23|" + std::to_string(box->id) + "|" + std::to_string(box->gold);
+    const std::string seal = "lab23|" + std::to_string(kBaseId + static_cast<std::uint32_t>(kStrongbox)) + "|" +
+                             std::to_string(box->gold);
     std::ostringstream out;
     out << "FLAG{LAB23_" << std::hex << std::uppercase << std::setw(16) << std::setfill('0') << Fnv1a64(seal) << "}";
     return out.str();
