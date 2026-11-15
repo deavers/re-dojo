@@ -55,7 +55,9 @@ function(dojo_add_lab)
 
     add_test(NAME ${L_ID}_build
              COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --config $<CONFIG> ${_build_args})
-    set_tests_properties(${L_ID}_build PROPERTIES FIXTURES_SETUP ${L_ID}_bin LABELS "${_labels}")
+    # One cmake --build at a time: parallel builds in one tree race on ZERO_CHECK's state files (MSBuild MSB3491).
+    set_tests_properties(${L_ID}_build PROPERTIES FIXTURES_SETUP ${L_ID}_bin LABELS "${_labels}"
+                         RESOURCE_LOCK dojo_cmake_build)
 
     foreach(mode ok wrong)
         if(mode STREQUAL "ok")
