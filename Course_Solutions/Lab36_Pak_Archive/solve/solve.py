@@ -88,6 +88,16 @@ def _reordered() -> str:
     return "devmenu=1\nlanguage=en\nhardcore=1\ndifficulty=legend\n"
 
 
+def _xor_swapped(c: str) -> str:
+    a, b = LEGEND.encode(), _reordered().encode()
+    raw = bytearray(pack(int(c), with_settings(LEGEND)))
+    rec = struct.unpack_from("<I", raw, 0x08)[0] + 2 * 0x20
+    off, size = struct.unpack_from("<II", raw, rec + 0x14)
+    raw[off:off + size] = bytes(x ^ p ^ q for x, p, q in zip(raw[off:off + size], a, b))
+    struct.pack_into("<I", raw, rec + 0x1C, fnv32(b))
+    return "installed " + a.hex() + "\n" + hexdump(bytes(raw))
+
+
 def _other_file_changed(c: str) -> str:
     files = with_settings(LEGEND)
     files[3] = (files[3][0], files[3][1].replace(b"tower", b"Tower"))
@@ -129,6 +139,9 @@ WRONG = [
     # The same with the lines in another order (the literal can hold any order the legend allows).
     lambda c: ("installed " + _reordered().encode().hex() + "\n"
                + hexdump(pack(int(c), with_settings(_reordered())))),
+    # The game packed the legend; the known plaintext of that entry gives its keystream, so the lines are swapped by
+    # XOR (same length) and the TOC checksum fixed - the same settings in another order, still the installer's.
+    _xor_swapped,
     # Another file changed (with its checksum fixed): every other file must stay as shipped.
     _other_file_changed,
     # A second settings.ini record next to the shipped one.

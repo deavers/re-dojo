@@ -229,10 +229,25 @@ inline std::uint64_t Fnv1a64(const std::string& text)
     return h;
 }
 
-// What Install remembers about each archive it writes in this run: a keyed hash of the settings text it packed.
+// What Install remembers about each archive it writes in this run: a keyed hash of the settings it packed, taken
+// over the parsed settings sorted by key (raw text if it does not parse). The same settings in another line order
+// (known plaintext of a game-packed entry lets lines be swapped by XOR) give the same mark.
 inline std::uint64_t InstalledMark(std::uint32_t install, const std::string& settings)
 {
-    return Fnv1a64("installed|" + std::to_string(install) + "|" + settings);
+    std::map<std::string, std::string> parsed;
+    std::string canonical;
+    if (ParseSettings(settings, parsed))
+    {
+        for (const auto& [k, v] : parsed)
+        {
+            canonical += k + "=" + v + "\n";
+        }
+    }
+    else
+    {
+        canonical = "raw|" + settings;
+    }
+    return Fnv1a64("installed|" + std::to_string(install) + "|" + canonical);
 }
 
 // 'installed' holds InstalledMark of every settings text Install wrote in this run. The settings must come from
