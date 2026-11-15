@@ -43,8 +43,12 @@ constexpr std::array<unsigned char, kFnSize> kApplyDamage = {
     0xC3,                               // +0x19 ret
 };
 
-// Instruction boundaries inside ApplyDamage: stolen bytes must end on one of them.
+// Instruction boundaries inside ApplyDamage: stolen bytes must end on one of them, at most at +0x16 (the probe
+// below needs the 4 bytes after the stolen ones).
 constexpr std::array<std::size_t, 6> kBoundaries = {0x0A, 0x0D, 0x10, 0x13, 0x16, 0x19};
+constexpr std::size_t kMaxStolen = 0x16;
+// The probe the herald puts right after the stolen bytes: inc dword [rax+0x14] (Arena::pad); ret.
+constexpr std::array<unsigned char, 4> kProbe = {0xFF, 0x40, 0x14, 0xC3};
 
 constexpr std::uint32_t kKindHero = 1;
 constexpr std::uint32_t kKindMob = 2;
@@ -177,7 +181,7 @@ inline bool FindDetour(const unsigned char* page, std::uintptr_t base, const uns
     }
     for (const std::size_t n : kBoundaries)
     {
-        if (n < patchLen || std::memcmp(page + n, original + n, kFnSize - n) != 0)
+        if (n < patchLen || n > kMaxStolen || std::memcmp(page + n, original + n, kFnSize - n) != 0)
         {
             continue;
         }
@@ -217,6 +221,27 @@ inline bool CheckWin(const Arena& a, const unsigned char* page, std::uintptr_t b
         return false;
     }
     return FindDetour(page, base, original, d);
+}
+
+// Proves that the trampoline really runs: the herald writes kProbe over the body right after the stolen bytes,
+// lets ApplyDamage hit a mob once, and expects the probe to fire (the trampoline jumped back into the body; the
+// first stolen instruction set rax = &g_Arena again). Code page and arena are restored afterwards. A hook that
+// does the work itself and leaves an unused trampoline in the page never reaches the probe.
+template <typename Call>
+inline bool ProbeTrampoline(Arena& a, unsigned char* page, const Detour& d, Call&& call)
+{
+    const Arena saved = a;
+    unsigned char body[kFnSize];
+    std::memcpy(body, page, kFnSize);
+    std::memcpy(page + d.stolen, kProbe.data(), kProbe.size());
+    a.pad = 0;
+    a.combat.target = &a.entities[1];
+    a.combat.damage = 0;
+    const bool ran = call(std::size_t{1});
+    const bool reached = ran && a.pad != 0;
+    std::memcpy(page, body, kFnSize);
+    a = saved;
+    return reached;
 }
 
 inline std::uint64_t Fnv1a64(const std::string& text)

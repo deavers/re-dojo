@@ -42,6 +42,10 @@ WRONG = [
     # Full replacement, no trampoline: the hook does the damage itself (correct numbers, no original code).
     f"ccopy 0x000 {hex(HOOK)} {STOLEN}\n"
     f"cpoke {hex(HOOK + STOLEN)} 48 8B 08 8B 50 08 83 79 04 01 74 06 FF 40 0C 29 51 10 8B 41 10 C3\n" + PATCH,
+    # The same replacement plus a valid trampoline that is never used: the shape is right, the trampoline never runs.
+    f"ccopy 0x000 {hex(TRAMP)} {STOLEN}\ncpoke {hex(TRAMP + STOLEN)} {jmp(TRAMP + STOLEN, STOLEN)}\n"
+    f"ccopy 0x000 {hex(HOOK)} {STOLEN}\n"
+    f"cpoke {hex(HOOK + STOLEN)} 48 8B 08 8B 50 08 83 79 04 01 74 06 FF 40 0C 29 51 10 8B 41 10 C3\n" + PATCH,
     # The jmp back splits an instruction: only 5 bytes stolen, back to ApplyDamage+0x05.
     detour(stolen=5, back=5),
     # The trampoline jumps back to the prologue (the patched jmp): endless recursion.

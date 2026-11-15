@@ -157,6 +157,15 @@ int main()
         std::cout << "FAILED: the herald keeps his gold\n";
         return 1;
     }
+    const bool probed = lab49::ProbeTrampoline(lab49::g_Arena, g_Page, d, [&](std::size_t) {
+        return cpu.Call(page, reinterpret_cast<std::uintptr_t>(g_Stack) + sizeof(g_Stack), 2000) ==
+               x64emu::Stop::Returned;
+    });
+    if (!probed)
+    {
+        std::cout << "FAILED: the trampoline never ran\n";
+        return 1;
+    }
     std::cout << lab49::MakeFlag(lab49::g_Arena, d) << "\n";
     return 0;
 }

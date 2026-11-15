@@ -123,7 +123,11 @@ int main()
         else if (choice == 9)
         {
             lab49::Detour d{};
-            if (lab49::CheckWin(g_Arena, page, reinterpret_cast<std::uintptr_t>(page), g_Original, d))
+            if (lab49::CheckWin(g_Arena, page, reinterpret_cast<std::uintptr_t>(page), g_Original, d) &&
+                lab49::ProbeTrampoline(g_Arena, page, d, [page](std::size_t) {
+                    CallApplyDamage(page);
+                    return true;
+                }))
             {
                 std::cout << "\n********************************************************************\n";
                 std::cout << "  [QUEST COMPLETE - TIER A- CLEARED!] The herald pays out.\n";
