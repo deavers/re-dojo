@@ -258,6 +258,12 @@
         "path": "Crackmes_and_CTF/11_Courier_Satchel/crackme11_courier_satchel.cpp",
         "kind": "lab_source"
       }
+    ],
+    "cm12": [
+      {
+        "path": "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

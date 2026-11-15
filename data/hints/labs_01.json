@@ -896,6 +896,38 @@
           ]
         }
       ]
+    },
+    "cm12": {
+      "status": "draft",
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Грамота — не пароль, а упакованная запись. Иди от разбора текста: таблица символов даёт по 5 бит на символ, биты складываются в байты, байты расшифровываются потоком, зависящим от номера машины. Потом выпиши, какие поля читают проверки и что с ними сравнивается.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "В записи: версия, дата окончания в битовых полях (день, месяц, год от 2020), набор прав, номер машины, свободный байт и контрольная сумма CRC-16. Дата должна существовать и лежать между сегодняшней датой запуска и годом позже. Права — ровно те, что просит гильдия: имена прав и их маски лежат в одной таблице.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme12_guild_charter.cpp: +0x00 = 2, +0x01 дата (день | месяц << 5 | (год - 2020) << 9), +0x03 права 0x0122 (Ledger, Archive, Courier), +0x05 машина, +0x0A CRC-16/CCITT (0x1021, начало 0xFFFF) big-endian. Затем XOR с xorshift32 от (machine ^ 0x5EED1234u) | 1 (старший байт), 96 бит + 4 нулевых бита в kAlphabet.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        }
+      ]
     }
   }
 }

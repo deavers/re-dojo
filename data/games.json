@@ -1967,6 +1967,78 @@
       "hints_batch": "labs_01.json"
     },
     {
+      "id": "cm12",
+      "kind": "crackme",
+      "label": "CM 12",
+      "title": "Guild Charter",
+      "tier": "C+",
+      "difficulty_raw": 4.4,
+      "difficulty": 3,
+      "exp": 680,
+      "path": "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp",
+      "prerequisite_text": "Bitwise checksums",
+      "concept": "A licence key issued for this machine, this date and exactly these rights",
+      "prerequisites": {
+        "labs": [
+          "cm04",
+          "lab24"
+        ],
+        "games": [],
+        "source": "derived"
+      },
+      "notes": [
+        {
+          "path": "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp",
+          "kind": "lab_source"
+        },
+        {
+          "path": "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp",
+          "kind": "lab_source"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "kind": "nudge",
+          "text": "Грамота — не пароль, а упакованная запись. Иди от разбора текста: таблица символов даёт по 5 бит на символ, биты складываются в байты, байты расшифровываются потоком, зависящим от номера машины. Потом выпиши, какие поля читают проверки и что с ними сравнивается.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        },
+        {
+          "level": 2,
+          "kind": "concept",
+          "text": "В записи: версия, дата окончания в битовых полях (день, месяц, год от 2020), набор прав, номер машины, свободный байт и контрольная сумма CRC-16. Дата должна существовать и лежать между сегодняшней датой запуска и годом позже. Права — ровно те, что просит гильдия: имена прав и их маски лежат в одной таблице.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        },
+        {
+          "level": 3,
+          "kind": "near_spoiler",
+          "text": "В crackme12_guild_charter.cpp: +0x00 = 2, +0x01 дата (день | месяц << 5 | (год - 2020) << 9), +0x03 права 0x0122 (Ledger, Archive, Courier), +0x05 машина, +0x0A CRC-16/CCITT (0x1021, начало 0xFFFF) big-endian. Затем XOR с xorshift32 от (machine ^ 0x5EED1234u) | 1 (старший байт), 96 бит + 4 нулевых бита в kAlphabet.",
+          "source": "my_notes",
+          "refs": [
+            "Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp"
+          ]
+        }
+      ],
+      "hints_status": "draft",
+      "safety": {
+        "restricted": false
+      },
+      "check": "flag",
+      "platform": {
+        "windows_only": false,
+        "msvc_only": false,
+        "needs_unity": false,
+        "needs_dotnet": false
+      },
+      "hints_batch": "labs_01.json"
+    },
+    {
       "id": "lab39",
       "kind": "lab",
       "label": "Lab 39",

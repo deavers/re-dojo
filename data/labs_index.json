@@ -889,7 +889,7 @@
       "title": "Лицензия с датой и битами функций",
       "tier": "C+",
       "difficulty_raw": 4.4,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "cm04",
         "lab24"

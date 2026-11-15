@@ -182,6 +182,7 @@ Compile all 18 practice binaries into `build/bin/` with a single command (`.\bui
 | **Lab 32** | `C-` | `3.9` | [`lab32_shadow_vmt.cpp`](./Course_Solutions/Lab32_Shadow_VMT/lab32_shadow_vmt.cpp) | VMT basics | Changing the behaviour of one object of a class without touching the others |
 | **CM 04** | `C` | `4.3` | [`crackme04_binary_license.cpp`](./Crackmes_and_CTF/04_Struct_License_File/crackme04_binary_license.cpp) | Bitwise checksums | **File Format RE:** Reversing a packed 24-byte `license.dat` struct (`struct.pack`) |
 | **Lab 36** | `C` | `4.3` | [`lab36_pak_archive.cpp`](./Course_Solutions/Lab36_Pak_Archive/lab36_pak_archive.cpp) | Save file formats | A game archive in which one file has to grow |
+| **CM 12** | `C+` | `4.4` | [`crackme12_guild_charter.cpp`](./Crackmes_and_CTF/12_Guild_Charter/crackme12_guild_charter.cpp) | Bitwise checksums | A licence key issued for this machine, this date and exactly these rights |
 | **Lab 39** | `C+` | `4.7` | [`Program.cs`](./Course_Solutions/Lab39_DotNet_Decompile/game/Program.cs) | Classes and method tables | Reading a managed game's code to recover a secret |
 | **Lab 08** | `B-` | `5.0` | [`lab08_3d_w2s_simulator.cpp`](./Course_Solutions/Lab08_3D_Math_and_WorldToScreen/lab08_3d_w2s_simulator.cpp) | Reconstructed classes | 3D Vectors (`Vec3`), Camera Pitch/Yaw Euler angles (`atan2`), & $4\times 4$ `ViewMatrix` |
 | **Lab 42** | `B-` | `5.1` | [`lab42_view_matrix.cpp`](./Course_Solutions/Lab42_View_Matrix/lab42_view_matrix.cpp) | WorldToScreen | Marking a creature the renderer never draws |
