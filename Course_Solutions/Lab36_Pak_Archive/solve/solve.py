@@ -84,6 +84,10 @@ def expected_flag(challenge: str, payload: str) -> str:
     return "FLAG{LAB36_%016X}" % fnv64(seal)
 
 
+def _reordered() -> str:
+    return "devmenu=1\nlanguage=en\nhardcore=1\ndifficulty=legend\n"
+
+
 def _other_file_changed(c: str) -> str:
     files = with_settings(LEGEND)
     files[3] = (files[3][0], files[3][1].replace(b"tower", b"Tower"))
@@ -119,6 +123,12 @@ WRONG = [
     lambda c: hexdump(pack(int(c), with_settings(LEGEND + "cheats=1\n"))),
     # The value above the goal: hardcore=2.
     lambda c: hexdump(pack(int(c), with_settings(LEGEND.replace("hardcore=1", "hardcore=2")))),
+    # The legend text written over the settings.ini literal in memory, then the game's own Install packs it: the
+    # archive is exactly what the installer wrote ("installed" line = what this run's installer packed).
+    lambda c: "installed " + LEGEND.encode().hex() + "\n" + hexdump(pack(int(c), with_settings(LEGEND))),
+    # The same with the lines in another order (the literal can hold any order the legend allows).
+    lambda c: ("installed " + _reordered().encode().hex() + "\n"
+               + hexdump(pack(int(c), with_settings(_reordered())))),
     # Another file changed (with its checksum fixed): every other file must stay as shipped.
     _other_file_changed,
     # A second settings.ini record next to the shipped one.

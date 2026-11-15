@@ -108,8 +108,9 @@ inline T Get(const std::vector<unsigned char>& f, std::size_t at)
     return v;
 }
 
-// The archive as the installer writes it: header, entry data in order, TOC at the end.
-inline std::vector<unsigned char> BuildShipped(std::uint32_t install)
+// The archive as the installer writes it: header, entry data in order, TOC at the end. 'packedSettings' (optional)
+// receives the settings text exactly as it was packed (the installer remembers what it wrote).
+inline std::vector<unsigned char> BuildShipped(std::uint32_t install, std::string* packedSettings = nullptr)
 {
     std::vector<unsigned char> f(kHeaderSize, 0);
     std::memcpy(f.data(), kMagic, sizeof(kMagic));
@@ -120,6 +121,10 @@ inline std::vector<unsigned char> BuildShipped(std::uint32_t install)
     for (std::size_t i = 0; i < kEntryCount; ++i)
     {
         std::string d = kShipped[i].data;
+        if (i == kSettings && packedSettings != nullptr)
+        {
+            *packedSettings = d;
+        }
         Crypt(d, kShipped[i].name, install);
         offsets[i] = static_cast<std::uint32_t>(f.size());
         f.insert(f.end(), d.begin(), d.end());
@@ -213,19 +218,6 @@ inline bool ParseSettings(const std::string& text, std::map<std::string, std::st
     return true;
 }
 
-inline bool CheckWin(const std::array<std::string, kEntryCount>& data)
-{
-    for (std::size_t i = 0; i < kEntryCount; ++i)
-    {
-        if (i != kSettings && data[i] != kShipped[i].data)
-        {
-            return false; // every other file must stay exactly as shipped
-        }
-    }
-    std::map<std::string, std::string> settings;
-    return ParseSettings(data[kSettings], settings) && settings == kLegend;
-}
-
 inline std::uint64_t Fnv1a64(const std::string& text)
 {
     std::uint64_t h = 0xCBF29CE484222325ULL;
@@ -235,6 +227,36 @@ inline std::uint64_t Fnv1a64(const std::string& text)
         h *= 0x100000001B3ULL;
     }
     return h;
+}
+
+// What Install remembers about each archive it writes in this run: a keyed hash of the settings text it packed.
+inline std::uint64_t InstalledMark(std::uint32_t install, const std::string& settings)
+{
+    return Fnv1a64("installed|" + std::to_string(install) + "|" + settings);
+}
+
+// 'installed' holds InstalledMark of every settings text Install wrote in this run. The settings must come from
+// an edited archive, not from one the game packed itself (e.g. after the settings literal was changed in memory).
+inline bool CheckWin(const std::array<std::string, kEntryCount>& data, std::uint32_t install,
+                     const std::vector<std::uint64_t>& installed)
+{
+    for (std::size_t i = 0; i < kEntryCount; ++i)
+    {
+        if (i != kSettings && data[i] != kShipped[i].data)
+        {
+            return false; // every other file must stay exactly as shipped
+        }
+    }
+    const std::uint64_t mark = InstalledMark(install, data[kSettings]);
+    for (const std::uint64_t m : installed)
+    {
+        if (m == mark)
+        {
+            return false; // these settings are exactly what the installer itself wrote
+        }
+    }
+    std::map<std::string, std::string> settings;
+    return ParseSettings(data[kSettings], settings) && settings == kLegend;
 }
 
 // The flag mixes a neutral tag, the install id and the loaded settings (sorted by key).

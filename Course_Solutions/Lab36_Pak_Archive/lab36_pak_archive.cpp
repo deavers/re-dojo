@@ -67,6 +67,7 @@ int main()
 
     std::map<std::string, std::string> settings;
     lab36::ParseSettings(lab36::kShipped[lab36::kSettings].data, settings);
+    std::vector<std::uint64_t> installed; // InstalledMark of every settings text this run's installer wrote
     while (true)
     {
         PrintState(settings);
@@ -82,7 +83,9 @@ int main()
         }
         if (choice == 1)
         {
-            const std::vector<unsigned char> file = lab36::BuildShipped(install);
+            std::string packed;
+            const std::vector<unsigned char> file = lab36::BuildShipped(install, &packed);
+            installed.push_back(lab36::InstalledMark(install, packed));
             std::ofstream out(kArchivePath, std::ios::binary);
             out.write(reinterpret_cast<const char*>(file.data()), static_cast<std::streamsize>(file.size()));
             std::cout << ">> The game data is installed.";
@@ -110,7 +113,7 @@ int main()
             }
             settings = loaded;
             std::cout << ">> The game data is loaded.\n";
-            if (lab36::CheckWin(data))
+            if (lab36::CheckWin(data, install, installed))
             {
                 std::cout << "\n********************************************************************\n";
                 std::cout << "  [QUEST COMPLETE - TIER C CLEARED!] The Hall of Crowns admits you.\n";
