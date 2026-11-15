@@ -222,6 +222,12 @@
         "path": "Crackmes_and_CTF/19_Anti_Disassembly/crackme19_crooked_corridor.cpp",
         "kind": "lab_source"
       }
+    ],
+    "lab23": [
+      {
+        "path": "Course_Solutions/Lab23_Linked_List/lab23_core.hpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

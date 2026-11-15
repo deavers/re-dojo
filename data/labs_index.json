@@ -469,7 +469,7 @@
       "title": "Связный список сущностей",
       "tier": "D-",
       "difficulty_raw": 2.7,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "lab17"
       ],
