@@ -628,7 +628,7 @@
       "title": "TLV-сообщение на stdin",
       "tier": "D+",
       "difficulty_raw": 3.4,
-      "status": "planned",
+      "status": "built",
       "prereqs": [
         "cm03"
       ],

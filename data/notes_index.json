@@ -252,6 +252,12 @@
         "path": "Course_Solutions/Lab22_CE_Lua_Script/lab22_core.hpp",
         "kind": "lab_source"
       }
+    ],
+    "cm11": [
+      {
+        "path": "Crackmes_and_CTF/11_Courier_Satchel/crackme11_courier_satchel.cpp",
+        "kind": "lab_source"
+      }
     ]
   }
 }

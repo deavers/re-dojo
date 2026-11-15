@@ -97,6 +97,8 @@ dojo_add_lab(ID lab19 TARGET lab19_pointer_scan DIR Course_Solutions/Lab19_Point
              SOURCE   Course_Solutions/Lab19_Pointer_Scan_Restarts/lab19_pointer_scan.cpp)
 dojo_add_lab(ID cm10 TARGET crackme10_checksum_serial DIR Crackmes_and_CTF/10_Checksum_Serial
              SOURCE   Crackmes_and_CTF/10_Checksum_Serial/crackme10_checksum_serial.cpp)
+dojo_add_lab(ID cm11 TARGET crackme11_courier_satchel DIR Crackmes_and_CTF/11_Courier_Satchel
+             SOURCE   Crackmes_and_CTF/11_Courier_Satchel/crackme11_courier_satchel.cpp)
 dojo_add_lab(ID lab32 TARGET lab32_shadow_vmt DIR Course_Solutions/Lab32_Shadow_VMT
              SOURCE   Course_Solutions/Lab32_Shadow_VMT/lab32_shadow_vmt.cpp
              SELFTEST Course_Solutions/Lab32_Shadow_VMT/check/lab32_selftest.cpp)
