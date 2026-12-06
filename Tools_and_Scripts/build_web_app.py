@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Builds docs/index.html in 100% English with Matte Dark Theme, Top 200 Games, Auto-Grader & RE Cheat Sheet."""
+"""Builds docs/index.html using the Kurogane Dojo design system (DESIGN.md)."""
 
 import json
 from pathlib import Path
@@ -29,440 +29,1041 @@ sample_artifacts = {
 samples_json_str = json.dumps(sample_artifacts, ensure_ascii=False)
 
 html = f"""<!DOCTYPE html>
-<html lang="en" data-theme="dimmed">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="RE:DOJO — Awwwards-Inspired Reverse Engineering, Binary Auditing & Offline Game Hacking RPG Progression Engine (F- to SSS++)" />
-  <meta name="theme-color" content="#14171c" />
-  <title>🛡️ RE:DOJO — Reverse Engineering & Offline Game Hacking RPG</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <meta name="description" content="RE:DOJO: Reverse engineering and offline game hacking RPG progression workbench (Tier F- to SSS++), Top 200 targets, and 5-axis artifact grader." />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    (function () {{
+      try {{
+        var saved = localStorage.getItem("re_dojo_theme");
+        var valid = ["sumi", "washi", "oled", "slate", "sepia"];
+        if (valid.indexOf(saved) !== -1) {{
+          document.documentElement.setAttribute("data-theme", saved);
+          document.querySelector('meta[name="color-scheme"]').content = saved === "washi" ? "light" : "dark";
+        }}
+      }} catch (e) {{}}
+    }})();
+  </script>
+  <title>RE:DOJO | Reverse Engineering &amp; Offline Game Hacking RPG</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='12' fill='%23111110' stroke='%23e25840' stroke-width='4'/><text x='32' y='42' text-anchor='middle' fill='%23f3efe8' font-family='monospace' font-weight='700' font-size='26'>RE</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <style>
-    /* =========================================================================
-       1. AWWWARDS CYBER-TACTICAL DESIGN SYSTEM & OKLCH/MATTE COLOR TOKENS
-       ========================================================================= */
-    :root, [data-theme="dimmed"] {{
-      --bg-dark: #12151a;
-      --bg-elevated: #171b22;
-      --bg-card: #1b2028;
-      --bg-input: #101318;
-      --bg-hover: #222833;
-      --border: #2a313d;
-      --border-subtle: rgba(255, 255, 255, 0.06);
-      --border-glow: rgba(91, 155, 213, 0.42);
-      --accent: #5b9bd5;
-      --accent-bright: #79b8ff;
-      --accent-soft: rgba(91, 155, 213, 0.14);
-      --gold: #d4a74a;
-      --gold-soft: rgba(212, 167, 74, 0.14);
-      --green: #4ca960;
-      --green-bright: #85e89d;
-      --green-soft: rgba(76, 169, 96, 0.14);
-      --purple: #9378c9;
-      --text: #b4c0ce;
-      --heading: #e4ecf4;
-      --muted: #7f8c9b;
-      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.55), 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
-      --radius-lg: 14px;
-      --radius-md: 10px;
+    /* Theme tokens: Washi Light default, with Sumi Dark, Kuro OLED, Disassembler Slate, and Warm Sepia overrides. */
+    :root {{
+      color-scheme: light dark;
+      --bg: #f4f0e8;
+      --surface: #fcfaf5;
+      --surface-inset: #eae4d8;
+      --surface-hover: #efe9dd;
+      --border: #d2cab9;
+      --border-strong: #7d7567;
+      --ink: #161512;
+      --ink-body: #2f2c27;
+      --ink-muted: #5c564c;
+      --accent: #b8321d;
+      --accent-fill: #b8321d;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(184, 50, 29, 0.10);
+      --accent-border: rgba(184, 50, 29, 0.36);
+      --ok: #1a6f47;
+      --ok-soft: rgba(26, 111, 71, 0.10);
+      --ok-border: rgba(26, 111, 71, 0.36);
+      --err: #a82419;
+      --err-soft: rgba(168, 36, 25, 0.10);
+      --shadow-overlay: 0 20px 48px rgba(17, 17, 16, 0.22);
+      --radius-lg: 12px;
+      --radius-md: 8px;
       --radius-sm: 6px;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
-    }}
-    [data-theme="carbon"] {{
-      --bg-dark: #090b0e;
-      --bg-elevated: #0f1217;
-      --bg-card: #13171d;
-      --bg-input: #07090b;
-      --bg-hover: #1a2028;
-      --border: #222832;
-      --border-subtle: rgba(255, 255, 255, 0.05);
-      --border-glow: rgba(88, 166, 255, 0.45);
-      --accent: #4c8fd1;
-      --accent-bright: #79c0ff;
-      --accent-soft: rgba(76, 143, 209, 0.14);
-      --gold: #c69739;
-      --gold-soft: rgba(198, 151, 57, 0.14);
-      --green: #429954;
-      --green-bright: #7ee787;
-      --green-soft: rgba(66, 153, 84, 0.13);
-      --purple: #8468ba;
-      --text: #a5b2c0;
-      --heading: #dbe4ee;
-      --muted: #727f8e;
-      --shadow-card: 0 12px 34px -10px rgba(0, 0, 0, 0.78), 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
-    }}
-    [data-theme="sepia"] {{
-      --bg-dark: #171512;
-      --bg-elevated: #1e1b17;
-      --bg-card: #221f1a;
-      --bg-input: #12100e;
-      --bg-hover: #2b2721;
-      --border: #363028;
-      --border-subtle: rgba(255, 245, 230, 0.05);
-      --border-glow: rgba(114, 156, 184, 0.4);
-      --accent: #729cb8;
-      --accent-bright: #97bed8;
-      --accent-soft: rgba(114, 156, 184, 0.15);
-      --gold: #c79848;
-      --gold-soft: rgba(199, 152, 72, 0.15);
-      --green: #619c64;
-      --green-bright: #94d297;
-      --green-soft: rgba(97, 156, 100, 0.14);
-      --purple: #9679a8;
-      --text: #bfb6a9;
-      --heading: #e2d9cc;
-      --muted: #8c8377;
-      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.6), 0 1px 0 0 rgba(255, 245, 230, 0.04) inset;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Cascadia Mono', 'Consolas', monospace;
     }}
 
+    @media (prefers-color-scheme: dark) {{
+      :root:not([data-theme]) {{
+        --bg: #111110;
+        --surface: #1a1917;
+        --surface-inset: #0e0e0d;
+        --surface-hover: #24221f;
+        --border: #312e29;
+        --border-strong: #70695e;
+        --ink: #f3efe8;
+        --ink-body: #d4cec3;
+        --ink-muted: #a19a8e;
+        --accent: #e5634d;
+        --accent-fill: #c53922;
+        --accent-ink: #ffffff;
+        --accent-soft: rgba(229, 99, 77, 0.14);
+        --accent-border: rgba(229, 99, 77, 0.42);
+        --ok: #4ec08a;
+        --ok-soft: rgba(78, 192, 138, 0.13);
+        --ok-border: rgba(78, 192, 138, 0.38);
+        --err: #ef7462;
+        --err-soft: rgba(239, 116, 98, 0.14);
+        --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.65);
+      }}
+    }}
+
+    :root[data-theme="sumi"] {{
+      color-scheme: dark;
+      --bg: #111110;
+      --surface: #1a1917;
+      --surface-inset: #0e0e0d;
+      --surface-hover: #24221f;
+      --border: #312e29;
+      --border-strong: #70695e;
+      --ink: #f3efe8;
+      --ink-body: #d4cec3;
+      --ink-muted: #a19a8e;
+      --accent: #e5634d;
+      --accent-fill: #c53922;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(229, 99, 77, 0.14);
+      --accent-border: rgba(229, 99, 77, 0.42);
+      --ok: #4ec08a;
+      --ok-soft: rgba(78, 192, 138, 0.13);
+      --ok-border: rgba(78, 192, 138, 0.38);
+      --err: #ef7462;
+      --err-soft: rgba(239, 116, 98, 0.14);
+      --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }}
+
+    :root[data-theme="washi"] {{
+      color-scheme: light;
+    }}
+
+    :root[data-theme="oled"] {{
+      color-scheme: dark;
+      --bg: #060606;
+      --surface: #111110;
+      --surface-inset: #090908;
+      --surface-hover: #1c1b19;
+      --border: #272521;
+      --border-strong: #666057;
+      --ink: #f5f2ec;
+      --ink-body: #d8d3ca;
+      --ink-muted: #9f998e;
+      --accent: #ec6d56;
+      --accent-fill: #c43821;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(236, 109, 86, 0.15);
+      --accent-border: rgba(236, 109, 86, 0.44);
+      --ok: #52c990;
+      --ok-soft: rgba(82, 201, 144, 0.13);
+      --ok-border: rgba(82, 201, 144, 0.40);
+      --err: #f27a68;
+      --err-soft: rgba(242, 122, 104, 0.15);
+      --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.85);
+    }}
+
+    :root[data-theme="slate"] {{
+      color-scheme: dark;
+      --bg: #11151b;
+      --surface: #191f27;
+      --surface-inset: #0d1116;
+      --surface-hover: #222a35;
+      --border: #2c3542;
+      --border-strong: #606c7c;
+      --ink: #eef2f7;
+      --ink-body: #cbd3de;
+      --ink-muted: #97a3b4;
+      --accent: #e5a043;
+      --accent-fill: #e5a043;
+      --accent-ink: #11151b;
+      --accent-soft: rgba(229, 160, 67, 0.14);
+      --accent-border: rgba(229, 160, 67, 0.42);
+      --ok: #4ec08a;
+      --ok-soft: rgba(78, 192, 138, 0.13);
+      --ok-border: rgba(78, 192, 138, 0.38);
+      --err: #f07b6b;
+      --err-soft: rgba(240, 123, 107, 0.14);
+      --shadow-overlay: 0 24px 64px rgba(5, 8, 12, 0.72);
+    }}
+
+    :root[data-theme="sepia"] {{
+      color-scheme: dark;
+      --bg: #181512;
+      --surface: #221e19;
+      --surface-inset: #13100d;
+      --surface-hover: #2c2720;
+      --border: #38322a;
+      --border-strong: #786e61;
+      --ink: #efe7da;
+      --ink-body: #cfc5b5;
+      --ink-muted: #a59b8c;
+      --accent: #e39b47;
+      --accent-fill: #e39b47;
+      --accent-ink: #181512;
+      --accent-soft: rgba(227, 155, 71, 0.14);
+      --accent-border: rgba(227, 155, 71, 0.42);
+      --ok: #6dc48c;
+      --ok-soft: rgba(109, 196, 140, 0.13);
+      --ok-border: rgba(109, 196, 140, 0.38);
+      --err: #ee7c68;
+      --err-soft: rgba(238, 124, 104, 0.14);
+      --shadow-overlay: 0 24px 64px rgba(10, 8, 6, 0.70);
+    }}
+
+    /* Base layout and browser surface theming. */
     *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
-    html {{ scroll-behavior: smooth; color-scheme: dark; }}
-
+    html {{
+      font-size: 16px;
+      scroll-behavior: smooth;
+      scrollbar-color: var(--border-strong) var(--bg);
+      scrollbar-width: thin;
+    }}
     body {{
       font-family: var(--font-sans);
-      background-color: var(--bg-dark);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 50% -15%, var(--accent-soft), transparent),
-        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-      background-size: 100% 100%, 36px 36px, 36px 36px;
-      color: var(--text);
+      background-color: var(--bg);
+      color: var(--ink-body);
       min-height: 100vh;
-      line-height: 1.58;
-      padding-bottom: 80px;
-      transition: background-color 0.2s, color 0.2s;
+      line-height: 1.55;
+      caret-color: var(--accent);
+      accent-color: var(--accent-fill);
+      -webkit-font-smoothing: antialiased;
+    }}
+    ::selection {{
+      background: var(--accent-soft);
+      color: var(--ink);
     }}
 
-    /* Skip link & WCAG 2.2 AA Focus States */
-    .skip-link {{
-      position: absolute; top: -100px; left: 16px; z-index: 9999;
-      background: var(--accent); color: #fff; padding: 8px 14px; border-radius: var(--radius-sm);
-      font-weight: 700; text-decoration: none;
+    /* Accessibility & Pointer Semantics */
+    [hidden] {{ display: none !important; }}
+    a[href], button:not(:disabled), summary, select:not(:disabled),
+    label[for], label:has(input[type="checkbox"]), input[type="checkbox"]:not(:disabled),
+    [role="tab"], [role="button"] {{
+      cursor: pointer;
     }}
-    .skip-link:focus {{ top: 12px; }}
-    :focus-visible {{
-      outline: 2px solid var(--accent-bright);
-      outline-offset: 2px;
-    }}
-
-    .container {{ max-width: 1320px; margin: 0 auto; padding: 18px 20px; }}
-
-    /* =========================================================================
-       2. STICKY CYBER-HUD TOPBAR & COMMAND PALETTE TRIGGER
-       ========================================================================= */
-    header.hud-bar {{
-      position: sticky; top: 0; z-index: 50;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 22px; padding: 12px 16px;
-      background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-    }}
-    .brand-cluster {{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }}
-    .brand-emblem {{
-      width: 38px; height: 38px; border-radius: 9px;
-      background: linear-gradient(135deg, var(--accent-soft), rgba(212, 167, 74, 0.12));
-      border: 1px solid var(--border-glow);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem;
-    }}
-    header h1 {{
-      font-size: clamp(1.05rem, 1.8vw, 1.3rem);
-      color: var(--heading);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }}
-    .brand-sub {{
-      font-size: 0.74rem; color: var(--muted); font-family: var(--font-mono);
-      display: block; margin-top: 1px;
-    }}
-    .header-controls {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
-    .cmd-trigger {{
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--bg-input); color: var(--text);
-      border: 1px solid var(--border); padding: 6px 11px; border-radius: var(--radius-sm);
-      font-size: 0.78rem; cursor: pointer; font-family: inherit;
-      transition: border-color 0.15s, background 0.15s;
-    }}
-    .cmd-trigger:hover {{ border-color: var(--accent); background: var(--bg-hover); color: var(--heading); }}
-    .cmd-trigger kbd {{
-      font-family: var(--font-mono); font-size: 0.7rem; padding: 1px 5px;
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; color: var(--accent-bright);
-    }}
-    .privacy-pill {{
-      font-size: 0.74rem; background: var(--green-soft); color: var(--green-bright);
-      border: 1px solid rgba(76, 169, 96, 0.38); padding: 5px 10px; border-radius: var(--radius-sm);
-      font-weight: 600;
-    }}
-    .theme-ctrl {{
-      display: flex; align-items: center; gap: 7px; background: var(--bg-input);
-      border: 1px solid var(--border); padding: 4px 10px; border-radius: var(--radius-sm);
-      font-size: 0.76rem; color: var(--muted);
-    }}
-    .theme-ctrl select {{
-      background: var(--bg-card); color: var(--heading); border: 1px solid var(--border);
-      padding: 3px 6px; border-radius: 4px; font-size: 0.76rem; cursor: pointer;
-    }}
-    .theme-ctrl input[type="range"] {{ width: 68px; accent-color: var(--accent); cursor: pointer; }}
-
-    /* =========================================================================
-       3. BENTO TELEMETRY CHARACTER SHEET & 8-AXIS RADAR HUD
-       ========================================================================= */
-    .bento-hero {{
-      display: grid;
-      grid-template-columns: 1.3fr 1fr 0.85fr;
-      gap: 16px;
-      margin-bottom: 22px;
-    }}
-    @media (max-width: 1080px) {{ .bento-hero {{ grid-template-columns: 1fr 1fr; }} }}
-    @media (max-width: 740px) {{ .bento-hero {{ grid-template-columns: 1fr; }} }}
-
-    .bento-card {{
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-card);
-      position: relative;
-      overflow: hidden;
-    }}
-    .bento-card::after {{
-      content: "";
-      position: absolute; top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), var(--gold), transparent);
+    button:disabled, input:disabled, select:disabled {{
+      cursor: not-allowed;
       opacity: 0.55;
     }}
-    .char-header {{ display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }}
-    .rank-orb {{
-      width: 66px; height: 66px; border-radius: 14px;
-      background: radial-gradient(circle at 30% 30%, var(--accent-soft), var(--bg-input));
+    :focus-visible {{
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }}
+    .sr-only {{
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }}
+    .skip-link {{
+      position: absolute;
+      top: -120px;
+      left: 16px;
+      z-index: 9999;
+      background: var(--accent-fill);
+      color: var(--accent-ink);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      text-decoration: none;
+    }}
+    .skip-link:focus {{ top: 12px; }}
+
+    .num {{ font-variant-numeric: tabular-nums; }}
+    .mono {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
+
+    .shell {{
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+    }}
+
+    /* Top navigation bar. */
+    .topbar {{
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 24px;
+    }}
+    .topbar-inner {{
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }}
+    .brand {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }}
+    .brand-seal {{
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }}
+    .brand-text h1 {{
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }}
+    .brand-sub {{
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: block;
+    }}
+    .topbar-actions {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }}
+    .save-indicator {{
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      padding-right: 6px;
+    }}
+    .icon-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }}
+    .icon-btn:hover {{
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }}
+    .icon-btn:active {{
+      transform: translateY(1px);
+    }}
+    .icon-btn kbd {{
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }}
+    .icon-svg {{
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }}
+    .theme-select {{
+      height: 40px;
+      padding: 8px 12px;
+      line-height: 1.25;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }}
+    .theme-select:hover {{
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }}
+    .theme-cards {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }}
+    .theme-card-btn {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }}
+    .theme-card-btn:hover {{
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }}
+    .theme-card-btn[aria-pressed="true"] {{
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--ink);
+    }}
+    .theme-swatch {{
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      overflow: hidden;
+    }}
+    .theme-swatch > span {{
+      width: 50%;
+      height: 100%;
+      display: block;
+    }}
+
+    /* Asymmetric 2-column progression surface. */
+    .progression-panel {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      margin-bottom: 24px;
+    }}
+    .prog-main {{
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      border-right: 1px solid var(--border);
+    }}
+    .prog-identity {{
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }}
+    /* Hanko Rank Stamp: Kurogane Dojo Identity Motif */
+    .hanko-stamp {{
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
       border: 2px solid var(--accent);
-      box-shadow: 0 0 20px rgba(91, 155, 213, 0.22);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--accent-border);
+      background: var(--accent-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       font-family: var(--font-mono);
     }}
-    .rank-orb-label {{ font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }}
-    .rank-orb-code {{ font-size: 1.3rem; font-weight: 800; color: var(--heading); line-height: 1.1; }}
-    .name-input {{
-      background: var(--bg-input); border: 1px solid var(--border); color: var(--heading);
-      font-size: 1.05rem; font-weight: 700; padding: 5px 10px; border-radius: var(--radius-sm);
-      width: 230px; transition: border-color 0.15s;
+    .hanko-label {{
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      line-height: 1;
     }}
-    .name-input:focus {{ border-color: var(--accent); }}
-    .stat-row {{ display: flex; justify-content: space-between; font-size: 0.84rem; margin: 5px 0; color: var(--muted); }}
-    .stat-row strong {{ color: var(--heading); font-family: var(--font-mono); }}
+    .hanko-code {{
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-top: 2px;
+    }}
+    .hanko-code.is-wide {{
+      font-size: 0.96rem;
+      letter-spacing: -0.03em;
+    }}
+    .handle-block {{
+      flex: 1;
+      min-width: 200px;
+    }}
+    .handle-label {{
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }}
+    .handle-input {{
+      width: 100%;
+      max-width: 260px;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: border-color 150ms ease;
+    }}
+    .handle-input:focus {{ border-color: var(--accent); }}
+    .rank-title {{
+      margin-top: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }}
+    .rank-title span {{ color: var(--accent); }}
+
+    .meter-block {{
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }}
+    .meter-meta {{
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }}
+    .meter-meta strong {{
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }}
+    .meter-exp {{ color: var(--accent) !important; }}
     .progress-track {{
-      width: 100%; height: 11px; background: var(--bg-input); border-radius: 999px;
-      overflow: hidden; border: 1px solid var(--border); margin: 8px 0 12px;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      overflow: hidden;
     }}
     .progress-fill {{
       height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--green));
       width: 0%;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--accent-fill);
+      border-radius: 999px;
+      transition: width 220ms ease;
     }}
-    .telemetry-pills {{
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
-    }}
-    .tele-pill {{
-      background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
-      padding: 7px 9px; text-align: center;
-    }}
-    .tele-pill .val {{ font-family: var(--font-mono); font-size: 0.96rem; font-weight: 800; color: var(--heading); display: block; }}
-    .tele-pill .lbl {{ font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
-
-    .skill-grid {{
-      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; align-content: start;
-    }}
-    .skill-chip {{
-      font-size: 0.75rem; padding: 7px 10px; border-radius: var(--radius-sm);
-      background: var(--bg-input); border: 1px solid var(--border); color: var(--muted);
-      display: flex; align-items: center; gap: 6px; transition: transform 0.15s, border-color 0.15s;
-    }}
-    .skill-chip.unlocked {{
-      border-color: rgba(76, 169, 96, 0.5); color: var(--green-bright); background: var(--green-soft);
-      font-weight: 600;
-    }}
-    .radar-wrap {{
-      display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;
-    }}
-    .radar-title {{
-      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.07em;
-      color: var(--muted); margin-bottom: 6px; font-weight: 700;
-    }}
-
-    /* =========================================================================
-       4. CSS ANCHOR POSITIONING TABS + SAME-DOCUMENT VIEW TRANSITIONS
-          (Modern Web Guidance: anchor-positioning-tab-underline & same-document-transitions)
-       ========================================================================= */
-    nav.tabs-nav {{ margin-bottom: 18px; }}
-    ul.tabs-list {{
-      list-style: none;
+    .trial-row {{
       display: flex;
-      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      position: relative;
-      background: var(--bg-card);
-      padding: 7px;
-      border-radius: var(--radius-md);
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }}
+    .trial-pips {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink);
+    }}
+    .pip {{
+      width: 16px;
+      height: 6px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-strong);
+    }}
+    .pip.filled {{
+      background: var(--ok);
+      border-color: var(--ok);
+    }}
+
+    .stat-strip {{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      gap: 12px;
+    }}
+    .stat-cell {{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }}
+    .stat-cell + .stat-cell {{
+      border-left: 1px solid var(--border);
+      padding-left: 14px;
+    }}
+    .stat-val {{
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }}
+    .stat-lbl {{
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }}
+
+    .prog-side {{
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--surface);
+    }}
+    .side-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }}
+    .side-title {{
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }}
+    .side-switch {{
+      display: inline-flex;
+      background: var(--surface-inset);
       border: 1px solid var(--border);
-      box-shadow: var(--shadow-card);
+      border-radius: var(--radius-md);
+      padding: 2px;
+      gap: 2px;
     }}
-    ul.tabs-list::before {{
-      content: '';
-      position: absolute;
-      position-anchor: --active-tab;
-      inset-block-start: calc(anchor(bottom) - 3px);
-      inset-inline-start: anchor(left);
-      inset-inline-end: anchor(right);
-      block-size: 3px;
-      background-color: var(--accent-bright);
-      border-radius: 99px;
-      z-index: 2;
-      pointer-events: none;
+    .side-switch button {{
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      min-height: 30px;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease;
     }}
-    @media (prefers-reduced-motion: no-preference) {{
-      ul.tabs-list::before {{
-        transition: inset .2s cubic-bezier(0.22, 1, 0.36, 1);
-      }}
+    .side-switch button[aria-pressed="true"] {{
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }}
+    .skill-list {{
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }}
+    .skill-item {{
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+    }}
+    .skill-item.unlocked,
+    .skill-item.unlocked span {{
+      color: var(--ink);
+    }}
+    .skill-item.unlocked {{
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+      font-weight: 500;
+    }}
+    .skill-dot {{
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+    }}
+    .skill-item.unlocked .skill-dot {{ color: var(--ok); }}
+
+    .radar-box {{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }}
+    .radar-box[hidden], .skill-list[hidden] {{ display: none; }}
+
+    /* Single-row scrollable workspace tabs with border indicator for Forced Colors Mode. */
+    .tabs-nav {{
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }}
+    .tabs-list {{
+      display: flex;
+      gap: 4px;
+      padding: 3px 2px 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: inline proximity;
+    }}
+    .tabs-list::-webkit-scrollbar {{ display: none; }}
     .tab-btn {{
-      background: transparent; color: var(--text); border: 1px solid transparent;
-      padding: 8px 13px; border-radius: var(--radius-sm); cursor: pointer;
-      font-weight: 600; font-size: 0.83rem; font-family: inherit;
-      transition: background 0.15s, color 0.15s;
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      transition: color 150ms ease, background-color 150ms ease;
     }}
-    .tab-btn:hover {{ background: var(--bg-hover); color: var(--heading); }}
-    .tab-btn[aria-selected="true"], .tab-btn.active {{
-      anchor-name: --active-tab;
-      background: var(--accent-soft);
-      color: var(--heading);
-      border-color: rgba(91, 155, 213, 0.35);
+    .tab-btn:hover {{
+      color: var(--ink);
+      background: var(--surface-hover);
     }}
-    @supports not (position-anchor: auto) {{
-      ul.tabs-list::before {{ display: none; }}
-      .tab-btn[aria-selected="true"], .tab-btn.active {{
-        border-bottom: 3px solid var(--accent-bright);
-      }}
+    .tab-btn[aria-selected="true"] {{
+      color: var(--ink);
     }}
-
-    /* View Transitions for Tab Switching */
-    .tab-panel {{ display: none; view-transition-name: active-dojo-panel; }}
-    .tab-panel.active {{ display: block; }}
-    @media (prefers-reduced-motion: reduce) {{
-      ::view-transition-group(*),
-      ::view-transition-old(*),
-      ::view-transition-new(*) {{
-        animation-duration: 0.01ms !important;
-      }}
+    .tab-btn[aria-selected="true"]::after {{
+      content: "";
+      position: absolute;
+      inset: auto 8px 0 8px;
+      border-block-end: 2.5px solid var(--accent);
     }}
 
-    /* =========================================================================
-       5. FILTER BARS, ENGINE CHIPS & OFF-SCREEN DEFERRED TIER CARDS
-          (Modern Web Guidance: defer-rendering-heavy-content & interactions-in-complex-layouts)
-       ========================================================================= */
-    .filter-bar {{
-      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
-      background: var(--bg-card); padding: 12px 14px; border-radius: var(--radius-md);
-      border: 1px solid var(--border); align-items: center;
+    .tab-panel[hidden] {{ display: none; }}
+    .panel-inner {{ display: block; }}
+
+    /* Filter toolbars, engine chips, and tier cards. */
+    .toolbar {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 16px;
     }}
-    .filter-bar input, .filter-bar select {{
-      background: var(--bg-input); color: var(--heading); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.85rem; font-family: inherit;
+    .field-input, .field-select {{
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      transition: border-color 150ms ease;
     }}
-    .filter-bar input {{ flex: 1; min-width: 220px; }}
-    .chip-bar {{
-      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; align-items: center;
+    .field-input:focus, .field-select:focus {{ border-color: var(--accent); }}
+    .toolbar .field-input {{ flex: 1 1 240px; min-width: 0; }}
+    .toolbar .field-select {{ flex: 0 1 auto; max-width: 100%; }}
+    .result-count {{
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-left: auto;
+      white-space: nowrap;
+    }}
+
+    .chip-row {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      align-items: center;
+    }}
+    .chip-label {{
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-right: 4px;
     }}
     .chip-btn {{
-      background: var(--bg-input); color: var(--muted); border: 1px solid var(--border);
-      padding: 5px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
-      cursor: pointer; transition: all 0.15s; font-family: inherit;
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink-body);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
     }}
-    .chip-btn:hover {{ color: var(--heading); border-color: var(--accent); }}
-    .chip-btn.active {{
-      background: var(--accent-soft); color: var(--accent-bright); border-color: var(--accent);
+    .chip-btn:hover {{ border-color: var(--accent); color: var(--ink); }}
+    .chip-btn[aria-pressed="true"] {{
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }}
 
-    /* Tier Cards + Off-screen content-visibility: auto with mandatory contain-intrinsic-size */
+    /* Tier Cards */
     .tier-card {{
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 16px 18px; margin-bottom: 12px;
-      box-shadow: var(--shadow-card);
-      transition: border-color 0.2s;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+      overflow: hidden;
     }}
     .tier-card.deferred-tier {{
       content-visibility: auto;
       contain-intrinsic-size: auto none auto 220px;
     }}
-    @supports not (content-visibility: auto) {{
-      .tier-card.deferred-tier {{
-        contain: layout style paint;
-      }}
+    .tier-card.cleared {{
+      border-color: var(--ok-border);
     }}
-    .tier-card.cleared {{ border-color: rgba(76, 169, 96, 0.55); }}
-    .tier-top {{
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    .tier-header {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
     }}
-    .tier-badge {{
-      display: inline-block; padding: 3px 9px; border-radius: 5px;
-      font-weight: 800; font-size: 0.78rem; font-family: var(--font-mono);
-      background: var(--bg-input); color: var(--accent-bright); border: 1px solid var(--border);
+    .tier-title-group {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
     }}
-    .tier-card.cleared .tier-badge {{
-      background: var(--green-soft); color: var(--green-bright); border-color: rgba(76, 169, 96, 0.45);
+    .tier-code {{
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
     }}
-    .tp-pill {{
-      font-size: 0.76rem; font-weight: 700; font-family: var(--font-mono);
-      padding: 4px 10px; border-radius: 999px;
-      background: var(--bg-input); border: 1px solid var(--border);
+    .tier-card.cleared .tier-code {{
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
     }}
-    .quest-list {{ list-style: none; display: grid; gap: 7px; }}
-    .quest-item {{
-      display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px;
-      background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
-      cursor: pointer; transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    .tier-name {{
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
     }}
-    .quest-item:hover {{ background: var(--bg-hover); border-color: rgba(91, 155, 213, 0.4); }}
-    .quest-item.done {{ background: var(--green-soft); border-color: rgba(76, 169, 96, 0.42); }}
-    .quest-item input[type="checkbox"] {{
-      margin-top: 3px; width: 16px; height: 16px; accent-color: var(--green); cursor: pointer;
-    }}
-    .q-tag {{
-      font-size: 0.69rem; font-weight: 700; padding: 2px 7px; border-radius: 4px;
-      text-transform: uppercase; white-space: nowrap; border: 1px solid transparent;
+    .tier-meta {{
+      font-size: 0.8rem;
+      color: var(--ink-muted);
       font-family: var(--font-mono);
     }}
-    .tag-dojo {{ background: rgba(147, 120, 201, 0.16); color: #c8b5ed; border-color: rgba(147, 120, 201, 0.35); }}
-    .tag-game {{ background: rgba(91, 155, 213, 0.15); color: #9ac8f5; border-color: rgba(91, 155, 213, 0.35); }}
-    .tag-soft {{ background: rgba(212, 167, 74, 0.15); color: #e6c373; border-color: rgba(212, 167, 74, 0.35); }}
-    .tag-tool {{ background: rgba(76, 169, 96, 0.15); color: #95e0a3; border-color: rgba(76, 169, 96, 0.35); }}
+    .tier-status {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }}
+    .tier-status.is-cleared {{
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }}
 
-    /* =========================================================================
-       6. RESPONSIVE CONTAINER-QUERY TABLES WITH STICKY HEADERS & STACKED FALLBACK
-          (Modern Web Guidance: responsive-table)
-       ========================================================================= */
+    .quest-list {{ list-style: none; }}
+    .quest-li + .quest-li {{ border-top: 1px solid var(--border); }}
+    .quest-row {{
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 46px;
+      padding: 11px 18px;
+      background: transparent;
+      transition: background-color 140ms ease;
+    }}
+    .quest-row:hover {{ background: var(--surface-hover); }}
+    .quest-row.done {{ background: var(--ok-soft); }}
+    .quest-row input[type="checkbox"] {{
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }}
+    .q-cat {{
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }}
+    .q-cat.cat-dojo {{
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }}
+    .q-text {{
+      flex: 1;
+      font-size: 0.89rem;
+      color: var(--ink);
+      min-width: 0;
+    }}
+    .quest-row.done .q-text {{
+      color: var(--ink-body);
+    }}
+
+    /* Shared panel cards, buttons, and empty/error states. */
+    .surface-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }}
+    .surface-card h2 {{
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }}
+    .surface-card h3 {{
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 22px 0 10px;
+    }}
+    .prose {{
+      max-width: 68ch;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }}
+    .btn {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background-color 150ms ease, border-color 150ms ease, filter 150ms ease;
+    }}
+    .btn:active:not(:disabled) {{ transform: translateY(1px); }}
+    .btn-primary {{
+      background: var(--accent-fill);
+      color: var(--accent-ink);
+      border-color: var(--accent-fill);
+    }}
+    .btn-primary:hover:not(:disabled) {{ filter: brightness(1.08); }}
+    .btn-secondary {{
+      background: var(--surface-inset);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }}
+    .btn-secondary:hover:not(:disabled) {{
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }}
+    .btn-sm {{
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }}
+
+    .empty-state {{
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }}
+    .empty-state h3 {{
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }}
+    .empty-state p {{
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      max-width: 48ch;
+    }}
+    .inline-alert {{
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--err);
+      background: var(--err-soft);
+      color: var(--ink);
+      font-size: 0.86rem;
+      margin-top: 12px;
+    }}
+    .inline-alert[hidden] {{ display: none; }}
+
+    /* Responsive container-query tables with sticky headers. */
     .table-wrapper {{
       container-type: inline-size;
       overflow: auto;
       max-inline-size: 100%;
-      max-block-size: 680px;
+      max-block-size: min(640px, 72vh);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--bg-input);
+      border-radius: var(--radius-lg);
+      background: var(--surface-inset);
     }}
     .table-wrapper table {{
       width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.86rem;
     }}
-    .table-wrapper th,
-    .table-wrapper td {{
+    .table-wrapper th, .table-wrapper td {{
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       text-align: start;
@@ -471,416 +1072,712 @@ html = f"""<!DOCTYPE html>
     .table-wrapper thead {{
       position: sticky;
       inset-block-start: 0;
-      background: var(--bg-elevated);
       z-index: 2;
     }}
     .table-wrapper thead th {{
-      color: var(--heading);
+      background: var(--surface);
+      color: var(--ink);
       font-weight: 700;
-      border-bottom: 2px solid var(--border);
+      font-size: 0.8rem;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
     }}
     .table-wrapper tbody th {{
-      position: sticky;
-      inset-inline-start: 0;
-      background: var(--bg-card);
-      color: var(--heading);
-      z-index: 1;
+      font-weight: 600;
+      color: var(--ink);
+      background: transparent;
     }}
-    .table-wrapper tbody tr:hover {{
-      background: var(--bg-hover);
+    .table-wrapper tbody tr {{
+      background: var(--surface);
+      transition: background-color 120ms ease;
     }}
-    @container (width < 600px) {{
-      .table-wrapper thead {{
-        display: none;
-      }}
+    .table-wrapper tbody tr:hover {{ background: var(--surface-hover); }}
+    .table-wrapper tbody tr.row-done {{ background: var(--ok-soft); }}
+    .table-wrapper tbody tr:last-child td,
+    .table-wrapper tbody tr:last-child th {{ border-bottom: none; }}
+
+    @container (width < 640px) {{
+      .table-wrapper thead {{ display: none; }}
+      .table-wrapper table, .table-wrapper tbody {{ display: block; }}
       .table-wrapper tr {{
         display: grid;
-        padding: 0.75rem 1rem;
-        border-block-end: 1px solid var(--border);
         gap: 4px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
       }}
-      .table-wrapper td,
-      .table-wrapper tbody th {{
+      .table-wrapper td, .table-wrapper tbody th {{
         display: block;
-        padding: 0.2rem 0;
+        padding: 2px 0;
         border: none;
-        position: static;
-        background: transparent;
       }}
       .table-wrapper td::before {{
-        font-weight: 700;
-        color: var(--accent-bright);
         font-family: var(--font-mono);
-        font-size: 0.75rem;
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--ink-muted);
       }}
-      .table-wrapper.top200-wrapper {{
-        --label-1: "Status";
-        --label-2: "Rank";
-        --label-3: "Game Title";
-        --label-4: "Engine";
-        --label-5: "Tier";
-        --label-6: "Diff";
-        --label-7: "RE Targets";
-      }}
-      .table-wrapper.top200-wrapper td:nth-child(1)::before {{ content: var(--label-1) ": "; }}
-      .table-wrapper.top200-wrapper td:nth-child(2)::before {{ content: var(--label-2) ": "; }}
-      .table-wrapper.top200-wrapper td:nth-child(4)::before {{ content: var(--label-4) ": "; }}
-      .table-wrapper.top200-wrapper td:nth-child(5)::before {{ content: var(--label-5) ": "; }}
-      .table-wrapper.top200-wrapper td:nth-child(6)::before {{ content: var(--label-6) ": "; }}
-      .table-wrapper.top200-wrapper td:nth-child(7)::before {{ content: var(--label-7) ": "; }}
+      .top200-wrapper td:nth-child(1)::before {{ content: "Done: "; }}
+      .top200-wrapper td:nth-child(2)::before {{ content: "Rank: "; }}
+      .top200-wrapper td:nth-child(4)::before {{ content: "Engine: "; }}
+      .top200-wrapper td:nth-child(5)::before {{ content: "Tier: "; }}
+      .top200-wrapper td:nth-child(6)::before {{ content: "Difficulty: "; }}
+      .top200-wrapper td:nth-child(7)::before {{ content: "Targets: "; }}
     }}
 
-    /* =========================================================================
-       7. BOXES, DRAG-AND-DROP AUTO-GRADER, COMMAND PALETTE & TOASTS
-       ========================================================================= */
-    .card-box {{
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 20px 22px; margin-bottom: 18px;
-      box-shadow: var(--shadow-card);
-    }}
-    .card-box h2 {{ font-size: 1.18rem; color: var(--heading); margin-bottom: 6px; letter-spacing: -0.01em; }}
-    .card-box h3 {{ font-size: 0.98rem; color: var(--heading); margin: 18px 0 8px; }}
-    .form-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }}
-    @media (max-width: 760px) {{ .form-grid {{ grid-template-columns: 1fr; }} }}
-    .form-group label {{ display: block; font-size: 0.81rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }}
-    .form-group input, .form-group select, textarea {{
-      width: 100%; background: var(--bg-input); color: var(--heading); border: 1px solid var(--border);
-      padding: 9px 11px; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.86rem;
-    }}
-    textarea {{
-      font-family: var(--font-mono); font-size: 0.79rem; min-height: 250px; resize: vertical; line-height: 1.5;
-    }}
+    /* Artifact grader and 5-axis rubric calculator layouts. */
     .drop-zone {{
-      border: 1.5px dashed var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      background: var(--bg-input);
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      transition: border-color 0.15s, background 0.15s;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background: var(--surface-inset);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 150ms ease, background-color 150ms ease;
     }}
     .drop-zone.dragover {{
-      border-color: var(--accent-bright);
+      border-color: var(--accent);
       background: var(--accent-soft);
     }}
-    .btn {{
-      background: var(--accent); color: #fff; border: 1px solid var(--accent); padding: 8px 14px;
-      border-radius: var(--radius-sm); font-weight: 600; font-size: 0.83rem; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
-      transition: filter 0.15s, transform 0.1s;
+    .drop-row {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }}
-    .btn:hover {{ filter: brightness(1.1); }}
-    .btn:active {{ transform: translateY(1px); }}
-    .btn-outline {{
-      background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    .sample-row {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
     }}
-    .btn-outline:hover {{ background: var(--bg-hover); border-color: var(--accent); color: var(--heading); filter: none; }}
+    .grader-grid {{
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 16px;
+      align-items: start;
+    }}
+    .code-area {{
+      width: 100%;
+      min-height: 280px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      resize: vertical;
+    }}
+    .code-area:focus {{ border-color: var(--accent); }}
+    .eval-box {{
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }}
+    .eval-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }}
+    .eval-kicker {{
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }}
+    .eval-tier {{
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }}
+    .eval-score {{
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }}
+    .axis-row {{
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      gap: 5px;
+    }}
+    .axis-row:last-child {{ border-bottom: none; }}
+    .axis-top {{
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }}
+    .axis-top strong {{ color: var(--ink); font-weight: 600; }}
+    .axis-val {{ font-family: var(--font-mono); font-weight: 600; color: var(--accent); }}
+    .axis-bar {{
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface);
+      overflow: hidden;
+    }}
+    .axis-bar > span {{
+      display: block;
+      height: 100%;
+      background: var(--accent-fill);
+      border-radius: 999px;
+    }}
+    .axis-desc {{
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }}
+    .metrics-line {{
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }}
+
+    .form-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }}
+    .form-group {{ display: flex; flex-direction: column; gap: 5px; }}
+    .form-group label {{
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }}
+    .form-group input, .form-group select {{
+      width: 100%;
+    }}
+    .rubric-bar {{
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }}
+    .rubric-result {{
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+    }}
+    .rubric-result span {{ color: var(--accent); }}
+
+    .code-wrap {{
+      position: relative;
+      margin-top: 14px;
+    }}
     pre {{
-      background: var(--bg-input); border: 1px solid var(--border); padding: 14px;
-      border-radius: var(--radius-sm); overflow-x: auto; font-size: 0.8rem;
-      font-family: var(--font-mono); color: var(--green-bright); margin-top: 10px; position: relative;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink);
+      line-height: 1.55;
     }}
     code {{
-      font-family: var(--font-mono); font-size: 0.8rem;
-      background: var(--bg-input); padding: 2px 6px; border-radius: 4px; color: var(--accent-bright);
-      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      color: var(--ink);
     }}
-    .axis-bar-row {{
-      display: grid; grid-template-columns: 195px 95px 1fr; gap: 10px; align-items: center;
-      padding: 8px 11px; background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); margin-bottom: 7px; font-size: 0.81rem;
+    pre code {{
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: inherit;
     }}
-    @media (max-width: 720px) {{ .axis-bar-row {{ grid-template-columns: 1fr; }} }}
 
-    /* Command Palette Modal (<dialog>) */
+    .sync-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }}
+    .sync-box {{
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }}
+    .sync-box h3 {{
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+    }}
+    .sync-box p {{
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }}
+    .theme-segment {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }}
+
+    /* Floating overlays (only surfaces using drop shadow). */
     dialog.cmd-dialog {{
       margin: auto;
-      width: min(640px, 92vw);
-      background: var(--bg-elevated);
-      color: var(--text);
-      border: 1px solid var(--border-glow);
+      width: min(620px, calc(100vw - 24px));
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: var(--shadow-overlay);
       padding: 0;
       overflow: hidden;
     }}
     dialog.cmd-dialog::backdrop {{
-      background: rgba(5, 7, 10, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(10, 10, 9, 0.62);
+      backdrop-filter: blur(4px);
     }}
-    .cmd-header {{
-      display: flex; align-items: center; gap: 10px; padding: 12px 16px;
-      border-bottom: 1px solid var(--border); background: var(--bg-input);
+    .cmd-head {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-inset);
     }}
-    .cmd-header input {{
-      flex: 1; background: transparent; border: none; color: var(--heading);
-      font-size: 0.95rem; font-family: inherit; outline: none;
+    .cmd-head input {{
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      min-height: 36px;
     }}
-    .cmd-results {{
-      max-height: 360px; overflow-y: auto; padding: 8px; list-style: none;
+    .cmd-head input:focus {{ outline: none; }}
+    .cmd-list {{
+      list-style: none;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
     }}
-    .cmd-item {{
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.84rem;
+    .cmd-item button {{
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.86rem;
     }}
-    .cmd-item:hover, .cmd-item:focus {{
-      background: var(--accent-soft); color: var(--heading); outline: none;
+    .cmd-item button:hover,
+    .cmd-item button:focus-visible,
+    .cmd-item button[aria-selected="true"] {{
+      background: var(--accent-soft);
+      color: var(--ink);
+    }}
+    .cmd-sub {{
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }}
+    .cmd-empty {{
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.86rem;
     }}
 
-    /* Toast Notification */
     .toast-region {{
-      position: fixed; bottom: 20px; right: 20px; z-index: 9000;
-      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
     }}
     .toast-msg {{
-      background: var(--bg-elevated); color: var(--heading);
-      border: 1px solid var(--accent); border-left: 4px solid var(--green);
-      padding: 10px 14px; border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-card); font-size: 0.82rem; font-weight: 600;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-overlay);
+      font-size: 0.84rem;
+      font-weight: 500;
       pointer-events: auto;
+    }}
+
+    /* Footer */
+    .site-footer {{
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }}
+    .footer-links {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }}
+    .footer-links a {{
+      color: var(--ink-body);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }}
+    .footer-links a:hover {{ color: var(--accent); }}
+
+    /* Responsive reflow across desktop, tablet, and phone widths. */
+    @media (max-width: 980px) {{
+      .progression-panel {{ grid-template-columns: 1fr; }}
+      .prog-main {{ border-right: none; border-bottom: 1px solid var(--border); }}
+      .grader-grid {{ grid-template-columns: 1fr; }}
+    }}
+    @media (max-width: 640px) {{
+      .shell {{ padding: 0 12px 48px; }}
+      .topbar-inner {{ padding: 12px; }}
+      .save-indicator {{ display: none; }}
+      .prog-main, .prog-side, .surface-card {{ padding: 16px; }}
+      .skill-list {{ grid-template-columns: 1fr; }}
+      .form-grid, .sync-grid {{ grid-template-columns: 1fr; }}
+      .stat-strip {{ grid-template-columns: repeat(3, 1fr); gap: 8px; }}
+      .stat-cell + .stat-cell {{ padding-left: 8px; }}
+      .quest-row {{ padding: 12px 14px; }}
+      .tier-header {{ padding: 12px 14px; }}
+      .btn, .icon-btn, .chip-btn, .field-input, .field-select {{ min-height: 44px; }}
+      .theme-select {{ height: 44px; }}
+    }}
+
+    @media (prefers-reduced-motion: reduce) {{
+      *, *::before, *::after {{
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }}
+    }}
+    @media (forced-colors: active) {{
+      .tab-btn[aria-selected="true"]::after {{ border-block-end-color: Highlight; }}
+      .hanko-stamp {{ border-color: Highlight; }}
+      .progress-fill {{ background: Highlight; }}
     }}
   </style>
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Skip to main content</a>
 
-  <div class="container" id="appRoot">
-    <!-- TOP STICKY HUD BAR -->
-    <header class="hud-bar" role="banner">
-      <div class="brand-cluster">
-        <div class="brand-emblem" aria-hidden="true">🛡️</div>
-        <div>
-          <h1>RE:DOJO &mdash; Reverse Engineering &amp; Offline Game Hacking RPG</h1>
-          <span class="brand-sub">28-Tier Curriculum (F- to SSS++) • 5-Axis Artifact Evaluator • Top 200 Target Encyclopedia</span>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-seal">RE:DOJO</span>
+        <div class="brand-text">
+          <h1>Reverse Engineering &amp; Offline Game Hacking RPG</h1>
+          <span class="brand-sub">29 Tiers (F- to SSS++), 18 C++20 Labs, Top 200 Targets &amp; 5-Axis Grader</span>
         </div>
       </div>
-      <div class="header-controls">
-        <button type="button" class="cmd-trigger" onclick="openCmdPalette()" aria-label="Open Quick Command Palette">
-          <span>⚡ Quick Jump</span>
+      <div class="topbar-actions">
+        <span class="save-indicator" id="saveStatusPill" role="status" aria-live="polite">Saved locally</span>
+        <button type="button" class="icon-btn" onclick="openCmdPalette()" aria-label="Open quick jump command palette">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <span>Quick jump</span>
           <kbd>Ctrl+K</kbd>
         </button>
-        <span class="privacy-pill" id="saveStatusPill" role="status" aria-live="polite">💾 Auto-Saved Locally</span>
-        <div class="theme-ctrl">
-          <label for="themeSelect">Theme:</label>
-          <select id="themeSelect" onchange="changeTheme(this.value)">
-            <option value="dimmed">🌙 Matte Dimmed</option>
-            <option value="carbon">🌑 OLED Carbon</option>
-            <option value="sepia">☕ Warm Sepia</option>
-          </select>
-          <label for="brightnessRange">Dimmer:</label>
-          <input type="range" id="brightnessRange" min="65" max="100" value="95" oninput="changeBrightness(this.value)" title="Adjust screen brightness" />
-        </div>
+        <label for="themePicker" class="sr-only">Color theme</label>
+        <select id="themePicker" class="theme-select" aria-label="Color theme" onchange="setExplicitTheme(this.value)">
+          <option value="system">Theme: System</option>
+          <option value="sumi">Sumi Dark</option>
+          <option value="washi">Washi Light</option>
+          <option value="oled">Kuro OLED</option>
+          <option value="slate">Disassembler Slate</option>
+          <option value="sepia">Warm Sepia</option>
+        </select>
       </div>
-    </header>
+    </div>
+  </header>
 
+  <div class="shell">
     <main id="mainContent">
-      <!-- BENTO TELEMETRY CHARACTER SHEET -->
-      <section class="bento-hero" aria-label="Adventurer Progression Telemetry">
-        <!-- Card 1: Rank & Campaign Progress -->
-        <div class="bento-card">
-          <div class="char-header">
-            <div class="rank-orb" aria-live="polite">
-              <span class="rank-orb-label">RANK</span>
-              <span class="rank-orb-code" id="uiRankOrb">F-</span>
+      <!-- PROGRESSION OVERVIEW BAND -->
+      <section class="progression-panel" aria-label="Adventurer progression overview">
+        <div class="prog-main">
+          <div class="prog-identity">
+            <div class="hanko-stamp" aria-live="polite">
+              <span class="hanko-label">Tier</span>
+              <span class="hanko-code num" id="uiRankOrb">F-</span>
             </div>
-            <div>
-              <label for="uiPlayerName" style="font-size:0.7rem; color:var(--muted); display:block; letter-spacing:0.05em;">ADVENTURER HANDLE (LOCAL STORAGE)</label>
-              <input type="text" id="uiPlayerName" class="name-input" value="New Challenger" />
-              <div id="uiClassTitle" style="font-size:0.86rem; color:var(--accent-bright); font-weight:700; margin-top:4px;">
-                Rank: Tier F- &mdash; White-Box Novice
-              </div>
+            <div class="handle-block">
+              <label for="uiPlayerName" class="handle-label">Adventurer handle (saved in this browser)</label>
+              <input type="text" id="uiPlayerName" class="handle-input" value="New Challenger" autocomplete="off" />
+              <div class="rank-title" id="uiClassTitle">Tier F-: <span>Unranked Novice</span></div>
             </div>
           </div>
-          <div class="stat-row">
-            <span>Campaign Tiers Cleared (<strong id="uiTiersCleared">0 / 29</strong>)</span>
-            <span>Total EXP: <strong id="uiTotalExp" style="color:var(--gold);">0 EXP</strong> (<span id="uiQuestsDone">0</span> Quests)</span>
-          </div>
-          <div class="progress-track" role="progressbar" aria-label="Campaign Tier Completion" aria-valuemin="0" aria-valuemax="100" id="uiProgressTrack">
-            <div class="progress-fill" id="uiCampaignBar"></div>
-          </div>
-          <div class="stat-row">
-            <span id="uiTrialLabel">Current Tier Trial (3 Same-Tier OR 1 Higher-Tier Breakthrough):</span>
-            <strong id="uiTpStatus" style="color:var(--green-bright);">0 / 3 TP</strong>
-          </div>
-          <div class="telemetry-pills">
-            <div class="tele-pill">
-              <span class="val" id="teleDojoDone">0 / 18</span>
-              <span class="lbl">🧪 Dojo Labs</span>
+
+          <div class="meter-block">
+            <div class="meter-meta">
+              <span>Campaign progress (<strong id="uiTiersCleared">0 / 29</strong> tiers cleared)</span>
+              <span><strong class="meter-exp" id="uiTotalExp">0 EXP</strong> (<span class="num" id="uiQuestsDone">0</span> quests)</span>
             </div>
-            <div class="tele-pill">
-              <span class="val" id="teleTop200Done">0 / 200</span>
-              <span class="lbl">🎮 Top 200 Targets</span>
+            <div class="progress-track" role="progressbar" aria-label="Campaign tier completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="uiProgressTrack">
+              <div class="progress-fill" id="uiCampaignBar"></div>
             </div>
-            <div class="tele-pill">
-              <span class="val" id="teleNextRank">F</span>
-              <span class="lbl">🚀 Next Breakthrough</span>
+            <div class="trial-row">
+              <span id="uiTrialLabel">Tier F- trial (3 same-tier or 1 higher-tier breakthrough):</span>
+              <span class="trial-pips" id="uiTpStatusWrap">
+                <span class="pip" id="pip1" aria-hidden="true"></span>
+                <span class="pip" id="pip2" aria-hidden="true"></span>
+                <span class="pip" id="pip3" aria-hidden="true"></span>
+                <span id="uiTpStatus">0 / 3 TP</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-cell">
+              <span class="stat-val" id="teleDojoDone">0 / 18</span>
+              <span class="stat-lbl">Dojo Labs &amp; Crackmes</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-val" id="teleTop200Done">0 / 200</span>
+              <span class="stat-lbl">Top 200 Targets</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-val" id="teleNextRank">F</span>
+              <span class="stat-lbl">Next Breakthrough</span>
             </div>
           </div>
         </div>
 
-        <!-- Card 2: 8-Stage Mastery Matrix -->
-        <div class="bento-card">
-          <div class="radar-title">🔓 8-Stage Reverse Engineering Mastery Matrix</div>
-          <div class="skill-grid" id="uiSkillGrid"></div>
-        </div>
-
-        <!-- Card 3: Live SVG Skill Radar Telemetry -->
-        <div class="bento-card radar-wrap">
-          <div class="radar-title">📡 Live 5-Axis Capability Radar</div>
-          <svg id="skillRadarSvg" viewBox="0 0 220 190" width="210" height="175" role="img" aria-label="5-Axis Reverse Engineering Capability Radar">
-            <polygon points="110,20 190,75 160,162 60,162 30,75" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-            <polygon points="110,48 162,84 142,142 78,142 58,84" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="3,3" />
-            <line x1="110" y1="95" x2="110" y2="20" stroke="rgba(255,255,255,0.08)" />
-            <line x1="110" y1="95" x2="190" y2="75" stroke="rgba(255,255,255,0.08)" />
-            <line x1="110" y1="95" x2="160" y2="162" stroke="rgba(255,255,255,0.08)" />
-            <line x1="110" y1="95" x2="60" y2="162" stroke="rgba(255,255,255,0.08)" />
-            <line x1="110" y1="95" x2="30" y2="75" stroke="rgba(255,255,255,0.08)" />
-            <polygon id="radarDataPoly" points="110,70 135,88 125,118 95,118 85,88" fill="rgba(91, 155, 213, 0.28)" stroke="#79b8ff" stroke-width="2" />
-            <text x="110" y="13" text-anchor="middle" fill="#b4c0ce" font-size="9" font-family="monospace">ARCH/ABI</text>
-            <text x="196" y="77" text-anchor="start" fill="#b4c0ce" font-size="9" font-family="monospace">PTR</text>
-            <text x="166" y="176" text-anchor="middle" fill="#b4c0ce" font-size="9" font-family="monospace">HOOKS</text>
-            <text x="54" y="176" text-anchor="middle" fill="#b4c0ce" font-size="9" font-family="monospace">OBFUS</text>
-            <text x="24" y="77" text-anchor="end" fill="#b4c0ce" font-size="9" font-family="monospace">RING0</text>
-          </svg>
+        <div class="prog-side">
+          <div class="side-head">
+            <span class="side-title" id="sidePanelTitle">8-Stage Mastery Matrix</span>
+            <div class="side-switch" role="group" aria-label="Progression view mode">
+              <button type="button" id="btnViewStages" aria-pressed="true" onclick="setSideView('stages')">Stages</button>
+              <button type="button" id="btnViewRadar" aria-pressed="false" onclick="setSideView('radar')">Radar</button>
+            </div>
+          </div>
+          <ul class="skill-list" id="uiSkillGrid"></ul>
+          <div class="radar-box" id="radarViewBox" hidden>
+            <svg id="skillRadarSvg" viewBox="0 0 260 210" width="260" height="210" role="img" aria-label="5-axis capability radar across Architecture, Pointers, Hooks, Obfuscation, and Privilege Boundary">
+              <polygon points="130,28 214,84 182,174 78,174 46,84" fill="none" stroke="var(--border-strong)" stroke-width="1" />
+              <polygon points="130,60 183,95 162,152 98,152 77,95" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="130" y1="108" x2="130" y2="28" stroke="var(--border)" />
+              <line x1="130" y1="108" x2="214" y2="84" stroke="var(--border)" />
+              <line x1="130" y1="108" x2="182" y2="174" stroke="var(--border)" />
+              <line x1="130" y1="108" x2="78" y2="174" stroke="var(--border)" />
+              <line x1="130" y1="108" x2="46" y2="84" stroke="var(--border)" />
+              <polygon id="radarDataPoly" points="130,86 152,102 143,128 117,128 108,102" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+              <text x="130" y="16" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="var(--font-mono)">ARCH</text>
+              <text x="220" y="88" text-anchor="start" fill="var(--ink-muted)" font-size="11" font-family="var(--font-mono)">PTR</text>
+              <text x="188" y="194" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="var(--font-mono)">HOOKS</text>
+              <text x="72" y="194" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="var(--font-mono)">OBFUS</text>
+              <text x="40" y="88" text-anchor="end" fill="var(--ink-muted)" font-size="11" font-family="var(--font-mono)">RING0</text>
+            </svg>
+          </div>
         </div>
       </section>
 
-      <!-- NAVIGATION TABS (CSS Anchor Positioning + Accessible ARIA Tablist) -->
-      <nav class="tabs-nav" aria-label="Primary Workspace Sections">
-        <ul class="tabs-list" role="tablist">
-          <li role="presentation"><button type="button" role="tab" id="tabbtn-quests" aria-selected="true" aria-controls="tab-quests" class="tab-btn active" onclick="switchTab('quests', this)">⚔️ 28-Tier Campaign Quests</button></li>
-          <li role="presentation"><button type="button" role="tab" id="tabbtn-top200" aria-selected="false" aria-controls="tab-top200" class="tab-btn" onclick="switchTab('top200', this)">🔥 Top 200 Popular Games (#001–#200)</button></li>
-          <li role="presentation"><button type="button" role="tab" id="tabbtn-autograde" aria-selected="false" aria-controls="tab-autograde" class="tab-btn" onclick="switchTab('autograde', this)">🔬 Auto-Grade Script / .CT / Trainer</button></li>
-          <li role="presentation"><button type="button" role="tab" id="tabbtn-cheatsheet" aria-selected="false" aria-controls="tab-cheatsheet" class="tab-btn" onclick="switchTab('cheatsheet', this)">📖 RE &amp; Assembly Cheat Sheet</button></li>
-          <li role="presentation"><button type="button" role="tab" id="tabbtn-adder" aria-selected="false" aria-controls="tab-adder" class="tab-btn" onclick="switchTab('adder', this)">⚖️ 5-Axis Target Calculator</button></li>
-          <li role="presentation"><button type="button" role="tab" id="tabbtn-scoreboard" aria-selected="false" aria-controls="tab-scoreboard" class="tab-btn" onclick="switchTab('scoreboard', this)">🏅 Hall of Fame</button></li>
-          <li role="presentation"><button type="button" role="tab" id="tabbtn-sync" aria-selected="false" aria-controls="tab-sync" class="tab-btn" onclick="switchTab('sync', this)">💾 Save &amp; README Sync</button></li>
-        </ul>
+      <!-- PRIMARY WORKSPACE TABS -->
+      <nav class="tabs-nav" aria-label="Workspace sections">
+        <div class="tabs-list" role="tablist" id="mainTablist">
+          <button type="button" role="tab" id="tabbtn-quests" aria-selected="true" class="tab-btn" data-tab="quests">Campaign Quests</button>
+          <button type="button" role="tab" id="tabbtn-top200" aria-selected="false" tabindex="-1" class="tab-btn" data-tab="top200">Top 200 Games</button>
+          <button type="button" role="tab" id="tabbtn-autograde" aria-selected="false" tabindex="-1" class="tab-btn" data-tab="autograde">Artifact Grader</button>
+          <button type="button" role="tab" id="tabbtn-cheatsheet" aria-selected="false" tabindex="-1" class="tab-btn" data-tab="cheatsheet">RE Cheat Sheet</button>
+          <button type="button" role="tab" id="tabbtn-adder" aria-selected="false" tabindex="-1" class="tab-btn" data-tab="adder">5-Axis Calculator</button>
+          <button type="button" role="tab" id="tabbtn-scoreboard" aria-selected="false" tabindex="-1" class="tab-btn" data-tab="scoreboard">Hall of Fame</button>
+          <button type="button" role="tab" id="tabbtn-sync" aria-selected="false" tabindex="-1" class="tab-btn" data-tab="sync">Save &amp; Sync</button>
+        </div>
       </nav>
 
-      <!-- TAB 1: QUEST LOG -->
-      <section id="tab-quests" role="tabpanel" aria-labelledby="tabbtn-quests" class="tab-panel active">
-        <h2 id="heading-quests" tabindex="-1" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">28-Tier Campaign Quests</h2>
-        <div class="filter-bar">
-          <input type="text" id="searchBox" aria-label="Search campaign quests" placeholder="🔍 Search quests, C++ labs, crackmes, games, engines..." oninput="renderTiers()" />
-          <select id="catFilter" aria-label="Filter by quest category" onchange="renderTiers()">
-            <option value="ALL">All Categories (Games + Software + Dojo Labs)</option>
-            <option value="DOJO">🧪 In-Repo C++ Labs &amp; Crackmes (18)</option>
-            <option value="GAME">🎮 Offline Games</option>
-            <option value="SOFT">💻 Software &amp; Binary Auditing</option>
-            <option value="TOOL">🛠️ Toolcraft &amp; Scripting</option>
-          </select>
-          <select id="statusFilter" aria-label="Filter by tier completion status" onchange="renderTiers()">
-            <option value="ALL">All 29 Tiers (F- to SSS++)</option>
-            <option value="LOCKED">Incomplete Tiers Only</option>
-            <option value="CLEARED">Cleared Tiers Only</option>
-          </select>
-        </div>
-        <div id="tiersContainer"></div>
-      </section>
-
-      <!-- TAB 2: TOP 200 POPULAR GAMES -->
-      <section id="tab-top200" role="tabpanel" aria-labelledby="tabbtn-top200" class="tab-panel">
-        <div class="card-box">
-          <h2 id="heading-top200" tabindex="-1">🔥 Top 200 Most Popular &amp; Iconic Games for Reverse Engineering (#001 – #200)</h2>
-          <p style="color:var(--muted); font-size:0.86rem; margin-top:4px; margin-bottom:12px;">
-            Check off any game from the Top 200 as you reverse engineer it! Every checked game automatically awards EXP for its Tier and counts toward your <strong>Breakthrough Rank-Up Trial (3 TP)</strong>.
-          </p>
-          <div class="filter-bar" style="margin-bottom:10px;">
-            <input type="text" id="top200Search" aria-label="Filter Top 200 games" placeholder="🔍 Filter by game title, engine (Unity, Unreal, Source, C++, IL2CPP), or target struct..." oninput="renderTop200()" />
-            <select id="top200TierFilter" aria-label="Filter Top 200 by tier bracket" onchange="renderTop200()">
-              <option value="ALL">All Tiers (F+ to SSS+)</option>
-              <option value="NOVICE">F+ / E-- / E- / E / E+ (Novice: 0.5 – 2.4)</option>
-              <option value="FRONTIER">D- / D / D+ (32-Bit Frontier: 2.5 – 3.6)</option>
-              <option value="MANAGED">C- / C / C+ (Managed / Mono: 3.7 – 4.9)</option>
-              <option value="AAA">B- / B / B+ (AAA Engines: 5.0 – 6.1)</option>
-              <option value="MODERN">A- / A / A+ (UE4/5 &amp; IL2CPP: 6.2 – 7.3)</option>
-              <option value="ELITE">S- to SSS+ (Elite &amp; Symbolic: 7.4 – 9.8)</option>
+      <!-- TAB 1: CAMPAIGN QUESTS -->
+      <section id="tab-quests" role="tabpanel" aria-labelledby="tabbtn-quests" class="tab-panel">
+        <div class="panel-inner">
+          <h2 id="heading-quests" class="sr-only" tabindex="-1">29-Tier Campaign Quests</h2>
+          <div class="toolbar">
+            <label for="searchBox" class="sr-only">Search campaign quests</label>
+            <input type="search" id="searchBox" class="field-input" placeholder="Search labs, crackmes, games, or engines..." oninput="renderTiers()" />
+            <label for="catFilter" class="sr-only">Filter by quest category</label>
+            <select id="catFilter" class="field-select" onchange="renderTiers()">
+              <option value="ALL">All categories</option>
+              <option value="DOJO">Dojo Labs &amp; Crackmes (18)</option>
+              <option value="GAME">Offline Games</option>
+              <option value="SOFT">Software &amp; Binary Auditing</option>
+              <option value="TOOL">Toolcraft &amp; Scripting</option>
             </select>
+            <label for="statusFilter" class="sr-only">Filter by tier status</label>
+            <select id="statusFilter" class="field-select" onchange="renderTiers()">
+              <option value="ALL">All 29 tiers</option>
+              <option value="LOCKED">Incomplete tiers</option>
+              <option value="CLEARED">Cleared tiers</option>
+            </select>
+            <span class="result-count" id="questFilterCount" aria-live="polite"></span>
           </div>
-          <!-- Quick Engine Filter Chips -->
-          <div class="chip-bar" role="group" aria-label="Quick Engine Filter Chips">
-            <span style="font-size:0.75rem; color:var(--muted); margin-right:4px;">Engine Filter:</span>
-            <button type="button" class="chip-btn active" onclick="setEngineChip('', this)">All Engines (200)</button>
-            <button type="button" class="chip-btn" onclick="setEngineChip('Unity', this)">Unity / Mono</button>
-            <button type="button" class="chip-btn" onclick="setEngineChip('IL2CPP', this)">IL2CPP</button>
-            <button type="button" class="chip-btn" onclick="setEngineChip('Unreal', this)">Unreal Engine</button>
-            <button type="button" class="chip-btn" onclick="setEngineChip('Source', this)">Source Engine</button>
-            <button type="button" class="chip-btn" onclick="setEngineChip('Creation', this)">Creation / Bethesda</button>
-            <button type="button" class="chip-btn" onclick="setEngineChip('REDengine', this)">REDengine / CDPR</button>
-            <button type="button" class="chip-btn" onclick="setEngineChip('FromSoftware', this)">FromSoftware</button>
-            <button type="button" class="chip-btn" onclick="setEngineChip('GameMaker', this)">GameMaker / XNA</button>
-          </div>
+          <div id="tiersContainer"></div>
+        </div>
+      </section>
 
-          <div tabindex="0" role="region" aria-labelledby="heading-top200" class="table-wrapper top200-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col" style="width:48px;">Done</th>
-                  <th scope="col" style="width:58px;">#</th>
-                  <th scope="col" style="width:210px;">Game Title</th>
-                  <th scope="col" style="width:190px;">Engine &amp; Architecture</th>
-                  <th scope="col" style="width:72px;">Tier</th>
-                  <th scope="col" style="width:85px;">Difficulty</th>
-                  <th scope="col">🎯 What to Search &amp; Reverse (Structs, Offsets, Classes &amp; Hooks)</th>
-                </tr>
-              </thead>
-              <tbody id="top200Body"></tbody>
-            </table>
+      <!-- TAB 2: TOP 200 GAMES -->
+      <section id="tab-top200" role="tabpanel" aria-labelledby="tabbtn-top200" class="tab-panel" hidden>
+        <div class="panel-inner">
+          <div class="surface-card">
+            <h2 id="heading-top200" tabindex="-1">Top 200 Offline Games for Reverse Engineering (#001 to #200)</h2>
+            <p class="prose">
+              Mark any game once you have reversed its structures or written a table. Each entry awards EXP for its tier and counts toward your 3 TP rank-up trial.
+            </p>
+            <div class="toolbar" style="margin-bottom: 12px; background: var(--surface-inset);">
+              <label for="top200Search" class="sr-only">Filter Top 200 games</label>
+              <input type="search" id="top200Search" class="field-input" style="background: var(--surface);" placeholder="Filter by title, engine (Unity, Unreal, Source, IL2CPP), or struct..." oninput="renderTop200()" />
+              <label for="top200TierFilter" class="sr-only">Filter by tier bracket</label>
+              <select id="top200TierFilter" class="field-select" style="background: var(--surface);" onchange="renderTop200()">
+                <option value="ALL">All brackets (F+ to SSS+)</option>
+                <option value="NOVICE">Novice: F+ to E+ (0.5 - 2.4)</option>
+                <option value="FRONTIER">32-Bit Frontier: D- to D+ (2.5 - 3.6)</option>
+                <option value="MANAGED">Managed / Mono: C- to C+ (3.7 - 4.9)</option>
+                <option value="AAA">AAA Engines: B- to B+ (5.0 - 6.1)</option>
+                <option value="MODERN">UE4/5 &amp; IL2CPP: A- to A+ (6.2 - 7.3)</option>
+                <option value="ELITE">Elite &amp; Symbolic: S- to SSS+ (7.4 - 9.8)</option>
+              </select>
+              <span class="result-count" id="top200Count" aria-live="polite"></span>
+            </div>
+
+            <div class="chip-row" role="group" aria-label="Engine filter shortcuts">
+              <span class="chip-label">Engine:</span>
+              <button type="button" class="chip-btn" aria-pressed="true" onclick="setEngineChip('', this)">All (200)</button>
+              <button type="button" class="chip-btn" aria-pressed="false" onclick="setEngineChip('Unity', this)">Unity / Mono</button>
+              <button type="button" class="chip-btn" aria-pressed="false" onclick="setEngineChip('IL2CPP', this)">IL2CPP</button>
+              <button type="button" class="chip-btn" aria-pressed="false" onclick="setEngineChip('Unreal', this)">Unreal</button>
+              <button type="button" class="chip-btn" aria-pressed="false" onclick="setEngineChip('Source', this)">Source</button>
+              <button type="button" class="chip-btn" aria-pressed="false" onclick="setEngineChip('Creation', this)">Creation</button>
+              <button type="button" class="chip-btn" aria-pressed="false" onclick="setEngineChip('REDengine', this)">REDengine</button>
+              <button type="button" class="chip-btn" aria-pressed="false" onclick="setEngineChip('FromSoftware', this)">FromSoftware</button>
+              <button type="button" class="chip-btn" aria-pressed="false" onclick="setEngineChip('GameMaker', this)">GameMaker</button>
+            </div>
+
+            <div id="top200TableRegion" tabindex="0" role="region" aria-labelledby="heading-top200" class="table-wrapper top200-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col" style="width: 56px;">Done</th>
+                    <th scope="col" style="width: 64px;">#</th>
+                    <th scope="col" style="width: 210px;">Game Title</th>
+                    <th scope="col" style="width: 190px;">Engine &amp; Arch</th>
+                    <th scope="col" style="width: 72px;">Tier</th>
+                    <th scope="col" style="width: 88px;">Difficulty</th>
+                    <th scope="col">What to Search &amp; Reverse</th>
+                  </tr>
+                </thead>
+                <tbody id="top200Body"></tbody>
+              </table>
+            </div>
+            <div id="top200Empty" class="empty-state" hidden>
+              <h3>No matching games</h3>
+              <p>No entry in the Top 200 matches your current search query, bracket, or engine chip.</p>
+              <button type="button" class="btn btn-secondary" onclick="resetTop200Filters()">Reset game filters</button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: AUTO-GRADER FOR .CT / SCRIPTS / TRAINERS -->
-      <section id="tab-autograde" role="tabpanel" aria-labelledby="tabbtn-autograde" class="tab-panel">
-        <div class="card-box">
-          <h2 id="heading-autograde" tabindex="-1">🔬 Automated Artifact Tier &amp; Difficulty Grader (<code>.CT</code> / Trainers / DLLs / Scripts)</h2>
-          <p style="color:var(--muted); font-size:0.86rem; margin-top:4px; margin-bottom:12px;">
-            Drag &amp; drop or upload any file (<code>.CT</code>, <code>.CEA</code>, <code>.cpp</code>, <code>.hpp</code>, <code>.cs</code>, <code>.py</code>) or click one of the verified repository artifacts below. The static AST/regex analyzer inspects Cheat Engine XML pointer trees, struct displacements, assembly instructions (<code>aobscanmodule</code>, <code>alloc</code>, <code>movsxd</code>, shared-code <code>cmp</code> filters), Win32/VMT/Z3 calls, and computes the exact <strong>5-Axis Score (<code>0.5 – 10.0</code>)</strong> and <strong>RPG Tier</strong>!
-          </p>
+      <!-- TAB 3: ARTIFACT GRADER -->
+      <section id="tab-autograde" role="tabpanel" aria-labelledby="tabbtn-autograde" class="tab-panel" hidden>
+        <div class="panel-inner">
+          <div class="surface-card">
+            <h2 id="heading-autograde" tabindex="-1">Automated 5-Axis Artifact Grader</h2>
+            <p class="prose">
+              Drop or upload a Cheat Engine table (<code>.CT</code>, <code>.CEA</code>), C++ trainer/DLL, C# mod, or Python solver. The static analyzer inspects pointer chains, struct offsets, assembly hooks, Win32/VMT patterns, and Z3 usage to assign a deterministic score (0.5 to 10.0) and tier.
+            </p>
 
-          <div class="drop-zone" id="artifactDropzone">
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <label class="btn" style="cursor:pointer;">
-                📂 Upload or Drop Artifact (.CT / .cpp / .py / .cs)
-                <input type="file" id="artifactFileInput" accept=".ct,.cea,.asm,.cpp,.c,.hpp,.h,.cs,.py,.txt" style="display:none;" onchange="handleArtifactUpload(this)" />
-              </label>
-              <span style="color:var(--muted); font-size:0.8rem;">Or inspect verified in-repo artifacts:</span>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline" onclick="loadSampleArtifact('Dojo_Labs_Reference.CT')">📄 Dojo_Labs.CT</button>
-              <button type="button" class="btn btn-outline" onclick="loadSampleArtifact('PvZ.CT')">📄 PvZ.CT (E+)</button>
-              <button type="button" class="btn btn-outline" onclick="loadSampleArtifact('UnrealTournament_UT99.CT')">📄 UT99.CT (D)</button>
-              <button type="button" class="btn btn-outline" onclick="loadSampleArtifact('isaac-ng.CT')">📄 isaac-ng.CT (C-)</button>
-              <button type="button" class="btn btn-outline" onclick="loadSampleArtifact('StreetsOfRogue_v98.CT')">📄 StreetsOfRogue.CT (C)</button>
-              <button type="button" class="btn btn-outline" onclick="loadSampleArtifact('dllmain_internal_hook.cpp')">📄 Internal DLL (B+)</button>
-              <button type="button" class="btn btn-outline" onclick="loadSampleArtifact('crackme_solvers_and_z3_lab.py')">📄 Z3 &amp; VM Solver (A)</button>
-            </div>
-          </div>
-
-          <div class="form-grid" style="grid-template-columns: 1fr 1.15fr;">
-            <div>
-              <label for="artifactCodeBox" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">
-                Artifact Source / XML Content (<span id="gradedFileName" style="color:var(--accent-bright); font-family:var(--font-mono);">PvZ.CT</span>):
-              </label>
-              <textarea id="artifactCodeBox" oninput="runAutoGrader()" placeholder="Paste your .CT XML table, Auto Assembler script, C++ trainer/DLL, or Python solver here..."></textarea>
-            </div>
-            <div>
-              <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-                  <div>
-                    <div style="font-size:0.72rem; color:var(--muted); letter-spacing:0.05em;">AUTOMATED ARTIFACT EVALUATION</div>
-                    <div id="gradeTierHeadline" style="font-size:1.22rem; font-weight:800; color:var(--heading);">Tier E+ (Codecave Weaver)</div>
-                  </div>
-                  <div style="text-align:right;">
-                    <div style="font-size:0.72rem; color:var(--muted); letter-spacing:0.05em;">DIFFICULTY SCORE</div>
-                    <div id="gradeScoreHeadline" style="font-size:1.3rem; font-weight:800; color:var(--gold); font-family:var(--font-mono);">2.1 / 10.0</div>
-                  </div>
+            <div class="drop-zone" id="artifactDropzone">
+              <div class="drop-row">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <label class="btn btn-primary btn-sm">
+                    Upload or drop file
+                    <input type="file" id="artifactFileInput" accept=".ct,.cea,.asm,.cpp,.c,.hpp,.h,.cs,.py,.txt" class="sr-only" onchange="handleArtifactUpload(this)" />
+                  </label>
+                  <span style="font-size:0.82rem; color:var(--ink-muted);">Accepted: .CT, .CEA, .cpp, .hpp, .cs, .py</span>
                 </div>
-                <div id="gradeAxesBreakdown"></div>
-                <div id="gradeMetricsBox" style="font-size:0.79rem; font-family:var(--font-mono); color:var(--muted); margin-top:10px; padding-top:10px; border-top:1px solid var(--border);"></div>
-                <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-                  <button type="button" class="btn" onclick="addGradedArtifactAsQuest()">➕ Claim &amp; Add Graded Artifact to My Progress</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="clearArtifactEditor()">Clear editor</button>
+              </div>
+              <div class="sample-row">
+                <span class="chip-label">Verified repo samples:</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleArtifact('Dojo_Labs_Reference.CT')">Dojo_Labs.CT</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleArtifact('PvZ.CT')">PvZ.CT (E+)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleArtifact('UnrealTournament_UT99.CT')">UT99.CT (D)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleArtifact('isaac-ng.CT')">isaac-ng.CT (C-)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleArtifact('StreetsOfRogue_v98.CT')">StreetsOfRogue.CT (C)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleArtifact('dllmain_internal_hook.cpp')">Internal DLL (B+)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleArtifact('crackme_solvers_and_z3_lab.py')">Z3 &amp; VM Solver (A)</button>
+              </div>
+            </div>
+
+            <div class="grader-grid">
+              <div>
+                <label for="artifactCodeBox" style="display:block; font-size:0.82rem; font-weight:600; color:var(--ink); margin-bottom:6px;">
+                  Source / XML content (<span id="gradedFileName" class="mono" style="color:var(--accent);">PvZ.CT</span>)
+                </label>
+                <textarea id="artifactCodeBox" class="code-area" oninput="runAutoGrader()" placeholder="Paste Cheat Engine XML (.CT), Auto Assembler, C++ trainer, or Python solver source here..."></textarea>
+              </div>
+
+              <div class="eval-box">
+                <div id="gradeEmptyState" class="empty-state" style="border:none; padding:24px 8px;" hidden>
+                  <h3>Waiting for artifact input</h3>
+                  <p>Paste source code or select one of the verified repository samples above to compute its 5-axis technical score.</p>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleArtifact('PvZ.CT')">Load PvZ.CT example</button>
+                </div>
+
+                <div id="gradeResultPanel">
+                  <div class="eval-head">
+                    <div>
+                      <div class="eval-kicker">Computed classification</div>
+                      <div class="eval-tier" id="gradeTierHeadline">Tier E+ (Codecave Weaver)</div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div class="eval-kicker">Rubric score</div>
+                      <div class="eval-score num" id="gradeScoreHeadline">2.1 / 10.0</div>
+                    </div>
+                  </div>
+                  <div id="gradeAxesBreakdown"></div>
+                  <div id="gradeMetricsBox" class="metrics-line"></div>
+                  <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                    <button type="button" class="btn btn-primary" id="claimArtifactBtn" onclick="addGradedArtifactAsQuest()">Claim artifact to my progress</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -888,347 +1785,409 @@ html = f"""<!DOCTYPE html>
         </div>
       </section>
 
-      <!-- TAB 4: RE & ASSEMBLY CHEAT SHEET -->
-      <section id="tab-cheatsheet" role="tabpanel" aria-labelledby="tabbtn-cheatsheet" class="tab-panel">
-        <div class="card-box">
-          <h2 id="heading-cheatsheet" tabindex="-1">📖 Reverse Engineering, x86/x64 Calling Conventions &amp; Engine Cheat Sheet</h2>
-          <p style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
-            Quick reference for ABI registers, opcode byte patches, Cheat Engine Auto Assembler templates, and game engine memory landmarks.
-          </p>
+      <!-- TAB 4: RE CHEAT SHEET -->
+      <section id="tab-cheatsheet" role="tabpanel" aria-labelledby="tabbtn-cheatsheet" class="tab-panel" hidden>
+        <div class="panel-inner">
+          <div class="surface-card">
+            <h2 id="heading-cheatsheet" tabindex="-1">Reverse Engineering &amp; Assembly Quick Reference</h2>
+            <p class="prose">
+              Reference tables for x86/x64 calling conventions, common hex byte patches, and memory landmarks across major game engines.
+            </p>
 
-          <h3 id="table-abi-heading">1. x86 &amp; x64 Calling Conventions (Where Function Arguments Live)</h3>
-          <div tabindex="0" role="region" aria-labelledby="table-abi-heading" class="table-wrapper" style="margin-bottom:16px;">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">ABI / Convention</th>
-                  <th scope="col">Architecture</th>
-                  <th scope="col">Integer / Pointer Args</th>
-                  <th scope="col">Float / Vector Args</th>
-                  <th scope="col">Return Value</th>
-                  <th scope="col">Stack Cleanup &amp; Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row"><code>__cdecl</code></th>
-                  <td>x86 (32-bit)</td>
-                  <td>Stack <code>[esp+4]</code>, <code>[esp+8]</code>...</td>
-                  <td>Stack</td>
-                  <td><code>EAX</code> / <code>ST(0)</code></td>
-                  <td><strong>Caller</strong> cleans stack (<code>add esp, X</code>). Standard C default.</td>
-                </tr>
-                <tr>
-                  <th scope="row"><code>__stdcall</code></th>
-                  <td>x86 (32-bit)</td>
-                  <td>Stack <code>[esp+4]</code>, <code>[esp+8]</code>...</td>
-                  <td>Stack</td>
-                  <td><code>EAX</code></td>
-                  <td><strong>Callee</strong> cleans stack (<code>ret 0x0C</code>). Standard Win32 API.</td>
-                </tr>
-                <tr>
-                  <th scope="row"><code>__thiscall</code></th>
-                  <td>x86 (32-bit MSVC)</td>
-                  <td><code>ECX</code> = <code>this</code> ptr; rest on Stack</td>
-                  <td>Stack</td>
-                  <td><code>EAX</code></td>
-                  <td><strong>Callee</strong> cleans stack. Default for 32-bit C++ class member functions!</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Microsoft x64 ABI</strong></th>
-                  <td>x64 (Windows)</td>
-                  <td><code>RCX</code>, <code>RDX</code>, <code>R8</code>, <code>R9</code> (<code>RCX</code> = <code>this</code>)</td>
-                  <td><code>XMM0</code>, <code>XMM1</code>, <code>XMM2</code>, <code>XMM3</code></td>
-                  <td><code>RAX</code> / <code>XMM0</code></td>
-                  <td>Caller reserves 32-byte <strong>Shadow Space</strong> on stack before <code>call</code>.</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>System V AMD64 ABI</strong></th>
-                  <td>x64 (Linux / PS4 / macOS)</td>
-                  <td><code>RDI</code>, <code>RSI</code>, <code>RDX</code>, <code>RCX</code>, <code>R8</code>, <code>R9</code> (<code>RDI</code> = <code>this</code>)</td>
-                  <td><code>XMM0</code> – <code>XMM7</code></td>
-                  <td><code>RAX</code> / <code>XMM0</code></td>
-                  <td>128-byte Red Zone below <code>RSP</code>; no shadow space required.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+            <h3 id="table-abi-heading">x86 and x64 Calling Conventions</h3>
+            <div tabindex="0" role="region" aria-labelledby="table-abi-heading" class="table-wrapper" style="margin-bottom: 20px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Convention</th>
+                    <th scope="col">Architecture</th>
+                    <th scope="col">Integer / Pointer Args</th>
+                    <th scope="col">Float / Vector Args</th>
+                    <th scope="col">Return</th>
+                    <th scope="col">Stack Cleanup &amp; Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>__cdecl</code></th>
+                    <td>x86 (32-bit)</td>
+                    <td>Stack <code>[esp+4]</code>, <code>[esp+8]</code>...</td>
+                    <td>Stack</td>
+                    <td><code>EAX</code> / <code>ST(0)</code></td>
+                    <td>Caller cleans stack (<code>add esp, X</code>). Standard C default.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>__stdcall</code></th>
+                    <td>x86 (32-bit)</td>
+                    <td>Stack <code>[esp+4]</code>, <code>[esp+8]</code>...</td>
+                    <td>Stack</td>
+                    <td><code>EAX</code></td>
+                    <td>Callee cleans stack (<code>ret 0x0C</code>). Standard Win32 API.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>__thiscall</code></th>
+                    <td>x86 (32-bit MSVC)</td>
+                    <td><code>ECX</code> = <code>this</code> ptr; rest on Stack</td>
+                    <td>Stack</td>
+                    <td><code>EAX</code></td>
+                    <td>Callee cleans stack. Default for 32-bit C++ member functions.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Microsoft x64 ABI</th>
+                    <td>x64 (Windows)</td>
+                    <td><code>RCX</code>, <code>RDX</code>, <code>R8</code>, <code>R9</code> (<code>RCX</code> = <code>this</code>)</td>
+                    <td><code>XMM0</code> to <code>XMM3</code></td>
+                    <td><code>RAX</code> / <code>XMM0</code></td>
+                    <td>Caller reserves 32-byte shadow space on stack before <code>call</code>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">System V AMD64</th>
+                    <td>x64 (Linux / macOS)</td>
+                    <td><code>RDI</code>, <code>RSI</code>, <code>RDX</code>, <code>RCX</code>, <code>R8</code>, <code>R9</code></td>
+                    <td><code>XMM0</code> to <code>XMM7</code></td>
+                    <td><code>RAX</code> / <code>XMM0</code></td>
+                    <td>128-byte red zone below <code>RSP</code>; no shadow space required.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
-          <h3 id="table-opcode-heading">2. Essential Opcode Byte Patches (Hex Patching Quick Reference)</h3>
-          <div tabindex="0" role="region" aria-labelledby="table-opcode-heading" class="table-wrapper" style="margin-bottom:16px;">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Patch Goal</th>
-                  <th scope="col">Assembly Instruction</th>
-                  <th scope="col">Hex Bytes</th>
-                  <th scope="col">Typical Use Case</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row"><strong>No Operation (NOP)</strong></th>
-                  <td><code>nop</code> / 2-byte <code>66 90</code></td>
-                  <td><code>90</code></td>
-                  <td>Erase ammo/stamina subtraction or unwanted function call</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Unconditional Short Jump</strong></th>
-                  <td><code>jmp short +offset</code></td>
-                  <td><code>EB &lt;rel8&gt;</code></td>
-                  <td>Replace conditional branch <code>74</code> (<code>je</code>) or <code>75</code> (<code>jne</code>) with <code>EB</code> (always jump)</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Unconditional Near Jump</strong></th>
-                  <td><code>jmp near +offset</code></td>
-                  <td><code>E9 &lt;rel32&gt;</code></td>
-                  <td>5-byte relative detour used by Cheat Engine codecaves &amp; MinHook</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Invert Conditional Near Jump</strong></th>
-                  <td><code>je</code> &harr; <code>jne</code></td>
-                  <td><code>0F 84</code> &harr; <code>0F 85</code></td>
-                  <td>Flip license check or damage check condition (6-byte instruction)</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Force Function Return False (0)</strong></th>
-                  <td><code>xor eax, eax; ret</code></td>
-                  <td><code>31 C0 C3</code></td>
-                  <td>Instantly return <code>0</code> / <code>false</code> at function prologue (e.g. <code>IsDebuggerPresent</code> / <code>destroyPlayer</code>)</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Force Function Return True (1)</strong></th>
-                  <td><code>mov al, 1; ret</code></td>
-                  <td><code>B0 01 C3</code></td>
-                  <td>Instantly return <code>1</code> / <code>true</code> at validation function prologue (e.g. <code>HasDLC</code> / <code>CheckKey</code>)</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>64-Bit Absolute 14-Byte Jump</strong></th>
-                  <td><code>jmp qword ptr [rip+0]; dq addr</code></td>
-                  <td><code>FF 25 00 00 00 00 &lt;8-byte addr&gt;</code></td>
-                  <td>Full 64-bit trampoline jump when target codecave is &gt;2 GB away</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+            <h3 id="table-opcode-heading">Essential Opcode Byte Patches</h3>
+            <div tabindex="0" role="region" aria-labelledby="table-opcode-heading" class="table-wrapper" style="margin-bottom: 20px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Patch Goal</th>
+                    <th scope="col">Assembly</th>
+                    <th scope="col">Hex Bytes</th>
+                    <th scope="col">Typical Use Case</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">No Operation (NOP)</th>
+                    <td><code>nop</code> / 2-byte <code>66 90</code></td>
+                    <td><code>90</code></td>
+                    <td>Erase ammo/stamina subtraction or unwanted call.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Unconditional Short Jump</th>
+                    <td><code>jmp short +offset</code></td>
+                    <td><code>EB &lt;rel8&gt;</code></td>
+                    <td>Replace conditional <code>74</code> (<code>je</code>) or <code>75</code> (<code>jne</code>) with always-jump.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Unconditional Near Jump</th>
+                    <td><code>jmp near +offset</code></td>
+                    <td><code>E9 &lt;rel32&gt;</code></td>
+                    <td>5-byte relative detour used by Cheat Engine codecaves and MinHook.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Invert Conditional Near Jump</th>
+                    <td><code>je</code> / <code>jne</code></td>
+                    <td><code>0F 84</code> / <code>0F 85</code></td>
+                    <td>Flip license or damage check condition (6-byte instruction).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Force Return False (0)</th>
+                    <td><code>xor eax, eax; ret</code></td>
+                    <td><code>31 C0 C3</code></td>
+                    <td>Return 0 at function prologue (e.g., <code>IsDebuggerPresent</code>).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Force Return True (1)</th>
+                    <td><code>mov al, 1; ret</code></td>
+                    <td><code>B0 01 C3</code></td>
+                    <td>Return 1 at validation prologue (e.g., <code>CheckKey</code>).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">64-Bit Absolute 14-Byte Jump</th>
+                    <td><code>jmp qword ptr [rip+0]; dq addr</code></td>
+                    <td><code>FF 25 00 00 00 00 &lt;addr64&gt;</code></td>
+                    <td>Full 64-bit trampoline when codecave is more than 2 GB away.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
-          <h3 id="table-engine-heading">3. Game Engine Memory Landmarks (What to Look For First)</h3>
-          <div tabindex="0" role="region" aria-labelledby="table-engine-heading" class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Game Engine</th>
-                  <th scope="col">Signature Binaries / Files</th>
-                  <th scope="col">Primary RE Tooling</th>
-                  <th scope="col">Key Globals, Structures &amp; Entry Points</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row"><strong>Unity (Mono JIT)</strong></th>
-                  <td><code>MonoBleedingEdge\</code>, <code>Assembly-CSharp.dll</code></td>
-                  <td>dnSpyEx, ILSpy, CE Mono Dissector, BepInEx + Harmony</td>
-                  <td>Decompile C# directly in <code>dnSpyEx</code>; enable <em>Mono &rarr; Activate Mono Features</em> in Cheat Engine.</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Unity (IL2CPP AOT)</strong></th>
-                  <td><code>GameAssembly.dll</code>, <code>global-metadata.dat</code></td>
-                  <td>Il2CppDumper, Cpp2IL, Ghidra, MinHook</td>
-                  <td>Run <code>Il2CppDumper</code> to generate <code>script.json</code> + dummy DLLs; hook native methods via RVA in <code>GameAssembly.dll</code>.</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Unreal Engine 4 &amp; 5</strong></th>
-                  <td><code>&lt;Game&gt;-Win64-Shipping.exe</code>, <code>.pak</code> / <code>.utoc</code></td>
-                  <td>Dumper-7, UESDK, FModel, ReClass.NET</td>
-                  <td>Locate <code>GWorld</code> (<code>UWorld*</code>), <code>GObjects</code> (<code>TUObjectArray</code>), <code>GNames</code> (<code>FNamePool</code>), and VMT index of <code>UObject::ProcessEvent</code>.</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Source Engine (Valve)</strong></th>
-                  <td><code>client.dll</code>, <code>engine.dll</code>, <code>tier0.dll</code></td>
-                  <td>Source SDK, Netvar Dumper, ReClass.NET</td>
-                  <td>Call exported <code>CreateInterface</code>, walk <code>IBaseClientDLL::GetAllClasses()</code> linked list for Netvars, hook <code>CreateMove</code>.</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>Creation Engine (Bethesda)</strong></th>
-                  <td><code>SkyrimSE.exe</code>, <code>Fallout4.exe</code>, <code>.esm</code></td>
-                  <td>xEdit, SKSE64 / CommonLibSSE, Ghidra</td>
-                  <td><code>PlayerCharacter</code> singleton, <code>ActorValueOwner</code> VMT, RTTI class descriptors, and Papyrus native function table.</td>
-                </tr>
-                <tr>
-                  <th scope="row"><strong>GameMaker Studio</strong></th>
-                  <td><code>data.win</code>, <code>audiogroup*.dat</code></td>
-                  <td>UndertaleModTool (UTMT), Cheat Engine</td>
-                  <td>Open <code>data.win</code> in UndertaleModTool to decompile GML scripts; scan dynamic <code>Double</code> values in RAM.</td>
-                </tr>
-              </tbody>
-            </table>
+            <h3 id="table-engine-heading">Game Engine Memory Landmarks</h3>
+            <div tabindex="0" role="region" aria-labelledby="table-engine-heading" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Game Engine</th>
+                    <th scope="col">Signature Files</th>
+                    <th scope="col">Primary Tooling</th>
+                    <th scope="col">Key Globals &amp; Entry Points</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Unity (Mono JIT)</th>
+                    <td><code>MonoBleedingEdge\\</code>, <code>Assembly-CSharp.dll</code></td>
+                    <td>dnSpyEx, ILSpy, CE Mono Dissector, BepInEx + Harmony</td>
+                    <td>Decompile C# directly in dnSpyEx; activate Mono features in Cheat Engine.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Unity (IL2CPP AOT)</th>
+                    <td><code>GameAssembly.dll</code>, <code>global-metadata.dat</code></td>
+                    <td>Il2CppDumper, Cpp2IL, Ghidra, MinHook</td>
+                    <td>Generate <code>script.json</code> and dummy DLLs; hook native methods via RVA.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Unreal Engine 4 &amp; 5</th>
+                    <td><code>&lt;Game&gt;-Win64-Shipping.exe</code>, <code>.pak</code> / <code>.utoc</code></td>
+                    <td>Dumper-7, UESDK, FModel, ReClass.NET</td>
+                    <td>Locate <code>GWorld</code>, <code>GObjects</code>, <code>GNames</code> (<code>FNamePool</code>), and <code>ProcessEvent</code> VMT.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Source Engine</th>
+                    <td><code>client.dll</code>, <code>engine.dll</code>, <code>tier0.dll</code></td>
+                    <td>Source SDK, Netvar Dumper, ReClass.NET</td>
+                    <td>Call <code>CreateInterface</code>, walk <code>GetAllClasses()</code> for Netvars, hook <code>CreateMove</code>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Creation Engine</th>
+                    <td><code>SkyrimSE.exe</code>, <code>Fallout4.exe</code>, <code>.esm</code></td>
+                    <td>xEdit, SKSE64 / CommonLibSSE, Ghidra</td>
+                    <td><code>PlayerCharacter</code> singleton, <code>ActorValueOwner</code> VMT, RTTI descriptors.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">GameMaker Studio</th>
+                    <td><code>data.win</code>, <code>audiogroup*.dat</code></td>
+                    <td>UndertaleModTool, Cheat Engine</td>
+                    <td>Decompile GML scripts from <code>data.win</code>; scan 8-byte <code>Double</code> values in RAM.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 5: 5-AXIS RUBRIC CALCULATOR & ADDER -->
-      <section id="tab-adder" role="tabpanel" aria-labelledby="tabbtn-adder" class="tab-panel">
-        <div class="card-box">
-          <h2 id="heading-adder" tabindex="-1">⚖️ Autonomous Target Builder (5-Axis Anti-Inflation Calculator)</h2>
-          <p style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
-            To prevent anyone from assigning a fake <code>SSS++</code> rating to a trivial program, every custom game or application is evaluated across <strong>5 objective architectural axes</strong>:
-          </p>
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="addTitle">Target Title (Game or Program)</label>
-              <input type="text" id="addTitle" placeholder="e.g. Celeste / 7-Zip / Factorio" />
+      <!-- TAB 5: 5-AXIS CALCULATOR -->
+      <section id="tab-adder" role="tabpanel" aria-labelledby="tabbtn-adder" class="tab-panel" hidden>
+        <div class="panel-inner">
+          <div class="surface-card">
+            <h2 id="heading-adder" tabindex="-1">5-Axis Anti-Inflation Target Calculator</h2>
+            <p class="prose">
+              Score any custom offline game or desktop binary across five objective architectural axes so tiers stay consistent across the repository.
+            </p>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="addTitle">Target title (game or program)</label>
+                <input type="text" id="addTitle" class="field-input" placeholder="e.g., Celeste, 7-Zip, Factorio" />
+              </div>
+              <div class="form-group">
+                <label for="addCat">Category</label>
+                <select id="addCat" class="field-select">
+                  <option value="GAME">Offline Game</option>
+                  <option value="SOFT">Desktop Software / File Format</option>
+                  <option value="DOJO">Custom Crackme / CTF</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="axArch">Axis 1: Architecture &amp; Symbols (0.2 to 2.0)</label>
+                <select id="axArch" class="field-select" onchange="updateRubricPreview()">
+                  <option value="0.2">+0.2: Open source, plaintext config, or full PDB symbols</option>
+                  <option value="0.5">+0.5: Standard Win32/x64 or .NET with symbols</option>
+                  <option value="0.9" selected>+0.9: Unity Mono, XNA, GameMaker, or Lua VM</option>
+                  <option value="1.4">+1.4: Stripped native x86/x64 C++ binary</option>
+                  <option value="1.7">+1.7: Unity IL2CPP, embedded LuaJIT, or JNI</option>
+                  <option value="2.0">+2.0: Console emulator (Big-Endian PowerPC / ARM64)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="axMem">Axis 2: Memory &amp; Pointer Indirection (0.1 to 2.0)</label>
+                <select id="axMem" class="field-select" onchange="updateRubricPreview()">
+                  <option value="0.1">+0.1: Static globals or fixed 2D array</option>
+                  <option value="0.4" selected>+0.4: 1-to-3 level heap pointer chain</option>
+                  <option value="0.8">+0.8: Dynamic linked lists or scene node trees</option>
+                  <option value="1.2">+1.2: Deep C++ VMTs, UE GWorld, or Source Netvars</option>
+                  <option value="1.7">+1.7: Data-oriented SoA slabs, ECS, or 64-bit coords</option>
+                  <option value="2.0">+2.0: XOR/encrypted runtime RAM or VM stack</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="axEng">Axis 3: Code &amp; Hook Complexity (0.1 to 2.0)</label>
+                <select id="axEng" class="field-select" onchange="updateRubricPreview()">
+                  <option value="0.1">+0.1: Basic scalar freeze or NOP patch</option>
+                  <option value="0.5" selected>+0.5: Codecave injection, 2D physics, or keygen math</option>
+                  <option value="0.8">+0.8: Shared-code disambiguation filter (Player vs Enemy)</option>
+                  <option value="1.2">+1.2: 3D vectors, Euler angles, and 4x4 WorldToScreen</option>
+                  <option value="1.6">+1.6: Internal C++ DLL, MinHook, and ImGui overlay</option>
+                  <option value="2.0">+2.0: Matching decompilation or LLVM IR binary lifter</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="axProt">Axis 4: Protection &amp; Obfuscation (0.0 to 2.5)</label>
+                <select id="axProt" class="field-select" onchange="updateRubricPreview()">
+                  <option value="0.0" selected>+0.0: Unprotected offline binary</option>
+                  <option value="0.5">+0.5: Basic anti-debug (IsDebuggerPresent / PEB)</option>
+                  <option value="1.2">+1.2: Executable packer (UPX) or .text CRC32 guard</option>
+                  <option value="1.8">+1.8: Custom stack VM, O-LLVM flattening, or MBA</option>
+                  <option value="2.5">+2.5: Commercial virtualizer (VMProtect / Themida)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="axPriv">Axis 5: Privilege Boundary (0.0 to 1.5)</label>
+                <select id="axPriv" class="field-select" onchange="updateRubricPreview()">
+                  <option value="0.0" selected>+0.0: User-mode process (Ring-3)</option>
+                  <option value="0.7">+0.7: Encrypted network protocol emulation (Blowfish / RSA)</option>
+                  <option value="1.5">+1.5: Ring-0 kernel driver, KVM hypervisor VMI, or silicon</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="addQuest">Quest objective description</label>
+                <input type="text" id="addQuest" class="field-input" placeholder="e.g., Reverse Player struct, hook stamina, build AOB script" />
+              </div>
             </div>
-            <div class="form-group">
-              <label for="addCat">Category</label>
-              <select id="addCat">
-                <option value="GAME">🎮 Offline Game</option>
-                <option value="SOFT">💻 Desktop Software / Binary Format</option>
-                <option value="DOJO">🔐 Custom Crackme / CTF</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="axArch">Axis 1: Architecture &amp; Symbols (0.2 – 2.0)</label>
-              <select id="axArch" onchange="updateRubricPreview()">
-                <option value="0.2">+0.2 — Open Source / Plaintext Config / Full PDB Symbols</option>
-                <option value="0.5">+0.5 — Standard Win32/x64 or .NET with Symbols</option>
-                <option value="0.9" selected>+0.9 — Unity Mono / XNA / GameMaker / Lua VM</option>
-                <option value="1.4">+1.4 — Stripped Native x86/x64 C++ Binary</option>
-                <option value="1.7">+1.7 — Unity IL2CPP / Embedded LuaJIT / JNI</option>
-                <option value="2.0">+2.0 — Console Emulator (Big-Endian PowerPC / ARM64)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="axMem">Axis 2: Memory &amp; Pointer Indirection (0.1 – 2.0)</label>
-              <select id="axMem" onchange="updateRubricPreview()">
-                <option value="0.1">+0.1 — Static Globals or Fixed 2D Array</option>
-                <option value="0.4" selected>+0.4 — 1-to-3 Level Heap Pointer Chain</option>
-                <option value="0.8">+0.8 — Dynamic Linked Lists / Scene Node Trees</option>
-                <option value="1.2">+1.2 — Deep C++ VMTs / UE GWorld / Source Netvars</option>
-                <option value="1.7">+1.7 — Data-Oriented SoA Slabs / ECS / 64-bit Coords</option>
-                <option value="2.0">+2.0 — XOR/Encrypted Runtime RAM or VM Stack</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="axEng">Axis 3: Code &amp; Hook Complexity (0.1 – 2.0)</label>
-              <select id="axEng" onchange="updateRubricPreview()">
-                <option value="0.1">+0.1 — Basic Scalar Freeze / NOP Patch</option>
-                <option value="0.5" selected>+0.5 — Codecave Injection / 2D Physics / Keygen Math</option>
-                <option value="0.8">+0.8 — Shared Code Disambiguation Filter (Player vs Enemy)</option>
-                <option value="1.2">+1.2 — 3D Vectors, Euler Angles &amp; 4x4 WorldToScreen</option>
-                <option value="1.6">+1.6 — Internal C++ DLL, MinHook &amp; ImGui Overlay</option>
-                <option value="2.0">+2.0 — Matching Decompilation / LLVM IR Binary Lifter</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="axProt">Axis 4: Binary Protection &amp; Obfuscation (0.0 – 2.5)</label>
-              <select id="axProt" onchange="updateRubricPreview()">
-                <option value="0.0" selected>+0.0 — Unprotected Offline Binary</option>
-                <option value="0.5">+0.5 — Basic Anti-Debug (IsDebuggerPresent / PEB)</option>
-                <option value="1.2">+1.2 — Executable Packer (UPX) or .text CRC32 Guard</option>
-                <option value="1.8">+1.8 — Custom Stack VM / O-LLVM Flattening / MBA</option>
-                <option value="2.5">+2.5 — Commercial Virtualizer (VMProtect / Themida)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="axPriv">Axis 5: Privilege Boundary (0.0 – 1.5)</label>
-              <select id="axPriv" onchange="updateRubricPreview()">
-                <option value="0.0" selected>+0.0 — User-Mode Process (Ring-3)</option>
-                <option value="0.7">+0.7 — Encrypted Network Protocol Emulation (Blowfish/RSA)</option>
-                <option value="1.5">+1.5 — Ring-0 Kernel Driver / KVM Hypervisor VMI / Silicon</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="addQuest">Quest Objective Description</label>
-              <input type="text" id="addQuest" placeholder="e.g. Reverse Player struct, hook stamina, and build AOB script" />
-            </div>
-          </div>
-          <div style="margin-top:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-            <div id="rubricPreview" style="font-size:1.05rem; font-weight:800; color:var(--gold); font-family:var(--font-mono);">
-              Computed Score: 1.8 / 10.0  ➔  Assigned Tier: [Tier E]
-            </div>
-            <button type="button" class="btn" onclick="addCustomTargetToLog()">➕ Add Target to My Quest Log &amp; Generate JSON</button>
-          </div>
-          <pre id="jsonOutput">// Generated JSON entry for data/custom_targets.json will appear here...</pre>
-        </div>
-      </section>
 
-      <!-- TAB 6: SCOREBOARD -->
-      <section id="tab-scoreboard" role="tabpanel" aria-labelledby="tabbtn-scoreboard" class="tab-panel">
-        <div class="card-box">
-          <h2 id="heading-scoreboard" tabindex="-1">🏅 Global Artifact-Verified Hall of Fame</h2>
-          <p style="color:var(--muted); font-size:0.86rem; margin-top:4px; margin-bottom:12px;">
-            In your browser you see your personal progress privately. To rank on the <strong>Global Hall of Fame</strong>, quests must be backed by a verifiable artifact in the repository (<code>.CT</code> table, solver script, or technical writeup) evaluated by the automated 5-Axis Rubric.
-          </p>
-          <div tabindex="0" role="region" aria-labelledby="heading-scoreboard" class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Rank</th>
-                  <th scope="col">Adventurer</th>
-                  <th scope="col">Class Title</th>
-                  <th scope="col">Verified Tier</th>
-                  <th scope="col">Verified EXP</th>
-                  <th scope="col">Proof Artifacts in Repository</th>
-                </tr>
-              </thead>
-              <tbody id="scoreboardBody"></tbody>
-            </table>
+            <div class="rubric-bar">
+              <div class="rubric-result" id="rubricPreview">Score: <span>1.8 / 10.0</span> | Assigned: <span>Tier E</span></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" onclick="addCustomTargetToLog()">Add target &amp; generate JSON</button>
+                <button type="button" class="btn btn-secondary" onclick="copyTextById('jsonOutput', 'Copied target JSON')">Copy JSON</button>
+              </div>
+            </div>
+
+            <div class="code-wrap">
+              <pre><code id="jsonOutput">// Generated JSON entry for data/custom_targets.json will appear here.</code></pre>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 7: HOW SAVING & SYNC WORKS -->
-      <section id="tab-sync" role="tabpanel" aria-labelledby="tabbtn-sync" class="tab-panel">
-        <div class="card-box">
-          <h2 id="heading-sync" tabindex="-1">💾 How Your Progress is Saved (Browser <code>localStorage</code>, JSON &amp; <code>README.md</code>)</h2>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px;">
-            <div style="background:var(--bg-input); border:1px solid var(--border); padding:14px; border-radius:var(--radius-md);">
-              <h3 style="margin-top:0;">1. 🌐 Automatic Browser Save (<code>localStorage</code>)</h3>
-              <p style="font-size:0.84rem; color:var(--muted);">
-                Every time you check off a quest or a Top 200 game, edit your Adventurer handle, or change the theme/brightness, your browser <strong>instantly saves your state in <code>localStorage</code></strong> on your machine. Refreshing or closing the browser never loses progress, and your session is 100% private to you.
-              </p>
-            </div>
-            <div style="background:var(--bg-input); border:1px solid var(--border); padding:14px; border-radius:var(--radius-md);">
-              <h3 style="margin-top:0;">2. 📄 Syncing with <code>README.md</code> &amp; <code>data/player_progress.json</code></h3>
-              <p style="font-size:0.84rem; color:var(--muted);">
-                Locally, you can either mark <code>- [x]</code> directly inside <code>README.md</code> and run <code>.\\update_progress.bat</code>, OR click <strong>"💾 Export <code>player_progress.json</code>"</strong> below, place it in the <code>data/</code> folder, and run <code>python Tools_and_Scripts/rpg_manager.py --from-json</code>!
-              </p>
+      <!-- TAB 6: HALL OF FAME -->
+      <section id="tab-scoreboard" role="tabpanel" aria-labelledby="tabbtn-scoreboard" class="tab-panel" hidden>
+        <div class="panel-inner">
+          <div class="surface-card">
+            <h2 id="heading-scoreboard" tabindex="-1">Artifact-Verified Hall of Fame</h2>
+            <p class="prose">
+              Your local session stays private in your browser. Entries on the repository Hall of Fame require verifiable proof artifacts (<code>.CT</code> tables, solver scripts, or writeups) scored by the 5-Axis Rubric.
+            </p>
+            <div tabindex="0" role="region" aria-labelledby="heading-scoreboard" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Adventurer</th>
+                    <th scope="col">Class</th>
+                    <th scope="col">Tier</th>
+                    <th scope="col">EXP</th>
+                    <th scope="col">Proof Artifacts</th>
+                  </tr>
+                </thead>
+                <tbody id="scoreboardBody"></tbody>
+              </table>
             </div>
           </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-            <button type="button" class="btn" onclick="exportProgressJson()">💾 Export player_progress.json (Sync to README.md)</button>
-            <label class="btn btn-outline" style="cursor:pointer;">
-              📂 Import player_progress.json
-              <input type="file" accept=".json" style="display:none;" onchange="importProgressJson(this)" />
-            </label>
-            <button type="button" class="btn btn-outline" onclick="applyDeaversPreset()">🧙‍♂️ Load Author deavers Preset (Tier C)</button>
-            <button type="button" class="btn btn-outline" onclick="resetProfile()">🌱 Reset to Clean New Game (Tier F- | 0 EXP)</button>
-          </div>
-          <pre># 1. Update the RPG Card in README.md after checking - [x] boxes:
+        </div>
+      </section>
+
+      <!-- TAB 7: SAVE & SYNC -->
+      <section id="tab-sync" role="tabpanel" aria-labelledby="tabbtn-sync" class="tab-panel" hidden>
+        <div class="panel-inner">
+          <div class="surface-card">
+            <h2 id="heading-sync" tabindex="-1">Local Save, Appearance &amp; README Sync</h2>
+            <div class="sync-grid">
+              <div class="sync-box">
+                <h3>1. Browser Storage</h3>
+                <p>
+                  Every quest toggle, handle edit, and custom target writes immediately to <code>localStorage</code>. Nothing leaves your machine.
+                </p>
+                <div class="theme-cards" role="group" aria-label="Choose color theme">
+                  <button type="button" class="theme-card-btn" data-theme-choice="system" aria-pressed="true" onclick="setExplicitTheme('system')">
+                    <span class="theme-swatch" aria-hidden="true"><span style="background:#111110;"></span><span style="background:#f4f0e8;"></span></span>
+                    <span>System Auto</span>
+                  </button>
+                  <button type="button" class="theme-card-btn" data-theme-choice="sumi" aria-pressed="false" onclick="setExplicitTheme('sumi')">
+                    <span class="theme-swatch" aria-hidden="true"><span style="background:#1a1917;"></span><span style="background:#e5634d;"></span></span>
+                    <span>Sumi Dark</span>
+                  </button>
+                  <button type="button" class="theme-card-btn" data-theme-choice="washi" aria-pressed="false" onclick="setExplicitTheme('washi')">
+                    <span class="theme-swatch" aria-hidden="true"><span style="background:#f4f0e8;"></span><span style="background:#b8321d;"></span></span>
+                    <span>Washi Light</span>
+                  </button>
+                  <button type="button" class="theme-card-btn" data-theme-choice="oled" aria-pressed="false" onclick="setExplicitTheme('oled')">
+                    <span class="theme-swatch" aria-hidden="true"><span style="background:#060606;"></span><span style="background:#ec6d56;"></span></span>
+                    <span>Kuro OLED</span>
+                  </button>
+                  <button type="button" class="theme-card-btn" data-theme-choice="slate" aria-pressed="false" onclick="setExplicitTheme('slate')">
+                    <span class="theme-swatch" aria-hidden="true"><span style="background:#191f27;"></span><span style="background:#e5a043;"></span></span>
+                    <span>Disassembler Slate</span>
+                  </button>
+                  <button type="button" class="theme-card-btn" data-theme-choice="sepia" aria-pressed="false" onclick="setExplicitTheme('sepia')">
+                    <span class="theme-swatch" aria-hidden="true"><span style="background:#221e19;"></span><span style="background:#e39b47;"></span></span>
+                    <span>Warm Sepia</span>
+                  </button>
+                </div>
+              </div>
+              <div class="sync-box">
+                <h3>2. Sync with README.md</h3>
+                <p>
+                  Export <code>player_progress.json</code> into <code>data/</code> and run <code>rpg_manager.py --from-json</code> to synchronize your GitHub README card and checkboxes.
+                </p>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="exportProgressJson()">Export player_progress.json</button>
+              <label class="btn btn-secondary">
+                Import player_progress.json
+                <input type="file" id="importJsonInput" accept=".json" class="sr-only" onchange="importProgressJson(this)" />
+              </label>
+              <button type="button" class="btn btn-secondary" onclick="applyDeaversPreset()">Load author preset (deavers, Tier C)</button>
+              <button type="button" class="btn btn-secondary" onclick="resetProfile()">Reset to Tier F- (0 EXP)</button>
+            </div>
+
+            <div id="syncErrorAlert" class="inline-alert" role="alert" hidden>
+              <span id="syncErrorText"></span>
+            </div>
+
+            <div class="code-wrap">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.8rem; font-weight:600; color:var(--ink-muted);">CLI sync commands</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextById('cliCommandsPre', 'Copied CLI commands')">Copy commands</button>
+              </div>
+              <pre><code id="cliCommandsPre"># 1. Recalculate the RPG card in README.md after toggling [x] boxes:
 .\\update_progress.bat --name "YourHandle"
 
-# 2. Automatically grade any .CT table, trainer, DLL, or script from CLI:
+# 2. Grade any .CT table, C++ trainer, DLL, or Python solver from CLI:
 python Tools_and_Scripts/auto_artifact_grader.py Game_Hacking/PvZ.CT
 python Tools_and_Scripts/rpg_manager.py --analyze Game_Hacking
 
 # 3. Sync exported data/player_progress.json from browser into README.md:
-python Tools_and_Scripts/rpg_manager.py --from-json</pre>
+python Tools_and_Scripts/rpg_manager.py --from-json</code></pre>
+            </div>
+          </div>
         </div>
       </section>
     </main>
+
+    <footer class="site-footer" role="contentinfo">
+      <span>RE:DOJO: Strictly offline educational reverse engineering workbench.</span>
+      <div class="footer-links">
+        <a href="https://github.com/deavers/re-dojo" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/deavers/re-dojo/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security &amp; Safe Harbor</a>
+        <a href="https://github.com/deavers/re-dojo/tree/main/Course_Solutions" target="_blank" rel="noopener noreferrer">C++20 Dojo Labs</a>
+        <a href="https://github.com/deavers/re-dojo/tree/main/Crackmes_and_CTF" target="_blank" rel="noopener noreferrer">Crackmes &amp; CTF</a>
+      </div>
+    </footer>
   </div>
 
-  <!-- COMMAND PALETTE MODAL (Ctrl+K / Cmd+K) -->
-  <dialog id="cmdDialog" class="cmd-dialog" aria-label="Quick Command Palette">
-    <div class="cmd-header">
-      <span aria-hidden="true">⚡</span>
-      <input type="text" id="cmdSearchInput" placeholder="Jump to any tab, Top 200 game, Dojo lab, or preset action..." oninput="renderCmdResults()" />
-      <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.74rem;" onclick="closeCmdPalette()">ESC</button>
+  <!-- QUICK JUMP COMMAND PALETTE (<dialog closedby="any"> + Safari fallback) -->
+  <dialog id="cmdDialog" class="cmd-dialog" closedby="any" aria-labelledby="cmdDialogTitle">
+    <h2 id="cmdDialogTitle" class="sr-only">Quick jump command palette</h2>
+    <div class="cmd-head">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+      <label for="cmdSearchInput" class="sr-only">Search tabs, games, labs, or presets</label>
+      <input type="text" id="cmdSearchInput" placeholder="Jump to any tab, Top 200 game, lab, or preset..." oninput="renderCmdResults()" autocomplete="off" />
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeCmdPalette()" aria-label="Close quick jump">Close</button>
     </div>
-    <ul id="cmdResultsList" class="cmd-results"></ul>
+    <ul id="cmdResultsList" class="cmd-list"></ul>
   </dialog>
 
-  <!-- TOAST NOTIFICATION REGION -->
   <div id="toastRegion" class="toast-region" aria-live="polite"></div>
 
   <script>
@@ -1270,138 +2229,193 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
     const DEFAULT_QUESTS = [
       {{ id: "q_f_1", tier: "F-", cat: "DOJO", kw: "lab01_static_scalars", text: "[In-Repo Lab 01 Bronze] Run lab01_static_scalars.exe in Apprentice Mode & freeze HP/Arrows", deavers: true }},
       {{ id: "q_f_2", tier: "F-", cat: "DOJO", kw: "Slime King in Hardcore", text: "[In-Repo Lab 01 Gold] Beat Slime King in Hardcore Blind Mode by scanning Gold (50 -> 999,999)", deavers: true }},
-      {{ id: "q_f_3", tier: "F-", cat: "GAME", kw: "Bulánci-Kitty", text: "Bulánci-Kitty / Bonanza-Clone (Own C/C++17 SDL2) — Inspect own player structs in Cheat Engine", deavers: true }},
-      {{ id: "q_f_4", tier: "F-", cat: "SOFT", kw: "System Informer", text: "Windows Calculator / CLI Process — Inspect .text, .rdata, .data & Heap regions in System Informer", deavers: false }},
+      {{ id: "q_f_3", tier: "F-", cat: "GAME", kw: "Bulánci-Kitty", text: "Bulánci-Kitty / Bonanza-Clone (Own C/C++17 SDL2): Inspect own player structs in Cheat Engine", deavers: true }},
+      {{ id: "q_f_4", tier: "F-", cat: "SOFT", kw: "System Informer", text: "Windows Calculator / CLI Process: Inspect .text, .rdata, .data & Heap regions in System Informer", deavers: false }},
       {{ id: "q_f0_1", tier: "F", cat: "DOJO", kw: "lab02_floats_and_bitmasks", text: "[In-Repo Lab 02 Bronze] Scan Float Mana Pool using Decreased Value after casting Arcane Bolt", deavers: true }},
       {{ id: "q_f0_2", tier: "F", cat: "DOJO", kw: "DIVINE_BLESSING", text: "[In-Repo Lab 02 Gold] Clear Poison/Curse bits & set 0x80 DIVINE_BLESSING bitmask to open Sanctuary", deavers: true }},
       {{ id: "q_f0_3", tier: "F", cat: "TOOL", kw: "IEEE-754", text: "Write a Python struct.pack('<f', val) converter to inspect IEEE-754 float hex representations", deavers: false }},
       {{ id: "q_fp_1", tier: "F+", cat: "DOJO", kw: "crackme01_apprentice_gate", text: "[In-Repo Crackme 01 Bronze] Extract Stage 1 .rdata passcode in x64dbg / Ghidra", deavers: true }},
       {{ id: "q_fp_2", tier: "F+", cat: "DOJO", kw: "STACK_ALCHEMY", text: "[In-Repo Crackme 01 Gold] Recover Stage 2 runtime Stack String ('STACK_ALCHEMY') without patching", deavers: true }},
-      {{ id: "q_fp_3", tier: "F+", cat: "GAME", kw: "Clicker Heroes", text: "Banana / Clicker Heroes / Zup! S — Scan Double counters, boolean win flags & Speedhack timers", deavers: false }},
-      {{ id: "q_fp_4", tier: "F+", cat: "GAME", kw: "SEGA Mega Drive", text: "SEGA Mega Drive Classics (Bonanza Bros / Golden Axe) — Lock lives inside 64KB 68000 RAM bank", deavers: false }},
-      {{ id: "q_emm_1", tier: "E--", cat: "DOJO", kw: "Tutorial-x86_64.exe", text: "Cheat Engine Built-in Tutorial (Tutorial-x86_64.exe) — Complete Steps 1 through 9", deavers: true }},
-      {{ id: "q_emm_2", tier: "E--", cat: "GAME", kw: "PwnAdventure", text: "Squally / PwnAdventure 3 — Solve live x86 assembly puzzles & UE3 GameLogic.dll speed patches", deavers: false }},
-      {{ id: "q_emm_3", tier: "E--", cat: "SOFT", kw: "Microcorruption", text: "Microcorruption Embedded CTF — Solve Tutorial, New Orleans, Sydney & Hanoi MSP430 locks", deavers: false }},
+      {{ id: "q_fp_3", tier: "F+", cat: "GAME", kw: "Clicker Heroes", text: "Banana / Clicker Heroes / Zup! S: Scan Double counters, boolean win flags & Speedhack timers", deavers: false }},
+      {{ id: "q_fp_4", tier: "F+", cat: "GAME", kw: "SEGA Mega Drive", text: "SEGA Mega Drive Classics (Bonanza Bros / Golden Axe): Lock lives inside 64KB 68000 RAM bank", deavers: false }},
+      {{ id: "q_emm_1", tier: "E--", cat: "DOJO", kw: "Tutorial-x86_64.exe", text: "Cheat Engine Built-in Tutorial (Tutorial-x86_64.exe): Complete Steps 1 through 9", deavers: true }},
+      {{ id: "q_emm_2", tier: "E--", cat: "GAME", kw: "PwnAdventure", text: "Squally / PwnAdventure 3: Solve live x86 assembly puzzles & UE3 GameLogic.dll speed patches", deavers: false }},
+      {{ id: "q_emm_3", tier: "E--", cat: "SOFT", kw: "Microcorruption", text: "Microcorruption Embedded CTF: Solve Tutorial, New Orleans, Sydney & Hanoi MSP430 locks", deavers: false }},
       {{ id: "q_em_1", tier: "E-", cat: "DOJO", kw: "lab03_2d_grid_maze", text: "[In-Repo Lab 03] Locate the 36-byte board[6][6] in Hex View & collect all 3 Relics (0x77) avoiding Traps (0x8F)", deavers: true }},
-      {{ id: "q_em_2", tier: "E-", cat: "GAME", kw: "winmine.exe", text: "Windows Minesweeper (winmine.exe) & 3D Pinball Space Cadet — Reveal static 2D mine grid & lock balls", deavers: false }},
-      {{ id: "q_em_3", tier: "E-", cat: "SOFT", kw: "Scintilla.dll", text: "Notepad++ / HxD (Scintilla.dll) — Locate active text buffer in RAM & trace Win32 SendMessageW IDs", deavers: false }},
+      {{ id: "q_em_2", tier: "E-", cat: "GAME", kw: "winmine.exe", text: "Windows Minesweeper (winmine.exe) & 3D Pinball Space Cadet: Reveal static 2D mine grid & lock balls", deavers: false }},
+      {{ id: "q_em_3", tier: "E-", cat: "SOFT", kw: "Scintilla.dll", text: "Notepad++ / HxD (Scintilla.dll): Locate active text buffer in RAM & trace Win32 SendMessageW IDs", deavers: false }},
       {{ id: "q_e_1", tier: "E", cat: "DOJO", kw: "lab04_multilevel_pointers", text: "[In-Repo Lab 04] Build a 3-level pointer chain from g_WorldManager that survives 5 Heap floor reallocations", deavers: true }},
       {{ id: "q_e_2", tier: "E", cat: "DOJO", kw: "crackme02_serial_math", text: "[In-Repo Crackme 02] Reverse ValidateSerialKey() in Ghidra & write a Python Keygen for AAAA-BBBB-CCCC", deavers: true }},
       {{ id: "q_e_3", tier: "E", cat: "TOOL", kw: "external_memory_trainer", text: "[Tool 01] Compile & run external_memory_trainer.exe (OpenProcess + RPM/WPM + ResolvePointerChain)", deavers: false }},
-      {{ id: "q_e_4", tier: "E", cat: "GAME", kw: "AssaultCube", text: "Aim Hero & AssaultCube — Locate LocalPlayer, EntityList, 3D target coords (X,Y,Z) & ViewAngles", deavers: false }},
+      {{ id: "q_e_4", tier: "E", cat: "GAME", kw: "AssaultCube", text: "Aim Hero & AssaultCube: Locate LocalPlayer, EntityList, 3D target coords (X,Y,Z) & ViewAngles", deavers: false }},
       {{ id: "q_ep_1", tier: "E+", cat: "DOJO", kw: "lab05_code_injection", text: "[In-Repo Lab 05] NOP ConsumeStamina() subtraction & inject Auto Assembler code cave into GainExperience()", deavers: true }},
-      {{ id: "q_ep_2", tier: "E+", cat: "GAME", kw: "PvZ.CT", text: "Plants vs. Zombies GOTY (PvZ.CT) — AOB Infinite Sun, Instant Recharge, Immortal Plants & Lua Speedhack", deavers: true }},
-      {{ id: "q_ep_3", tier: "E+", cat: "GAME", kw: "Castle Crashers", text: "Castle Crashers & Deponia — Character XP/Stat structs, juggle physics & Visionaire 2D inventory arrays", deavers: false }},
+      {{ id: "q_ep_2", tier: "E+", cat: "GAME", kw: "PvZ.CT", text: "Plants vs. Zombies GOTY (PvZ.CT): AOB Infinite Sun, Instant Recharge, Immortal Plants & Lua Speedhack", deavers: true }},
+      {{ id: "q_ep_3", tier: "E+", cat: "GAME", kw: "Castle Crashers", text: "Castle Crashers & Deponia: Character XP/Stat structs, juggle physics & Visionaire 2D inventory arrays", deavers: false }},
       {{ id: "q_ep_4", tier: "E+", cat: "TOOL", kw: "pe_and_aob_scanner", text: "[Tool 04-A] Scan binaries for wildcard AOB signatures & section entropy with pe_and_aob_scanner.py", deavers: false }},
-      {{ id: "q_dm_1", tier: "D-", cat: "GAME", kw: "DOOM + DOOM II", text: "DOOM + DOOM II (id Tech 1 / KEX) — Fixed-point (16.16) physics, mobj_t actor structs & god-mode bitflags", deavers: false }},
-      {{ id: "q_dm_2", tier: "D-", cat: "GAME", kw: "Duke Nukem 3D", text: "POSTAL (Classic/Redux) & Duke Nukem 3D — Isometric coordinate vectors & Build Engine sector arrays", deavers: false }},
-      {{ id: "q_dm_3", tier: "D-", cat: "SOFT", kw: "7-Zip", text: "7-Zip (7z.exe / 7za.dll) — Reverse 32-byte .7z signature header, CRC32 check & LZMA2 stream structs", deavers: false }},
+      {{ id: "q_dm_1", tier: "D-", cat: "GAME", kw: "DOOM + DOOM II", text: "DOOM + DOOM II (id Tech 1 / KEX): Fixed-point (16.16) physics, mobj_t actor structs & god-mode bitflags", deavers: false }},
+      {{ id: "q_dm_2", tier: "D-", cat: "GAME", kw: "Duke Nukem 3D", text: "POSTAL (Classic/Redux) & Duke Nukem 3D: Isometric coordinate vectors & Build Engine sector arrays", deavers: false }},
+      {{ id: "q_dm_3", tier: "D-", cat: "SOFT", kw: "7-Zip", text: "7-Zip (7z.exe / 7za.dll): Reverse 32-byte .7z signature header, CRC32 check & LZMA2 stream structs", deavers: false }},
       {{ id: "q_d_1", tier: "D", cat: "DOJO", kw: "lab06_shared_code_filter", text: "[In-Repo Lab 06] Write a shared-code factionId ([rcx+08]) filter in ApplySharedDamage for God Mode + 1-Hit Kill", deavers: true }},
       {{ id: "q_d_2", tier: "D", cat: "DOJO", kw: "crackme03_xor_rol", text: "[In-Repo Crackme 03] Invert the ROL8 + position-XOR loop in Python to decrypt the 20-char rune", deavers: true }},
-      {{ id: "q_d_3", tier: "D", cat: "GAME", kw: "UnrealTournament_UT99.CT", text: "Unreal Tournament 99 (UnrealTournament_UT99.CT) — UObject/APawn hierarchy & smart shared damage filter", deavers: true }},
-      {{ id: "q_d_4", tier: "D", cat: "GAME", kw: "Half-Life 1", text: "Half-Life 1 / CS 1.6 / POSTAL 2 — GoldSrc cl_entity_s array, recoil punch angles & UE2 UPawn linked lists", deavers: false }},
-      {{ id: "q_d_5", tier: "D", cat: "SOFT", kw: "WinRAR", text: "WinRAR (rar.exe) — Audit RAR5 magic header parser & Win32 DialogBoxParamW trial evaluation flow", deavers: false }},
-      {{ id: "q_dp_1", tier: "D+", cat: "GAME", kw: "Chaos Theory", text: "Splinter Cell: Chaos Theory & Far Cry 1 — Lock stealth light/acoustic floats & CryEngine 1 stamina", deavers: false }},
-      {{ id: "q_dp_2", tier: "D+", cat: "GAME", kw: "SPORE", text: "SPORE / SimCity 4 / LEGO Star Wars & Batman — Bypass creature complexity limit & 64-bit stud counters", deavers: false }},
-      {{ id: "q_dp_3", tier: "D+", cat: "SOFT", kw: "IOLI Crackme", text: "IOLI Crackme Suite (0x00 to 0x09) — Solve all 10 academic x86 crackmes in Ghidra/IDA", deavers: false }},
+      {{ id: "q_d_3", tier: "D", cat: "GAME", kw: "UnrealTournament_UT99.CT", text: "Unreal Tournament 99 (UnrealTournament_UT99.CT): UObject/APawn hierarchy & smart shared damage filter", deavers: true }},
+      {{ id: "q_d_4", tier: "D", cat: "GAME", kw: "Half-Life 1", text: "Half-Life 1 / CS 1.6 / POSTAL 2: GoldSrc cl_entity_s array, recoil punch angles & UE2 UPawn linked lists", deavers: false }},
+      {{ id: "q_d_5", tier: "D", cat: "SOFT", kw: "WinRAR", text: "WinRAR (rar.exe): Audit RAR5 magic header parser & Win32 DialogBoxParamW trial evaluation flow", deavers: false }},
+      {{ id: "q_dp_1", tier: "D+", cat: "GAME", kw: "Chaos Theory", text: "Splinter Cell: Chaos Theory & Far Cry 1: Lock stealth light/acoustic floats & CryEngine 1 stamina", deavers: false }},
+      {{ id: "q_dp_2", tier: "D+", cat: "GAME", kw: "SPORE", text: "SPORE / SimCity 4 / LEGO Star Wars & Batman: Bypass creature complexity limit & 64-bit stud counters", deavers: false }},
+      {{ id: "q_dp_3", tier: "D+", cat: "SOFT", kw: "IOLI Crackme", text: "IOLI Crackme Suite (0x00 to 0x09): Solve all 10 academic x86 crackmes in Ghidra/IDA", deavers: false }},
       {{ id: "q_cm_1", tier: "C-", cat: "DOJO", kw: "lab07_rtti_and_vmt", text: "[In-Repo Lab 07] Map AdventurerAccount in ReClass.NET & swap vptr (+0x00) to GrandmasterAccount VMT", deavers: true }},
-      {{ id: "q_cm_2", tier: "C-", cat: "GAME", kw: "isaac-ng.CT", text: "The Binding of Isaac: Repentance (isaac-ng.CT) — Entity_Player struct, heart bitmasks & stat lock", deavers: true }},
-      {{ id: "q_cm_3", tier: "C-", cat: "GAME", kw: "Geometry Dash", text: "Geometry Dash / Barony / Chasm / UBERMOSH — Cocos2d-x PlayLayer::destroyPlayer noclip & voxel stats", deavers: false }},
-      {{ id: "q_cm_4", tier: "C-", cat: "SOFT", kw: "Bomb Lab", text: "CMU CS:APP Binary Bomb Lab (bomb) — Defuse all 6 x86_64 assembly phases in GDB/Ghidra", deavers: false }},
+      {{ id: "q_cm_2", tier: "C-", cat: "GAME", kw: "isaac-ng.CT", text: "The Binding of Isaac: Repentance (isaac-ng.CT): Entity_Player struct, heart bitmasks & stat lock", deavers: true }},
+      {{ id: "q_cm_3", tier: "C-", cat: "GAME", kw: "Geometry Dash", text: "Geometry Dash / Barony / Chasm / UBERMOSH: Cocos2d-x PlayLayer::destroyPlayer noclip & voxel stats", deavers: false }},
+      {{ id: "q_cm_4", tier: "C-", cat: "SOFT", kw: "Bomb Lab", text: "CMU CS:APP Binary Bomb Lab (bomb): Defuse all 6 x86_64 assembly phases in GDB/Ghidra", deavers: false }},
       {{ id: "q_c_1", tier: "C", cat: "DOJO", kw: "crackme04_binary_license", text: "[In-Repo Crackme 04] Reverse 24-byte BinaryLicenseHeader struct & forge license.dat with struct.pack", deavers: true }},
-      {{ id: "q_c_2", tier: "C", cat: "GAME", kw: "StreetsOfRogue_v98.CT", text: "Streets of Rogue v98 (StreetsOfRogue_v98.CT) — Unity Mono Dissector, Agent/Stat classes & EXP hooks", deavers: true }},
-      {{ id: "q_c_3", tier: "C", cat: "GAME", kw: "Punch Club", text: "Punch Club 1&2 / Graveyard Keeper / Enter the Gungeon — Decompile Assembly-CSharp.dll in dnSpyEx", deavers: false }},
-      {{ id: "q_c_4", tier: "C", cat: "GAME", kw: "Stardew Valley", text: "Stardew Valley & Terraria — JIT signature scanning for Terraria.Player::Update & wing flight time", deavers: false }},
-      {{ id: "q_cp_1", tier: "C+", cat: "GAME", kw: "Lethal Company", text: "Lethal Company & Unturned — Write custom BepInEx + Harmony C# runtime hooks (PlayerControllerB)", deavers: false }},
-      {{ id: "q_cp_2", tier: "C+", cat: "GAME", kw: "Subnautica", text: "Subnautica: Below Zero / RimWorld / ULTRAKILL — LiveMixin health, OxygenManager & Harmony prefixes", deavers: false }},
-      {{ id: "q_cp_3", tier: "C+", cat: "SOFT", kw: "KeePass", text: "KeePass 2.x (KDBX v4 Vault) — Audit KDBX 4.0 binary header, Argon2d params & ProtectedBinary XOR RAM", deavers: false }},
+      {{ id: "q_c_2", tier: "C", cat: "GAME", kw: "StreetsOfRogue_v98.CT", text: "Streets of Rogue v98 (StreetsOfRogue_v98.CT): Unity Mono Dissector, Agent/Stat classes & EXP hooks", deavers: true }},
+      {{ id: "q_c_3", tier: "C", cat: "GAME", kw: "Punch Club", text: "Punch Club 1&2 / Graveyard Keeper / Enter the Gungeon: Decompile Assembly-CSharp.dll in dnSpyEx", deavers: false }},
+      {{ id: "q_c_4", tier: "C", cat: "GAME", kw: "Stardew Valley", text: "Stardew Valley & Terraria: JIT signature scanning for Terraria.Player::Update & wing flight time", deavers: false }},
+      {{ id: "q_cp_1", tier: "C+", cat: "GAME", kw: "Lethal Company", text: "Lethal Company & Unturned: Write custom BepInEx + Harmony C# runtime hooks (PlayerControllerB)", deavers: false }},
+      {{ id: "q_cp_2", tier: "C+", cat: "GAME", kw: "Subnautica", text: "Subnautica: Below Zero / RimWorld / ULTRAKILL: LiveMixin health, OxygenManager & Harmony prefixes", deavers: false }},
+      {{ id: "q_cp_3", tier: "C+", cat: "SOFT", kw: "KeePass", text: "KeePass 2.x (KDBX v4 Vault): Audit KDBX 4.0 binary header, Argon2d params & ProtectedBinary XOR RAM", deavers: false }},
       {{ id: "q_bm_1", tier: "B-", cat: "DOJO", kw: "lab08_3d_aim_and_w2s", text: "[In-Repo Lab 08] Compute 3D Camera Pitch/Yaw Euler angles & 4x4 ViewMatrix W2S to hit all 3 Phantom Drones", deavers: false }},
-      {{ id: "q_bm_2", tier: "B-", cat: "GAME", kw: "Skyrim Special Edition", text: "Skyrim Special Edition & Mount & Blade: Warband — PlayerCharacter singleton, ActorValueOwner VMT & SKSE", deavers: false }},
-      {{ id: "q_bm_3", tier: "B-", cat: "SOFT", kw: "sqlite3.dll", text: "SQLite3 Engine (sqlite3.dll) — Reverse 100-byte DB header, B-Tree pages & sqlite3VdbeExec bytecode VM", deavers: false }},
+      {{ id: "q_bm_2", tier: "B-", cat: "GAME", kw: "Skyrim Special Edition", text: "Skyrim Special Edition & Mount & Blade: Warband: PlayerCharacter singleton, ActorValueOwner VMT & SKSE", deavers: false }},
+      {{ id: "q_bm_3", tier: "B-", cat: "SOFT", kw: "sqlite3.dll", text: "SQLite3 Engine (sqlite3.dll): Reverse 100-byte DB header, B-Tree pages & sqlite3VdbeExec bytecode VM", deavers: false }},
       {{ id: "q_b_1", tier: "B", cat: "DOJO", kw: "crackme05_antidebug_crc", text: "[In-Repo Crackme 05] Bypass IsDebuggerPresent, PEB & 0xCC INT3 scanner using Hardware Breakpoints (DR0-DR3)", deavers: false }},
-      {{ id: "q_b_2", tier: "B", cat: "GAME", kw: "Garry's Mod", text: "CS: Source / Garry's Mod / Half-Life 2 — Dump Source Netvars, hook CreateMove VMT & extract [3][4] bones", deavers: false }},
-      {{ id: "q_b_3", tier: "B", cat: "GAME", kw: "Spec Ops: The Line", text: "Spec Ops: The Line / A Story About My Uncle / Injustice — UE3 GObjects & GNames SDK scanning", deavers: false }},
-      {{ id: "q_b_4", tier: "B", cat: "SOFT", kw: "PuTTY", text: "PuTTY & WinSCP (SSH Client) — Locate in-memory SSH session keys & hook cleartext send/recv buffers", deavers: false }},
+      {{ id: "q_b_2", tier: "B", cat: "GAME", kw: "Garry's Mod", text: "CS: Source / Garry's Mod / Half-Life 2: Dump Source Netvars, hook CreateMove VMT & extract [3][4] bones", deavers: false }},
+      {{ id: "q_b_3", tier: "B", cat: "GAME", kw: "Spec Ops: The Line", text: "Spec Ops: The Line / A Story About My Uncle / Injustice: UE3 GObjects & GNames scanning", deavers: false }},
+      {{ id: "q_b_4", tier: "B", cat: "SOFT", kw: "PuTTY", text: "PuTTY & WinSCP (SSH Client): Locate in-memory SSH session keys & hook cleartext send/recv buffers", deavers: false }},
       {{ id: "q_bp_1", tier: "B+", cat: "DOJO", kw: "lab09_internal_hook", text: "[In-Repo Lab 09] Inject internal_hook_lab09.dll to invoke Engine_SpawnMythicChest(0x1337BEEF) internally", deavers: false }},
-      {{ id: "q_bp_2", tier: "B+", cat: "GAME", kw: "Euro Truck Simulator 2", text: "Euro Truck Simulator 2 & Assetto Corsa — SCS Telemetry shared memory, speed limiter & physics structs", deavers: false }},
-      {{ id: "q_bp_3", tier: "B+", cat: "GAME", kw: "Grand Theft Auto V", text: "GTA V Legacy (Story Mode) & HITMAN 2 — RAGE WorldPtr/ReplayInterface & Glacier 2 ZActor RTTI", deavers: false }},
-      {{ id: "q_bp_4", tier: "B+", cat: "SOFT", kw: "libavcodec", text: "VLC Media Player & FFmpeg (libavcodec) — Audit MP4/MKV moov/trak box demuxers & SIMD decode loops", deavers: false }},
-      {{ id: "q_am_1", tier: "A-", cat: "GAME", kw: "KovaaK", text: "KovaaK's & Escape the Backrooms — Dump UE4 SDK with Dumper-7, traverse GWorld->Actors & hook ProcessEvent", deavers: false }},
-      {{ id: "q_am_2", tier: "A-", cat: "GAME", kw: "Palworld", text: "Palworld & Manor Lords & PEAK — UE5 FNamePool decryption, Pal capture formulas & regional wealth", deavers: false }},
-      {{ id: "q_am_3", tier: "A-", cat: "SOFT", kw: "NtQuerySystemInformation", text: "Sysinternals Procmon / System Informer — Audit undocumented ntdll.dll (NtQuerySystemInformation) calls", deavers: false }},
+      {{ id: "q_bp_2", tier: "B+", cat: "GAME", kw: "Euro Truck Simulator 2", text: "Euro Truck Simulator 2 & Assetto Corsa: SCS Telemetry shared memory, speed limiter & physics structs", deavers: false }},
+      {{ id: "q_bp_3", tier: "B+", cat: "GAME", kw: "Grand Theft Auto V", text: "GTA V Legacy (Story Mode) & HITMAN 2: RAGE WorldPtr/ReplayInterface & Glacier 2 ZActor RTTI", deavers: false }},
+      {{ id: "q_bp_4", tier: "B+", cat: "SOFT", kw: "libavcodec", text: "VLC Media Player & FFmpeg (libavcodec): Audit MP4/MKV moov/trak box demuxers & SIMD decode loops", deavers: false }},
+      {{ id: "q_am_1", tier: "A-", cat: "GAME", kw: "KovaaK", text: "KovaaK's & Escape the Backrooms: Dump UE4 SDK with Dumper-7, traverse GWorld->Actors & hook ProcessEvent", deavers: false }},
+      {{ id: "q_am_2", tier: "A-", cat: "GAME", kw: "Palworld", text: "Palworld & Manor Lords & PEAK: UE5 FNamePool decryption, Pal capture formulas & regional wealth", deavers: false }},
+      {{ id: "q_am_3", tier: "A-", cat: "SOFT", kw: "NtQuerySystemInformation", text: "Sysinternals Procmon / System Informer: Audit undocumented ntdll.dll (NtQuerySystemInformation) calls", deavers: false }},
       {{ id: "q_a_1", tier: "A", cat: "DOJO", kw: "crackme06_custom_vm", text: "[In-Repo Crackme 06] Disassemble g_BytecodeProgram[] in our 12-opcode Custom Stack VM to recover 'VM_KING!'", deavers: false }},
-      {{ id: "q_a_2", tier: "A", cat: "GAME", kw: "Aimlabs", text: "Aimlabs & Slime Rancher 2 — Run Il2CppDumper on GameAssembly.dll & hook stripped native methods with MinHook", deavers: false }},
-      {{ id: "q_a_3", tier: "A", cat: "SOFT", kw: "libwireshark", text: "Wireshark (libwireshark.dll) — Reverse dissector tables & write a custom game protocol dissector", deavers: false }},
+      {{ id: "q_a_2", tier: "A", cat: "GAME", kw: "Aimlabs", text: "Aimlabs & Slime Rancher 2: Run Il2CppDumper on GameAssembly.dll & hook stripped native methods with MinHook", deavers: false }},
+      {{ id: "q_a_3", tier: "A", cat: "SOFT", kw: "libwireshark", text: "Wireshark (libwireshark.dll): Reverse dissector tables & write a custom game protocol dissector", deavers: false }},
       {{ id: "q_ap_1", tier: "A+", cat: "DOJO", kw: "lab10_integrity_boss", text: "[In-Repo Lab 10 BOSS] Defeat Archon of Silicon without tripping .text CRC32 Guard (VMT hook or XOR math)", deavers: false }},
-      {{ id: "q_ap_2", tier: "A+", cat: "GAME", kw: "PAYDAY 2", text: "PAYDAY 2 & Don't Starve Together — Hook LuaJIT / lua_State* bridges (SuperBLT / ThePlayer structs)", deavers: false }},
-      {{ id: "q_ap_3", tier: "A+", cat: "GAME", kw: "Civilization VI", text: "Civilization VI / SAO: Hollow Realization / Dragon Age: Inquisition — Frostbite 3 TypeInfo & Fog of War", deavers: false }},
-      {{ id: "q_ap_4", tier: "A+", cat: "SOFT", kw: "UPX", text: "UPX Manual Unpacking Lab — Trace tail-jump to OEP in x64dbg, dump process & rebuild IAT with Scylla", deavers: false }},
-      {{ id: "q_sm_1", tier: "S-", cat: "GAME", kw: "Elden Ring", text: "Dark Souls III / Sekiro / Elden Ring (Offline) — WorldChrMan, CSChrIns, i-frame flags & Param tables", deavers: false }},
-      {{ id: "q_sm_2", tier: "S-", cat: "GAME", kw: "Armored Core VI", text: "Armored Core VI & Monster Hunter: World — Dantelion ACS stagger gauges & MT Framework part thresholds", deavers: false }},
-      {{ id: "q_sm_3", tier: "S-", cat: "SOFT", kw: "Blender", text: "Blender (.blend SDNA) & Godot Engine (ClassDB) — Reverse serialized C struct DNA blocks & reflection", deavers: false }},
+      {{ id: "q_ap_2", tier: "A+", cat: "GAME", kw: "PAYDAY 2", text: "PAYDAY 2 & Don't Starve Together: Hook LuaJIT / lua_State* bridges (SuperBLT / ThePlayer structs)", deavers: false }},
+      {{ id: "q_ap_3", tier: "A+", cat: "GAME", kw: "Civilization VI", text: "Civilization VI / SAO: Hollow Realization / Dragon Age: Inquisition: Frostbite 3 TypeInfo & Fog of War", deavers: false }},
+      {{ id: "q_ap_4", tier: "A+", cat: "SOFT", kw: "UPX", text: "UPX Manual Unpacking Lab: Trace tail-jump to OEP in x64dbg, dump process & rebuild IAT with Scylla", deavers: false }},
+      {{ id: "q_sm_1", tier: "S-", cat: "GAME", kw: "Elden Ring", text: "Dark Souls III / Sekiro / Elden Ring (Offline): WorldChrMan, CSChrIns, i-frame flags & Param tables", deavers: false }},
+      {{ id: "q_sm_2", tier: "S-", cat: "GAME", kw: "Armored Core VI", text: "Armored Core VI & Monster Hunter: World: Dantelion ACS stagger gauges & MT Framework part thresholds", deavers: false }},
+      {{ id: "q_sm_3", tier: "S-", cat: "SOFT", kw: "Blender", text: "Blender (.blend SDNA) & Godot Engine (ClassDB): Reverse serialized C struct DNA blocks & reflection", deavers: false }},
       {{ id: "q_s_1", tier: "S", cat: "DOJO", kw: "crackme07_ollvm_mba", text: "[In-Repo Crackme 07] Simplify Mixed Boolean-Arithmetic (MBA) & deflatten the O-LLVM state machine", deavers: false }},
-      {{ id: "q_s_2", tier: "S", cat: "GAME", kw: "Factorio", text: "Factorio / Noita / Teardown / Dwarf Fortress — Custom SoA slab allocators & cellular automata pixel grids", deavers: false }},
-      {{ id: "q_s_3", tier: "S", cat: "SOFT", kw: "PyInstaller", text: "PyInstaller & Electron V8 Snapshots — Extract CArchive .pyc code objects & repair magic headers", deavers: false }},
-      {{ id: "q_sp_1", tier: "S+", cat: "GAME", kw: "Breath of the Wild", text: "Zelda: BOTW (Cemu PowerPC Big-Endian) & TOTK (Ryujinx ARM64) — Cross-arch memory & instruction patching", deavers: false }},
-      {{ id: "q_sp_2", tier: "S+", cat: "GAME", kw: "Bloodborne", text: "Bloodborne (shadPS4) & Persona 5 (RPCS3 Cell SPU) — System V AMD64 .sprx modules & 0x300000000 RAM", deavers: false }},
-      {{ id: "q_sp_3", tier: "S+", cat: "SOFT", kw: "QEMU", text: "QEMU / Unicorn Engine (TCG JIT) — Trace how guest ARM64/MIPS blocks translate to host x86_64 code", deavers: false }},
-      {{ id: "q_ssm_1", tier: "SS-", cat: "GAME", kw: "Lineage 2", text: "Lineage 2 Chronicle 2 (L2.exe & Study Server) — Blowfish/RSA packet crypto & opcode reconstruction", deavers: false }},
-      {{ id: "q_ssm_2", tier: "SS-", cat: "GAME", kw: "osu!", text: "osu! (Offline Framework) & Minecraft Java (JNI/JVMTI) — .osr LZMA replay parser & C++ JVM attachment", deavers: false }},
-      {{ id: "q_ssm_3", tier: "SS-", cat: "SOFT", kw: "OpenSSL", text: "OpenSSL (libcrypto) & libsodium — Identify AES-NI, SHA-256 constants & ChaCha20 quarter-rounds in stripped bins", deavers: false }},
-      {{ id: "q_ss_1", tier: "SS", cat: "TOOL", kw: "ChaCha20 Packer", text: "Custom ELF64/PE64 ChaCha20 Packer & Reflective Loader — Trace memfd_create/VirtualAlloc & auto-unpack", deavers: false }},
-      {{ id: "q_ss_2", tier: "SS", cat: "GAME", kw: "No Man's Sky", text: "No Man's Sky & Vintage SecuROM/SafeDisc Binaries — Procedural voxel seeds, OEP recovery & IAT fixing", deavers: false }},
-      {{ id: "q_ss_3", tier: "SS", cat: "SOFT", kw: "FLARE-On", text: "Mandiant FLARE-On CTF Challenges (Stages 1–5) — Multi-layered PE, custom encoding & shellcode analysis", deavers: false }},
-      {{ id: "q_ssp_1", tier: "SS+", cat: "GAME", kw: "Red Dead Redemption 2", text: "Red Dead Redemption 2 (Offline Checksum Study) — Analyze Arxan .text integrity threads & stealth VMT hooks", deavers: false }},
-      {{ id: "q_ssp_2", tier: "SS+", cat: "DOJO", kw: "VMProtect", text: "VMProtect v2/v3 & Themida CrackMes — Trace VM_Enter, log VIP handler dispatches & recover stolen OEP bytes", deavers: false }},
+      {{ id: "q_s_2", tier: "S", cat: "GAME", kw: "Factorio", text: "Factorio / Noita / Teardown / Dwarf Fortress: Custom SoA slab allocators & cellular automata pixel grids", deavers: false }},
+      {{ id: "q_s_3", tier: "S", cat: "SOFT", kw: "PyInstaller", text: "PyInstaller & Electron V8 Snapshots: Extract CArchive .pyc code objects & repair magic headers", deavers: false }},
+      {{ id: "q_sp_1", tier: "S+", cat: "GAME", kw: "Breath of the Wild", text: "Zelda: BOTW (Cemu PowerPC Big-Endian) & TOTK (Ryujinx ARM64): Cross-arch memory & instruction patching", deavers: false }},
+      {{ id: "q_sp_2", tier: "S+", cat: "GAME", kw: "Bloodborne", text: "Bloodborne (shadPS4) & Persona 5 (RPCS3 Cell SPU): System V AMD64 .sprx modules & 0x300000000 RAM", deavers: false }},
+      {{ id: "q_sp_3", tier: "S+", cat: "SOFT", kw: "QEMU", text: "QEMU / Unicorn Engine (TCG JIT): Trace how guest ARM64/MIPS blocks translate to host x86_64 code", deavers: false }},
+      {{ id: "q_ssm_1", tier: "SS-", cat: "GAME", kw: "Lineage 2", text: "Lineage 2 Chronicle 2 (L2.exe & Study Server): Blowfish/RSA packet crypto & opcode reconstruction", deavers: false }},
+      {{ id: "q_ssm_2", tier: "SS-", cat: "GAME", kw: "osu!", text: "osu! (Offline Framework) & Minecraft Java (JNI/JVMTI): .osr LZMA replay parser & C++ JVM attachment", deavers: false }},
+      {{ id: "q_ssm_3", tier: "SS-", cat: "SOFT", kw: "OpenSSL", text: "OpenSSL (libcrypto) & libsodium: Identify AES-NI, SHA-256 constants & ChaCha20 quarter-rounds in stripped bins", deavers: false }},
+      {{ id: "q_ss_1", tier: "SS", cat: "TOOL", kw: "ChaCha20 Packer", text: "Custom ELF64/PE64 ChaCha20 Packer & Reflective Loader: Trace memfd_create/VirtualAlloc & auto-unpack", deavers: false }},
+      {{ id: "q_ss_2", tier: "SS", cat: "GAME", kw: "No Man's Sky", text: "No Man's Sky & Vintage SecuROM/SafeDisc Binaries: Procedural voxel seeds, OEP recovery & IAT fixing", deavers: false }},
+      {{ id: "q_ss_3", tier: "SS", cat: "SOFT", kw: "FLARE-On", text: "Mandiant FLARE-On CTF Challenges (Stages 1 to 5): Multi-layered PE, custom encoding & shellcode analysis", deavers: false }},
+      {{ id: "q_ssp_1", tier: "SS+", cat: "GAME", kw: "Red Dead Redemption 2", text: "Red Dead Redemption 2 (Offline Checksum Study): Analyze Arxan .text integrity threads & stealth VMT hooks", deavers: false }},
+      {{ id: "q_ssp_2", tier: "SS+", cat: "DOJO", kw: "VMProtect", text: "VMProtect v2/v3 & Themida CrackMes: Trace VM_Enter, log VIP handler dispatches & recover stolen OEP bytes", deavers: false }},
       {{ id: "q_ssp_3", tier: "SS+", cat: "TOOL", kw: "Frida", text: "Write a Dynamic Binary Instrumentation (Frida / Pin) tracer to log virtualized API exits", deavers: false }},
       {{ id: "q_sssm_1", tier: "SSS-", cat: "DOJO", kw: "crackme08_z3_symbolic", text: "[In-Repo Crackme 08 BOSS] Solve the 10 coupled algebraic/XOR equations using Python Z3 SMT Solver ('Z3_MAGE!')", deavers: false }},
       {{ id: "q_sssm_2", tier: "SSS-", cat: "TOOL", kw: "Miasm", text: "Write an automated O-LLVM Control-Flow Deflattener & MBA Simplifier using Miasm / Triton / Z3", deavers: false }},
-      {{ id: "q_sssm_3", tier: "SSS-", cat: "SOFT", kw: "angr", text: "Automated CrackMe & Bomb-Lab Solver with angr & AFL++ — Symbolic bitvectors (claripy.BVS) & path pruning", deavers: false }},
-      {{ id: "q_sss_1", tier: "SSS", cat: "SOFT", kw: "QEMU/KVM", text: "QEMU/KVM Virtual Machine Memory Introspection (Linux Host -> Guest) — Walk x64 CR3->PML4 page tables", deavers: false }},
-      {{ id: "q_sss_2", tier: "SSS", cat: "TOOL", kw: "MmCopyVirtualMemory", text: "Custom Windows Kernel Driver (Ring-0 WDK) — Implement IOCTL, MmCopyVirtualMemory & EPROCESS walking", deavers: false }},
-      {{ id: "q_sss_3", tier: "SSS", cat: "TOOL", kw: "EPT Shadow", text: "Custom Tiny Hypervisor (Intel VT-x / AMD-V EPT Shadow Page Hooking) — Split Execute-Only vs Read views", deavers: false }},
-      {{ id: "q_sssp_1", tier: "SSS+", cat: "SOFT", kw: "decomp.me", text: "Matching Decompilation (decomp.me / DevilutionX / SM64) — Achieve a 100% byte-for-byte identical C++ match", deavers: false }},
-      {{ id: "q_sssp_2", tier: "SSS+", cat: "GAME", kw: "Star Citizen", text: "OpenMW / OpenRCT2 / Star Citizen (64-bit Planetary Coords) — Reimplement proprietary formats & physics", deavers: false }},
-      {{ id: "q_sssp_3", tier: "SSS+", cat: "TOOL", kw: "SLEIGH", text: "Ghidra Custom SLEIGH Processor Module — Author a .slaspec specification for an undocumented CPU/VM", deavers: false }},
-      {{ id: "q_ssspp_1", tier: "SSS++", cat: "TOOL", kw: "Remill", text: "Automated Binary Lifter (x86_64 / VM Bytecode -> LLVM IR) — Strip obfuscation with LLVM opt -O3 passes", deavers: false }},
-      {{ id: "q_ssspp_2", tier: "SSS++", cat: "SOFT", kw: "Glitching", text: "Silicon/Firmware Glitching & BootROM RE (ESP32-S3 / ARM Cortex-M) — SPI/JTAG dump & fault injection", deavers: false }},
+      {{ id: "q_sssm_3", tier: "SSS-", cat: "SOFT", kw: "angr", text: "Automated CrackMe & Bomb-Lab Solver with angr & AFL++: Symbolic bitvectors (claripy.BVS) & path pruning", deavers: false }},
+      {{ id: "q_sss_1", tier: "SSS", cat: "SOFT", kw: "QEMU/KVM", text: "QEMU/KVM Virtual Machine Memory Introspection (Linux Host -> Guest): Walk x64 CR3->PML4 page tables", deavers: false }},
+      {{ id: "q_sss_2", tier: "SSS", cat: "TOOL", kw: "MmCopyVirtualMemory", text: "Custom Windows Kernel Driver (Ring-0 WDK): Implement IOCTL, MmCopyVirtualMemory & EPROCESS walking", deavers: false }},
+      {{ id: "q_sss_3", tier: "SSS", cat: "TOOL", kw: "EPT Shadow", text: "Custom Tiny Hypervisor (Intel VT-x / AMD-V EPT Shadow Page Hooking): Split Execute-Only vs Read views", deavers: false }},
+      {{ id: "q_sssp_1", tier: "SSS+", cat: "SOFT", kw: "decomp.me", text: "Matching Decompilation (decomp.me / DevilutionX / SM64): Achieve a 100% byte-for-byte identical C++ match", deavers: false }},
+      {{ id: "q_sssp_2", tier: "SSS+", cat: "GAME", kw: "Star Citizen", text: "OpenMW / OpenRCT2 / Star Citizen (64-bit Planetary Coords): Reimplement proprietary formats & physics", deavers: false }},
+      {{ id: "q_sssp_3", tier: "SSS+", cat: "TOOL", kw: "SLEIGH", text: "Ghidra Custom SLEIGH Processor Module: Author a .slaspec specification for an undocumented CPU/VM", deavers: false }},
+      {{ id: "q_ssspp_1", tier: "SSS++", cat: "TOOL", kw: "Remill", text: "Automated Binary Lifter (x86_64 / VM Bytecode -> LLVM IR): Strip obfuscation with LLVM opt -O3 passes", deavers: false }},
+      {{ id: "q_ssspp_2", tier: "SSS++", cat: "SOFT", kw: "Glitching", text: "Silicon/Firmware Glitching & BootROM RE (ESP32-S3 / ARM Cortex-M): SPI/JTAG dump & fault injection", deavers: false }},
       {{ id: "q_ssspp_3", tier: "SSS++", cat: "GAME", kw: "Lindbergh", text: "Arcade Crypto Dongle Emulation & GPU Shader Decompiler (d3d11.dll proxy / HLSL DXBC/SPIR-V)", deavers: false }}
     ];
 
     const STORAGE_KEY = "re_rpg_journey_state_v2";
+    const THEME_KEY = "re_dojo_theme";
+    const VALID_THEMES = ["sumi", "washi", "oled", "slate", "sepia"];
+    const THEME_LABELS = {{
+      system: "System Auto",
+      sumi: "Sumi Dark",
+      washi: "Washi Light",
+      oled: "Kuro OLED",
+      slate: "Disassembler Slate",
+      sepia: "Warm Sepia"
+    }};
     let state = {{
       playerName: "New Challenger",
-      theme: "dimmed",
-      brightness: 95,
       checked: {{}},
       customQuests: []
     }};
-
     let lastGradedResult = null;
+    let activeEngineChip = "";
 
-    function changeTheme(themeName) {{
-      document.documentElement.setAttribute("data-theme", themeName);
-      state.theme = themeName;
-      saveState();
+    // Sync active theme across document attribute, color-scheme meta, topbar select, and Sync cards.
+    function getStoredTheme() {{
+      try {{
+        const v = localStorage.getItem(THEME_KEY);
+        return VALID_THEMES.includes(v) ? v : "system";
+      }} catch (e) {{
+        return "system";
+      }}
+    }}
+    function applyThemeUI() {{
+      const active = getStoredTheme();
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (active === "system") {{
+        document.documentElement.removeAttribute("data-theme");
+        if (meta) meta.content = "light dark";
+      }} else {{
+        document.documentElement.setAttribute("data-theme", active);
+        if (meta) meta.content = active === "washi" ? "light" : "dark";
+      }}
+
+      const picker = document.getElementById("themePicker");
+      if (picker) picker.value = active;
+
+      document.querySelectorAll("[data-theme-choice]").forEach(btn => {{
+        btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === active));
+      }});
+      // Force full repaint when switching between light and dark color schemes in Chromium.
+      void document.documentElement.offsetHeight;
+    }}
+    function setExplicitTheme(mode, silent = false) {{
+      const next = VALID_THEMES.includes(mode) ? mode : "system";
+      try {{
+        if (next === "system") localStorage.removeItem(THEME_KEY);
+        else localStorage.setItem(THEME_KEY, next);
+      }} catch (e) {{}}
+      applyThemeUI();
+      if (!silent) showToast("Theme: " + (THEME_LABELS[next] || next));
+    }}
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyThemeUI);
+    window.addEventListener("storage", e => {{
+      if (e.key === THEME_KEY) applyThemeUI();
+    }});
+
+    // Toggle between 8-stage mastery list and 5-axis SVG radar.
+    function setSideView(mode) {{
+      const stagesEl = document.getElementById("uiSkillGrid");
+      const radarEl = document.getElementById("radarViewBox");
+      const btnStages = document.getElementById("btnViewStages");
+      const btnRadar = document.getElementById("btnViewRadar");
+      const titleEl = document.getElementById("sidePanelTitle");
+      const isRadar = mode === "radar";
+      stagesEl.hidden = isRadar;
+      radarEl.hidden = !isRadar;
+      btnStages.setAttribute("aria-pressed", String(!isRadar));
+      btnRadar.setAttribute("aria-pressed", String(isRadar));
+      titleEl.textContent = isRadar ? "5-Axis Capability Radar" : "8-Stage Mastery Matrix";
     }}
 
-    function changeBrightness(val) {{
-      document.getElementById("appRoot").style.filter = `brightness(${{val}}%)`;
-      state.brightness = parseInt(val, 10);
-      try {{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }} catch(e) {{}}
-    }}
-
+    // Local browser persistence.
     function loadState() {{
       try {{
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("re_rpg_journey_state_v1");
-        if (raw) state = Object.assign(state, JSON.parse(raw));
+        if (raw) {{
+          const parsed = JSON.parse(raw);
+          state.playerName = parsed.playerName || "New Challenger";
+          state.checked = parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {{}};
+          state.customQuests = Array.isArray(parsed.customQuests) ? parsed.customQuests : [];
+        }}
       }} catch (e) {{}}
-      document.getElementById("uiPlayerName").value = state.playerName || "New Challenger";
-      document.getElementById("themeSelect").value = state.theme || "dimmed";
-      document.documentElement.setAttribute("data-theme", state.theme || "dimmed");
-      const br = state.brightness || 95;
-      document.getElementById("brightnessRange").value = br;
-      document.getElementById("appRoot").style.filter = `brightness(${{br}}%)`;
+      document.getElementById("uiPlayerName").value = state.playerName;
     }}
 
     function saveState() {{
@@ -1409,20 +2423,50 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
       try {{
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const pill = document.getElementById("saveStatusPill");
-        pill.textContent = "💾 Saved in Browser (" + new Date().toLocaleTimeString() + ")";
+        if (pill) pill.textContent = "Saved " + new Date().toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit" }});
       }} catch (e) {{}}
       recalcAndRender();
     }}
 
     document.getElementById("uiPlayerName").addEventListener("input", saveState);
 
+    function escapeHtml(str) {{
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }}
+
+    function showToast(msg) {{
+      const region = document.getElementById("toastRegion");
+      if (!region) return;
+      const el = document.createElement("div");
+      el.className = "toast-msg";
+      el.textContent = msg;
+      region.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }}
+
+    function copyTextById(id, okMsg) {{
+      const el = document.getElementById(id);
+      if (!el) return;
+      const txt = el.textContent || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => showToast("Copy failed: select text manually"));
+      }} else {{
+        showToast("Clipboard unavailable in this context");
+      }}
+    }}
+
+    // Progression and tier breakthrough math (3 same-tier or 1 higher-tier clears tier).
     function getAllQuests() {{
       const top200Quests = TOP200_GAMES.map(g => ({{
         id: "top200_" + g.rank,
         tier: g.tier,
         cat: "GAME",
         kw: g.title.split(" ")[0],
-        text: `[Top #${{g.rank}}] ${{g.title}} (${{g.engine}}) — ${{g.what_to_find}}`,
+        text: `[Top #${{g.rank}}] ${{g.title}} (${{g.engine}}): ${{g.what_to_find}}`,
         isTop200: true
       }}));
       return DEFAULT_QUESTS.concat(state.customQuests || []).concat(top200Quests);
@@ -1434,338 +2478,6 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
         if (s >= t.lo - 0.01 && s <= t.hi + 0.01) return t;
       }}
       return TIER_META[TIER_META.length - 1];
-    }}
-
-    function updateRubricPreview() {{
-      const a1 = parseFloat(document.getElementById("axArch").value);
-      const a2 = parseFloat(document.getElementById("axMem").value);
-      const a3 = parseFloat(document.getElementById("axEng").value);
-      const a4 = parseFloat(document.getElementById("axProt").value);
-      const a5 = parseFloat(document.getElementById("axPriv").value);
-      const total = Math.min(10.0, Math.max(0.5, +(a1 + a2 + a3 + a4 + a5).toFixed(1)));
-      const tObj = scoreToTierObj(total);
-      document.getElementById("rubricPreview").textContent =
-        `Computed Score: ${{total.toFixed(1)}} / 10.0  ➔  Assigned Tier: [Tier ${{tObj.code}} — ${{tObj.title}}]`;
-      return {{ total, tier: tObj.code, rubric: {{ arch_symbols: a1, memory_indirection: a2, engine_complexity: a3, binary_protection: a4, privilege_boundary: a5 }} }};
-    }}
-
-    function addCustomTargetToLog() {{
-      const title = document.getElementById("addTitle").value.trim() || "Custom RE Target";
-      const cat = document.getElementById("addCat").value;
-      const quest = document.getElementById("addQuest").value.trim() || "Reverse structures, memory pointers, and control flow";
-      const {{ total, tier, rubric }} = updateRubricPreview();
-
-      const newQ = {{
-        id: "cust_" + Date.now(),
-        tier: tier,
-        cat: cat,
-        kw: title,
-        text: `[Custom ${{total.toFixed(1)}}/10] ${{title}} — ${{quest}}`
-      }};
-      state.customQuests.push(newQ);
-      state.checked[newQ.id] = true;
-      saveState();
-
-      const jsonSnippet = {{
-        id: newQ.id,
-        title: title,
-        category: cat === "GAME" ? "Game" : "Software",
-        computed_tier: tier,
-        computed_score: total,
-        rubric: rubric,
-        quest: quest,
-        completed: true
-      }};
-      document.getElementById("jsonOutput").textContent = JSON.stringify(jsonSnippet, null, 2);
-    }}
-
-    /* =========================================================================
-       AUTOMATED ARTIFACT GRADER (.CT / .CEA / .CPP / .CS / .PY)
-       ========================================================================= */
-    function gradeArtifactText(text, filename) {{
-      const lowerName = (filename || "").toLowerCase();
-      const isCT = lowerName.endsWith(".ct") || lowerName.endsWith(".cea") || text.includes("<CheatTable") || text.includes("[ENABLE]");
-      const ev = {{ a1: [], a2: [], a3: [], a4: [], a5: [] }};
-      let a1 = 0.4, a2 = 0.2, a3 = 0.2, a4 = 0.0, a5 = 0.0;
-      let metricsText = "";
-
-      if (isCT) {{
-        const activeText = text.replace(/\\{{[\\s\\S]*?\\}}/g, "");
-        const lowAll = text.toLowerCase();
-
-        const offsetBlocks = text.match(/<Offsets>[\\s\\S]*?<\\/Offsets>/gi) || [];
-        let maxPtrDepth = 0;
-        offsetBlocks.forEach(blk => {{
-          const offs = blk.match(/<Offset>/gi) || [];
-          if (offs.length > maxPtrDepth) maxPtrDepth = offs.length;
-        }});
-
-        const dispMatches = [...activeText.matchAll(/\\[(?:e?[a-z]{{2,3}}|r[a-z0-9]{{1,2}})\\+([0-9a-fA-F]{{2,8}})\\]/g)];
-        const allDispMatches = [...text.matchAll(/\\[(?:e?[a-z]{{2,3}}|r[a-z0-9]{{1,2}})\\+([0-9a-fA-F]{{2,8}})\\]/g)];
-        const maxDisp = dispMatches.reduce((m, x) => Math.max(m, parseInt(x[1], 16)), 0);
-        const maxContextDisp = allDispMatches.reduce((m, x) => Math.max(m, parseInt(x[1], 16)), 0);
-
-        const aobCount = (activeText.match(/\\baobscan(?:module|region)?\\b/gi) || []).length;
-        const allocCount = (activeText.match(/\\balloc\\s*\\(/gi) || []).length;
-        const luaCount = (text.match(/\\{{\\$lua\\}}|<LuaScript>/gi) || []).length;
-        const nearAlloc64 = (activeText.match(/alloc\\s*\\(\\s*\\w+\\s*,\\s*\\$?[0-9a-fA-F]+\\s*,\\s*\\w+\\s*\\)/gi) || []).length;
-        const cmpBranches = (activeText.match(/\\b(cmp|test)\\b[\\s\\S]*?\\b(je|jne|jz|jnz|jg|jl|ja|jb|jle|jge|jbe|jnl)\\b/gi) || []).length;
-
-        if (/big endian|cemu|rpcs3|ryujinx|arm64|powerpc/i.test(lowAll)) {{
-          a1 = 2.0; ev.a1.push("Cross-ISA Emulator / Big-Endian target (2.0)");
-        }} else if (/gameassembly\\.dll|il2cpp|global-metadata/i.test(lowAll)) {{
-          a1 = 1.7; ev.a1.push("Unity IL2CPP Native Assembly (1.7)");
-        }} else if (/gobjects|gnames|uworld|fnamepool|processevent/i.test(lowAll)) {{
-          a1 = 1.5; ev.a1.push("Unreal Engine 4/5 Reflection (1.5)");
-        }} else if (/unityplayer\\.dll|mono_|launchmonodatacollector/i.test(lowAll) || (/\\b(rax|rcx|rdx|r8|r9|r11|movsxd)\\b/i.test(text) && /call\\s+r1[0-5]/i.test(text))) {{
-          a1 = 1.15; ev.a1.push("64-bit Unity / Managed JIT Runtime (x64 + JIT trampolines) (1.15)");
-        }} else if (/\\b(rax|rcx|rdx|r8|r9|r11|movsxd|qword ptr)\\b/i.test(text)) {{
-          a1 = 1.0; ev.a1.push("Native x86_64 Architecture (64-bit registers) (1.0)");
-        }} else if (/isaac-ng\\.exe/i.test(lowAll)) {{
-          a1 = 0.95; ev.a1.push("Custom C++20 Game Engine (`isaac-ng.exe`) (0.95)");
-        }} else if (/engine\\.dll|core\\.dll|render\\.dll/i.test(lowAll)) {{
-          a1 = 0.75; ev.a1.push("Multi-module C++ Engine (`Engine.dll` / `Core.dll`) (0.75)");
-        }} else if (/popcapgame1\\.exe|plantsvszombies/i.test(lowAll)) {{
-          a1 = 0.55; ev.a1.push("32-bit C++ Framework (`popcapgame1.exe` x86) (0.55)");
-        }} else {{
-          a1 = 0.4; ev.a1.push("Standard 32-bit x86 target (0.4)");
-        }}
-
-        if (maxPtrDepth >= 5) {{
-          a2 = 1.05; ev.a2.push(`Deep ${{maxPtrDepth}}-level pointer chains (${{offsetBlocks.length}} chains) (1.05)`);
-        }} else if (maxPtrDepth >= 3) {{
-          a2 = 0.80; ev.a2.push(`Multi-level ${{maxPtrDepth}}-deep pointer chains (0.80)`);
-        }} else if (maxContextDisp >= 0x10000 && maxDisp >= 0x1000) {{
-          a2 = 1.00; ev.a2.push(`Large C++ engine class offsets (active +0x${{maxDisp.toString(16).toUpperCase()}}, context +0x${{maxContextDisp.toString(16).toUpperCase()}}) (1.00)`);
-        }} else if (maxDisp >= 0x1000) {{
-          a2 = 0.65; ev.a2.push(`C++ class member offsets (up to +0x${{maxDisp.toString(16).toUpperCase()}}) (0.65)`);
-        }} else if (maxPtrDepth >= 1 || maxDisp > 0) {{
-          a2 = 0.45; ev.a2.push(`Struct displacement addressing (+0x${{maxDisp.toString(16).toUpperCase()}}) (0.45)`);
-        }} else {{
-          a2 = 0.20; ev.a2.push("Direct / static addressing (0.20)");
-        }}
-        if (/mov\\s+\\w+,\\s*\\[[^\\]]+\\][\\s\\S]*?test\\s+\\w+,\\s*\\w+[\\s\\S]*?jz/i.test(activeText)) {{
-          a2 = +(Math.min(2.0, a2 + 0.20)).toFixed(2);
-          ev.a2.push("Manual NULL-checked pointer walk inside assembly (+0.20)");
-        }}
-
-        if (allocCount >= 1) {{
-          a3 = 0.65; ev.a3.push(`Auto Assembler codecave hooks (${{allocCount}} allocs, ${{aobCount}} AOB scans) (0.65)`);
-        }}
-        if (aobCount >= 5) {{
-          a3 += 0.25; ev.a3.push(`Multi-feature AOB script suite (${{aobCount}} injections) (+0.25)`);
-        }}
-        if (aobCount >= 8) {{
-          a3 += 0.45; ev.a3.push("Comprehensive 8+ AOB table covering multiple subsystems (+0.45)");
-        }}
-        if (/check_enemy|enemy_hit|god\\s*mode|one[\\s-]*shot/i.test(activeText) || cmpBranches >= 3) {{
-          a3 += 0.30; ev.a3.push("Shared-code entity filter (Player vs Enemy disambiguation) (+0.30)");
-        }}
-        if (luaCount >= 1) {{
-          a3 += 0.20; ev.a3.push(`Embedded Cheat Engine {{$lua}} automation (${{luaCount}} blocks) (+0.20)`);
-        }}
-        if (nearAlloc64 >= 1) {{
-          a3 += 0.35; ev.a3.push(`64-bit RIP-relative near-memory codecaves (${{nearAlloc64}} hooks) (+0.35)`);
-        }}
-        if (/Float|Double|movss|addss|subss|mulss|xmm/i.test(text)) {{
-          a3 += 0.15; ev.a3.push("Floating-point / SSE state manipulation (+0.15)");
-        }}
-        a3 = +(Math.min(2.0, a3)).toFixed(2);
-
-        if (/vmprotect|themida|arxan|vmp0/i.test(lowAll)) {{
-          a4 = 2.0; ev.a4.push("Commercial virtualizer / integrity guard target (2.0)");
-        }} else if (aobCount > 0 && nearAlloc64 > 0 && /aobscan\\(/i.test(activeText)) {{
-          a4 = 0.55; ev.a4.push("Raw JIT heap AOB scanning (moduleless dynamic CLR/Mono JIT pages) (0.55)");
-        }} else if (/\\b(rol|ror|shl|shr|cmov\\w+)\\b/i.test(text)) {{
-          a4 = 0.35; ev.a4.push("Bitwise / conditional-move (`cmov`) state logic (0.35)");
-        }} else {{
-          a4 = 0.0; ev.a4.push("Unobfuscated target binary (0.0)");
-        }}
-
-        a5 = 0.0; ev.a5.push("Ring-3 User-Mode Cheat Engine table (0.0)");
-        metricsText = `Detected .CT Metrics: AOB Injections = ${{aobCount}} | Codecave Allocs = ${{allocCount}} | Pointer Chains = ${{offsetBlocks.length}} (Max Depth = ${{maxPtrDepth}}) | Max Struct Offset = +0x${{maxDisp.toString(16).toUpperCase()}} | Lua Blocks = ${{luaCount}}`;
-      }} else {{
-        const clean = text.replace(/\\/\\*[\\s\\S]*?\\*\\/|\"\"\"[\\s\\S]*?\"\"\"/g, "").replace(/\\/\\/[^\\n]*|#[^\\n]*/g, "").toLowerCase();
-
-        if (/remill|mcsema|sleigh|llvm::|irbuilder/.test(clean)) {{ a1 = 2.0; ev.a1.push("Compiler IR / LLVM / SLEIGH lifter (2.0)"); }}
-        else if (/jni_getcreatedjavavms|jvmti|cemu|arm64/.test(clean)) {{ a1 = 1.8; ev.a1.push("Cross-ISA / JVM Native Interface (1.8)"); }}
-        else if (/il2cpp|gameassembly\\.dll|lua_state/.test(clean)) {{ a1 = 1.6; ev.a1.push("IL2CPP / Embedded Lua VM internals (1.6)"); }}
-        else if (/dllmain|virtualprotect|vtable|worldtoscreen|calceulerangles|getprocaddress/.test(clean)) {{ a1 = 1.35; ev.a1.push("Native x64 C++ Engine ABI / VMT / 3D Math (1.35)"); }}
-        else if (/harmonypatch|bepinex|dnspy/.test(clean)) {{ a1 = 1.0; ev.a1.push("Managed .NET / Harmony runtime patching (1.0)"); }}
-        else if (/openprocess|readprocessmemory|writeprocessmemory|e_lfanew|inspect_pe/.test(clean)) {{ a1 = 0.80; ev.a1.push("Win32 Process & PE Header APIs (0.80)"); }}
-        else {{ a1 = 0.50; ev.a1.push("Standard user-mode binary / script (0.50)"); }}
-
-        if (/\\b(cr3|pml4|mmcopyvirtualmemory|eprocess)\\b/.test(clean)) {{ a2 = 2.0; ev.a2.push("x64 CR3 Page Table / Kernel memory walk (2.0)"); }}
-        else if (/vtable|vmt|virtualprotect|getprocaddress|fnspawn/.test(clean)) {{ a2 = 1.5; ev.a2.push("In-process function pointer / VMT resolution (1.5)"); }}
-        else if (/viewmatrix|worldtoscreen|clipw|ndcx/.test(clean)) {{ a2 = 1.45; ev.a2.push("4x4 View-Projection matrix & clip-space vectors (1.45)"); }}
-        else if (/resolvepointerchain|offsets|e_lfanew/.test(clean)) {{ a2 = 0.90; ev.a2.push("Multi-level dynamic pointer chain / PE header walk (0.90)"); }}
-        else {{ a2 = 0.40; ev.a2.push("Direct buffer / struct parsing (0.40)"); }}
-
-        if (/z3|solver\\s*\\(\\)|bitvec|angr|claripy|disassemble_crackme06_vm/.test(clean)) {{ a3 = 2.0; ev.a3.push("Automated SMT Theorem Proving (Z3) & Custom VM Disassembler (2.0)"); }}
-        else if (/trampoline|minhook|mh_createhook|internalworkerthread/.test(clean)) {{ a3 = 1.85; ev.a3.push("Internal DLL worker thread & native function hook (1.85)"); }}
-        else if (/worldtoscreen|calceulerangles|atan2/.test(clean)) {{ a3 = 1.75; ev.a3.push("3D Linear Algebra, Perspective Divide & Aimbot Trig (1.75)"); }}
-        else if (/aob|shannon_entropy|math\\.log2/.test(clean)) {{ a3 = 1.40; ev.a3.push("Wildcard AOB scanner & Shannon entropy analyzer (1.40)"); }}
-        else if (/readprocessmemory|writeprocessmemory/.test(clean)) {{ a3 = 0.85; ev.a3.push("External Win32 RPM/WPM trainer loop (0.85)"); }}
-        else {{ a3 = 0.50; ev.a3.push("Standard control flow logic (0.50)"); }}
-
-        if (/disassemble_crackme06_vm|z3|bitvec|claripy/.test(clean)) {{ a4 = 2.5; ev.a4.push("Custom Stack VM Bytecode & Z3 Symbolic Constraint Solving (2.5)"); }}
-        else if (/isdebuggerpresent|ntqueryinformationprocess|rdtsc|shannon_entropy/.test(clean)) {{ a4 = 1.1; ev.a4.push("Anti-Debugging / Packer Entropy / Hash detection (1.1)"); }}
-        else if (/rol8|ror8/.test(clean)) {{ a4 = 0.5; ev.a4.push("Bitwise XOR / ROL / ROR cipher inversion (0.5)"); }}
-        else {{ a4 = 0.0; ev.a4.push("Unobfuscated target (0.0)"); }}
-
-        if (/iocreatedevice|mmcopyvirtualmemory|memflow/.test(clean)) {{ a5 = 1.5; ev.a5.push("Ring-0 Kernel / KVM VMI boundary (1.5)"); }}
-        else if (/disassemble_crackme06_vm/.test(clean)) {{ a5 = 1.4; ev.a5.push("Multi-stage CTF & Symbolic Solver Workbench (1.4)"); }}
-        else if (/dllmain|dll_process_attach/.test(clean)) {{ a5 = 1.2; ev.a5.push("In-Process Injected Native DLL (`DLL_PROCESS_ATTACH`) (1.2)"); }}
-        else if (/openprocess/.test(clean)) {{ a5 = 0.3; ev.a5.push("Cross-process Win32 Handle (`OpenProcess`) (0.3)"); }}
-        else {{ a5 = 0.0; ev.a5.push("Standard Ring-3 utility (0.0)"); }}
-
-        metricsText = `Detected Source/Script Metrics: Lines = ${{text.split("\\n").length}} | File = ${{filename}}`;
-      }}
-
-      const total = +(Math.min(10.0, Math.max(0.5, a1 + a2 + a3 + a4 + a5))).toFixed(1);
-      const tObj = scoreToTierObj(total);
-      return {{ filename, total, tier: tObj.code, tierTitle: tObj.title, a1, a2, a3, a4, a5, ev, metricsText }};
-    }}
-
-    let activeEngineChip = "";
-
-    function showToast(msg) {{
-      const region = document.getElementById("toastRegion");
-      if (!region) return;
-      const el = document.createElement("div");
-      el.className = "toast-msg";
-      el.textContent = msg;
-      region.appendChild(el);
-      setTimeout(() => {{ el.remove(); }}, 3200);
-    }}
-
-    function loadSampleArtifact(name) {{
-      document.getElementById("gradedFileName").textContent = name;
-      document.getElementById("artifactCodeBox").value = SAMPLE_ARTIFACTS[name] || "";
-      runAutoGrader();
-      showToast(`Loaded verified artifact: ${{name}}`);
-    }}
-
-    function handleArtifactUpload(input) {{
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {{
-        document.getElementById("gradedFileName").textContent = file.name;
-        document.getElementById("artifactCodeBox").value = e.target.result;
-        runAutoGrader();
-        showToast(`Analyzed uploaded file: ${{file.name}}`);
-      }};
-      reader.readAsText(file);
-    }}
-
-    // Drag and Drop on #artifactDropzone
-    (function initDropzone() {{
-      const dz = document.getElementById("artifactDropzone");
-      if (!dz) return;
-      dz.addEventListener("dragover", e => {{ e.preventDefault(); dz.classList.add("dragover"); }});
-      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
-      dz.addEventListener("drop", e => {{
-        e.preventDefault();
-        dz.classList.remove("dragover");
-        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(ev) {{
-          document.getElementById("gradedFileName").textContent = file.name;
-          document.getElementById("artifactCodeBox").value = ev.target.result;
-          runAutoGrader();
-          showToast(`Dropped & analyzed: ${{file.name}}`);
-        }};
-        reader.readAsText(file);
-      }});
-    }})();
-
-    function runAutoGrader() {{
-      const fname = document.getElementById("gradedFileName").textContent || "artifact.CT";
-      const code = document.getElementById("artifactCodeBox").value || "";
-      const res = gradeArtifactText(code, fname);
-      lastGradedResult = res;
-
-      document.getElementById("gradeTierHeadline").textContent = `Tier ${{res.tier}} (${{res.tierTitle}})`;
-      document.getElementById("gradeScoreHeadline").textContent = `${{res.total.toFixed(1)}} / 10.0`;
-      document.getElementById("gradeMetricsBox").textContent = res.metricsText;
-
-      const rows = [
-        {{ name: "Axis 1: Arch & Runtime", val: res.a1, max: 2.0, desc: res.ev.a1.join(", ") }},
-        {{ name: "Axis 2: Memory Indirection", val: res.a2, max: 2.0, desc: res.ev.a2.join(", ") }},
-        {{ name: "Axis 3: Code & Hook Logic", val: res.a3, max: 2.0, desc: res.ev.a3.join(", ") }},
-        {{ name: "Axis 4: Protection & Obfus.", val: res.a4, max: 2.5, desc: res.ev.a4.join(", ") }},
-        {{ name: "Axis 5: Privilege Boundary", val: res.a5, max: 1.5, desc: res.ev.a5.join(", ") }}
-      ];
-      document.getElementById("gradeAxesBreakdown").innerHTML = rows.map(r => `
-        <div class="axis-bar-row">
-          <strong style="color:var(--heading);">${{r.name}}</strong>
-          <span style="color:var(--gold); font-weight:700; font-family:var(--font-mono);">+${{r.val.toFixed(2)}} / ${{r.max.toFixed(1)}}</span>
-          <span style="color:var(--muted);">${{r.desc}}</span>
-        </div>
-      `).join("");
-    }}
-
-    function addGradedArtifactAsQuest() {{
-      if (!lastGradedResult) return;
-      const newQ = {{
-        id: "graded_" + Date.now(),
-        tier: lastGradedResult.tier,
-        cat: "TOOL",
-        kw: lastGradedResult.filename,
-        text: `[Auto-Graded ${{lastGradedResult.total.toFixed(1)}}/10] ${{lastGradedResult.filename}} — Verified ${{lastGradedResult.tierTitle}} Artifact`
-      }};
-      state.customQuests.push(newQ);
-      state.checked[newQ.id] = true;
-      saveState();
-      showToast(`Claimed ${{lastGradedResult.filename}} (Tier ${{lastGradedResult.tier}} | ${{lastGradedResult.total.toFixed(1)}}/10)!`);
-    }}
-
-    function setEngineChip(engineKeyword, btn) {{
-      activeEngineChip = engineKeyword.toLowerCase();
-      document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      renderTop200();
-    }}
-
-    function renderTop200() {{
-      const q = (document.getElementById("top200Search").value || "").toLowerCase().trim();
-      const tf = document.getElementById("top200TierFilter").value;
-      const tbody = document.getElementById("top200Body");
-      if (!tbody) return;
-
-      const groupMap = {{
-        NOVICE: ["F+", "E--", "E-", "E", "E+"],
-        FRONTIER: ["D-", "D", "D+"],
-        MANAGED: ["C-", "C", "C+"],
-        AAA: ["B-", "B", "B+"],
-        MODERN: ["A-", "A", "A+"],
-        ELITE: ["S-", "S", "S+", "SS-", "SS", "SS+", "SSS-", "SSS", "SSS+", "SSS++"]
-      }};
-
-      const filtered = TOP200_GAMES.filter(g => {{
-        if (tf !== "ALL" && groupMap[tf] && !groupMap[tf].includes(g.tier)) return false;
-        if (activeEngineChip && !g.engine.toLowerCase().includes(activeEngineChip) && !g.what_to_find.toLowerCase().includes(activeEngineChip)) return false;
-        if (q && !(g.title.toLowerCase().includes(q) || g.engine.toLowerCase().includes(q) || g.what_to_find.toLowerCase().includes(q) || g.tier.toLowerCase() === q)) return false;
-        return true;
-      }});
-
-      tbody.innerHTML = filtered.map(g => {{
-        const qid = "top200_" + g.rank;
-        const done = !!state.checked[qid];
-        return `
-          <tr style="${{done ? 'background:var(--green-soft);' : ''}} cursor:pointer;" onclick="toggleQuest('${{qid}}')">
-            <td><input type="checkbox" aria-label="Mark ${{g.title}} as completed" ${{done ? 'checked' : ''}} onclick="event.stopPropagation(); toggleQuest('${{qid}}')" /></td>
-            <td><strong style="font-family:var(--font-mono);">#${{g.rank}}</strong></td>
-            <th scope="row"><strong style="color:var(--heading);">${{g.title}}</strong></th>
-            <td style="color:var(--muted);">${{g.engine}}</td>
-            <td><span class="tier-badge">${{g.tier}}</span></td>
-            <td style="color:var(--gold); font-weight:700; font-family:var(--font-mono);">${{g.diff}}</td>
-            <td>${{g.what_to_find}}</td>
-          </tr>
-        `;
-      }}).join("");
     }}
 
     function calculateProgression() {{
@@ -1793,7 +2505,7 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
 
       const clearedIndices = [];
       TIER_META.forEach((t, i) => {{
-        let samePts = counts[t.code].checked * 1;
+        const samePts = counts[t.code].checked;
         let higherPts = 0;
         for (let j = i + 1; j < TIER_META.length; j++) {{
           higherPts += counts[TIER_META[j].code].checked * 3;
@@ -1825,64 +2537,75 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
     }}
 
     function renderCharacterSheet(prog) {{
-      document.getElementById("uiRankOrb").textContent = prog.curTier.code;
-      document.getElementById("uiClassTitle").textContent =
-        `Rank: Tier ${{prog.curTier.code}} — ${{prog.curTier.title}}`;
+      const orbEl = document.getElementById("uiRankOrb");
+      orbEl.textContent = prog.curTier.code;
+      orbEl.classList.toggle("is-wide", prog.curTier.code.length >= 4);
+      document.getElementById("uiClassTitle").innerHTML =
+        `Tier ${{escapeHtml(prog.curTier.code)}}: <span>${{escapeHtml(prog.curTier.title)}}</span>`;
       document.getElementById("uiTiersCleared").textContent =
         `${{prog.clearedCount}} / ${{TIER_META.length}}`;
       document.getElementById("uiTotalExp").textContent =
-        `${{prog.totalExp.toLocaleString()}} EXP`;
-      document.getElementById("uiQuestsDone").textContent =
-        `${{prog.totalChecked}}`;
+        `${{prog.totalExp.toLocaleString("en-US")}} EXP`;
+      document.getElementById("uiQuestsDone").textContent = String(prog.totalChecked);
 
       const pct = Math.round((prog.clearedCount / TIER_META.length) * 100);
       document.getElementById("uiCampaignBar").style.width = `${{pct}}%`;
-      const track = document.getElementById("uiProgressTrack");
-      if (track) track.setAttribute("aria-valuenow", String(pct));
+      document.getElementById("uiProgressTrack").setAttribute("aria-valuenow", String(pct));
 
       const curTp = Math.min(3, prog.counts[prog.curTier.code].tp);
       document.getElementById("uiTrialLabel").textContent =
-        `Tier ${{prog.curTier.code}} Rank-Up Trial (3 Same-Tier OR 1 Higher-Tier Breakthrough):`;
+        `Tier ${{prog.curTier.code}} trial (3 same-tier or 1 higher-tier breakthrough):`;
       document.getElementById("uiTpStatus").textContent = `${{curTp}} / 3 TP`;
+      [1, 2, 3].forEach(n => {{
+        const pip = document.getElementById("pip" + n);
+        if (pip) pip.classList.toggle("filled", curTp >= n);
+      }});
 
       const nextTierObj = TIER_META[Math.min(TIER_META.length - 1, prog.curIdx + 1)];
-      const elDojo = document.getElementById("teleDojoDone");
-      const elTop = document.getElementById("teleTop200Done");
-      const elNext = document.getElementById("teleNextRank");
-      if (elDojo) elDojo.textContent = `${{prog.dojoDone}} / 18`;
-      if (elTop) elTop.textContent = `${{prog.top200Done}} / 200`;
-      if (elNext) elNext.textContent = nextTierObj ? nextTierObj.code : "MAX";
+      document.getElementById("teleDojoDone").textContent = `${{prog.dojoDone}} / 18`;
+      document.getElementById("teleTop200Done").textContent = `${{prog.top200Done}} / 200`;
+      document.getElementById("teleNextRank").textContent =
+        prog.curIdx >= TIER_META.length - 1 ? "MAX" : nextTierObj.code;
 
-      // Update 5-Axis SVG Capability Radar
       const poly = document.getElementById("radarDataPoly");
       if (poly) {{
-        const ratio = Math.max(0.18, Math.min(1.0, (prog.curIdx + 2) / TIER_META.length));
+        const ratio = Math.max(0.2, Math.min(1.0, (prog.curIdx + 2) / TIER_META.length));
         const rArch = Math.min(1.0, ratio * 1.15);
         const rPtr  = Math.min(1.0, ratio * 1.10);
         const rHook = Math.min(1.0, ratio * 1.05);
-        const rObf  = Math.min(1.0, Math.max(0.15, ratio * 0.85));
-        const rRing = Math.min(1.0, Math.max(0.15, ratio * 0.75));
-        const p1 = `110,${{(95 - 75 * rArch).toFixed(1)}}`;
-        const p2 = `${{(110 + 80 * rPtr).toFixed(1)}},${{(95 - 20 * rPtr).toFixed(1)}}`;
-        const p3 = `${{(110 + 50 * rHook).toFixed(1)}},${{(95 + 67 * rHook).toFixed(1)}}`;
-        const p4 = `${{(110 - 50 * rObf).toFixed(1)}},${{(95 + 67 * rObf).toFixed(1)}}`;
-        const p5 = `${{(110 - 80 * rRing).toFixed(1)}},${{(95 - 20 * rRing).toFixed(1)}}`;
+        const rObf  = Math.min(1.0, Math.max(0.18, ratio * 0.85));
+        const rRing = Math.min(1.0, Math.max(0.18, ratio * 0.75));
+        const p1 = `130,${{(108 - 80 * rArch).toFixed(1)}}`;
+        const p2 = `${{(130 + 84 * rPtr).toFixed(1)}},${{(108 - 24 * rPtr).toFixed(1)}}`;
+        const p3 = `${{(130 + 52 * rHook).toFixed(1)}},${{(108 + 66 * rHook).toFixed(1)}}`;
+        const p4 = `${{(130 - 52 * rObf).toFixed(1)}},${{(108 + 66 * rObf).toFixed(1)}}`;
+        const p5 = `${{(130 - 84 * rRing).toFixed(1)}},${{(108 - 24 * rRing).toFixed(1)}}`;
         poly.setAttribute("points", `${{p1}} ${{p2}} ${{p3}} ${{p4}} ${{p5}}`);
       }}
 
       const skills = [
-        {{ name: "Stage 1: Memory & Bitmasks", ok: prog.totalChecked >= 1 }},
-        {{ name: "Stage 2: Pointers & AutoAsm", ok: prog.curIdx >= 5 }},
-        {{ name: "Stage 3: Shared Code Filters", ok: prog.curIdx >= 8 }},
-        {{ name: "Stage 4: Unity Mono & .NET", ok: prog.curIdx >= 11 }},
-        {{ name: "Stage 5: C++ VMT & DLL Hooks", ok: prog.curIdx >= 14 }},
-        {{ name: "Stage 6: UE4/5 SDK & 3D W2S", ok: prog.curIdx >= 16 }},
-        {{ name: "Stage 7: IL2CPP & Custom VMs", ok: prog.curIdx >= 18 }},
-        {{ name: "Stage 8: Z3, O-LLVM & VMI", ok: prog.curIdx >= 25 }}
+        {{ name: "1. Memory & Bitmasks", ok: prog.totalChecked >= 1 }},
+        {{ name: "2. Pointers & AutoAsm", ok: prog.curIdx >= 5 }},
+        {{ name: "3. Shared Code Filters", ok: prog.curIdx >= 8 }},
+        {{ name: "4. Unity Mono & .NET", ok: prog.curIdx >= 11 }},
+        {{ name: "5. C++ VMT & DLL Hooks", ok: prog.curIdx >= 14 }},
+        {{ name: "6. UE4/5 SDK & 3D W2S", ok: prog.curIdx >= 16 }},
+        {{ name: "7. IL2CPP & Custom VMs", ok: prog.curIdx >= 18 }},
+        {{ name: "8. Z3, O-LLVM & VMI", ok: prog.curIdx >= 25 }}
       ];
+      const checkSvg = '<svg class="skill-dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      const lockSvg = '<svg class="skill-dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5"/></svg>';
       document.getElementById("uiSkillGrid").innerHTML = skills.map(s =>
-        `<div class="skill-chip ${{s.ok ? 'unlocked' : ''}}">${{s.ok ? '✅' : '🔒'}} ${{s.name}}</div>`
+        `<li class="skill-item ${{s.ok ? 'unlocked' : ''}}">${{s.ok ? checkSvg : lockSvg}}<span>${{s.name}}</span></li>`
       ).join("");
+    }}
+
+    // Campaign quest list rendering and filter reset.
+    function resetQuestFilters() {{
+      document.getElementById("searchBox").value = "";
+      document.getElementById("catFilter").value = "ALL";
+      document.getElementById("statusFilter").value = "ALL";
+      renderTiers();
     }}
 
     function renderTiers() {{
@@ -1897,7 +2620,10 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
       const container = document.getElementById("tiersContainer");
       container.innerHTML = "";
 
-      let renderedIdx = 0;
+      let renderedTiers = 0;
+      let renderedQuests = 0;
+      const clearedCheck = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
       TIER_META.forEach(t => {{
         const c = prog.counts[t.code];
         if (statF === "LOCKED" && c.cleared) return;
@@ -1906,39 +2632,41 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
         const tierQuests = quests.filter(q => {{
           if (q.tier !== t.code) return false;
           if (catF !== "ALL" && q.cat !== catF) return false;
-          if (query && !q.text.toLowerCase().includes(query) && !t.title.toLowerCase().includes(query)) return false;
+          if (query && !q.text.toLowerCase().includes(query) && !t.title.toLowerCase().includes(query) && !t.code.toLowerCase().includes(query)) return false;
           return true;
         }});
-
         if (tierQuests.length === 0) return;
 
         const tpDisplay = Math.min(3, c.tp);
-        const card = document.createElement("div");
-        // Apply deferred-tier (content-visibility: auto + contain-intrinsic-size) ONLY to off-screen cards below the initial fold
-        const deferClass = renderedIdx >= 3 ? "deferred-tier" : "";
-        renderedIdx++;
+        const card = document.createElement("article");
+        const deferClass = renderedTiers >= 3 ? "deferred-tier" : "";
+        renderedTiers++;
+        renderedQuests += tierQuests.length;
         card.className = `tier-card ${{c.cleared ? 'cleared' : ''}} ${{deferClass}}`.trim();
+
         card.innerHTML = `
-          <div class="tier-top">
-            <div>
-              <span class="tier-badge">Tier ${{t.code}}</span>
-              <strong style="margin-left:8px; color:var(--heading);">${{t.title}}</strong>
-              <span style="color:var(--muted); font-size:0.8rem; margin-left:8px;">(${{t.act}} • Diff ${{t.diff.toFixed(1)}}/10 • +${{t.exp}} EXP)</span>
+          <div class="tier-header">
+            <div class="tier-title-group">
+              <span class="tier-code">Tier ${{escapeHtml(t.code)}}</span>
+              <span class="tier-name">${{escapeHtml(t.title)}}</span>
+              <span class="tier-meta">${{escapeHtml(t.act)}} | Diff ${{t.diff.toFixed(1)}}/10 | +${{t.exp}} EXP</span>
             </div>
-            <span class="tp-pill" style="color:${{c.cleared ? 'var(--green-bright)' : 'var(--gold)'}}">
-              ${{c.cleared ? '✅ TIER CLEARED' : `⚡ ${{tpDisplay}}/3 TP`}}
+            <span class="tier-status ${{c.cleared ? 'is-cleared' : ''}}">
+              ${{c.cleared ? `${{clearedCheck}} Cleared` : `${{tpDisplay}} / 3 TP`}}
             </span>
           </div>
           <ul class="quest-list">
             ${{tierQuests.map(q => {{
               const isDone = !!state.checked[q.id];
-              const tagClass = q.cat === "DOJO" ? "tag-dojo" : q.cat === "GAME" ? "tag-game" : q.cat === "SOFT" ? "tag-soft" : "tag-tool";
-              const tagLabel = q.cat === "DOJO" ? "🧪 Dojo Lab" : q.cat === "GAME" ? "🎮 Game" : q.cat === "SOFT" ? "💻 Software" : "🛠️ Toolcraft";
+              const catLabel = q.cat === "DOJO" ? "DOJO" : q.cat === "GAME" ? "GAME" : q.cat === "SOFT" ? "SOFT" : "TOOL";
+              const catCls = q.cat === "DOJO" ? "cat-dojo" : "";
               return `
-                <li class="quest-item ${{isDone ? 'done' : ''}}" onclick="toggleQuest('${{q.id}}')">
-                  <input type="checkbox" aria-label="${{q.text}}" ${{isDone ? 'checked' : ''}} onclick="event.stopPropagation(); toggleQuest('${{q.id}}')" />
-                  <span class="q-tag ${{tagClass}}">${{tagLabel}}</span>
-                  <span style="flex:1; font-size:0.86rem;">${{q.text}}</span>
+                <li class="quest-li">
+                  <label class="quest-row ${{isDone ? 'done' : ''}}">
+                    <input type="checkbox" ${{isDone ? 'checked' : ''}} onchange="toggleQuest('${{q.id}}')" />
+                    <span class="q-cat ${{catCls}}">${{catLabel}}</span>
+                    <span class="q-text">${{escapeHtml(q.text)}}</span>
+                  </label>
                 </li>
               `;
             }}).join("")}}
@@ -1946,6 +2674,19 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
         `;
         container.appendChild(card);
       }});
+
+      document.getElementById("questFilterCount").textContent =
+        `${{renderedQuests}} quests in ${{renderedTiers}} tiers`;
+
+      if (renderedTiers === 0) {{
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No campaign quests match</h3>
+            <p>Adjust your search text, category filter, or tier status to see matching quests.</p>
+            <button type="button" class="btn btn-secondary" onclick="resetQuestFilters()">Reset filters</button>
+          </div>
+        `;
+      }}
 
       renderTop200();
       renderScoreboard(prog);
@@ -1957,25 +2698,408 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
       saveState();
     }}
 
+    // Top 200 offline games table and engine chips.
+    function setEngineChip(engineKeyword, btn) {{
+      activeEngineChip = engineKeyword.toLowerCase();
+      document.querySelectorAll(".chip-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
+      if (btn) btn.setAttribute("aria-pressed", "true");
+      renderTop200();
+    }}
+
+    function resetTop200Filters() {{
+      document.getElementById("top200Search").value = "";
+      document.getElementById("top200TierFilter").value = "ALL";
+      activeEngineChip = "";
+      const chips = document.querySelectorAll(".chip-btn");
+      chips.forEach((b, idx) => b.setAttribute("aria-pressed", String(idx === 0)));
+      renderTop200();
+    }}
+
+    function renderTop200() {{
+      const q = (document.getElementById("top200Search").value || "").toLowerCase().trim();
+      const tf = document.getElementById("top200TierFilter").value;
+      const tbody = document.getElementById("top200Body");
+      const tableRegion = document.getElementById("top200TableRegion");
+      const emptyBox = document.getElementById("top200Empty");
+      if (!tbody) return;
+
+      const groupMap = {{
+        NOVICE: ["F+", "E--", "E-", "E", "E+"],
+        FRONTIER: ["D-", "D", "D+"],
+        MANAGED: ["C-", "C", "C+"],
+        AAA: ["B-", "B", "B+"],
+        MODERN: ["A-", "A", "A+"],
+        ELITE: ["S-", "S", "S+", "SS-", "SS", "SS+", "SSS-", "SSS", "SSS+", "SSS++"]
+      }};
+
+      const filtered = TOP200_GAMES.filter(g => {{
+        if (tf !== "ALL" && groupMap[tf] && !groupMap[tf].includes(g.tier)) return false;
+        if (activeEngineChip && !g.engine.toLowerCase().includes(activeEngineChip) && !g.what_to_find.toLowerCase().includes(activeEngineChip)) return false;
+        if (q && !(g.title.toLowerCase().includes(q) || g.engine.toLowerCase().includes(q) || g.what_to_find.toLowerCase().includes(q) || g.tier.toLowerCase() === q)) return false;
+        return true;
+      }});
+
+      document.getElementById("top200Count").textContent = `Showing ${{filtered.length}} of ${{TOP200_GAMES.length}}`;
+
+      if (filtered.length === 0) {{
+        tableRegion.hidden = true;
+        emptyBox.hidden = false;
+        tbody.innerHTML = "";
+        return;
+      }}
+      tableRegion.hidden = false;
+      emptyBox.hidden = true;
+
+      tbody.innerHTML = filtered.map(g => {{
+        const qid = "top200_" + g.rank;
+        const done = !!state.checked[qid];
+        const cleanTitle = g.title.replace(/⭐|✅/g, "").trim();
+        return `
+          <tr class="${{done ? 'row-done' : ''}}">
+            <td><input type="checkbox" aria-label="Mark ${{escapeHtml(cleanTitle)}} completed" ${{done ? 'checked' : ''}} onchange="toggleQuest('${{qid}}')" /></td>
+            <td class="mono">#${{escapeHtml(g.rank)}}</td>
+            <th scope="row">${{escapeHtml(cleanTitle)}}</th>
+            <td style="color:var(--ink-muted);">${{escapeHtml(g.engine)}}</td>
+            <td><span class="tier-code">${{escapeHtml(g.tier)}}</span></td>
+            <td class="mono" style="color:var(--accent); font-weight:600;">${{escapeHtml(g.diff)}}</td>
+            <td>${{escapeHtml(g.what_to_find)}}</td>
+          </tr>
+        `;
+      }}).join("");
+    }}
+
+    // 5-axis target calculator and JSON generator.
+    function updateRubricPreview() {{
+      const a1 = parseFloat(document.getElementById("axArch").value);
+      const a2 = parseFloat(document.getElementById("axMem").value);
+      const a3 = parseFloat(document.getElementById("axEng").value);
+      const a4 = parseFloat(document.getElementById("axProt").value);
+      const a5 = parseFloat(document.getElementById("axPriv").value);
+      const total = Math.min(10.0, Math.max(0.5, +(a1 + a2 + a3 + a4 + a5).toFixed(1)));
+      const tObj = scoreToTierObj(total);
+      document.getElementById("rubricPreview").innerHTML =
+        `Score: <span>${{total.toFixed(1)}} / 10.0</span> | Assigned: <span>Tier ${{escapeHtml(tObj.code)}} (${{escapeHtml(tObj.title)}})</span>`;
+      return {{
+        total,
+        tier: tObj.code,
+        rubric: {{
+          arch_symbols: a1,
+          memory_indirection: a2,
+          engine_complexity: a3,
+          binary_protection: a4,
+          privilege_boundary: a5
+        }}
+      }};
+    }}
+
+    function addCustomTargetToLog() {{
+      const title = document.getElementById("addTitle").value.trim() || "Custom RE Target";
+      const cat = document.getElementById("addCat").value;
+      const quest = document.getElementById("addQuest").value.trim() || "Reverse structures, memory pointers, and control flow";
+      const {{ total, tier, rubric }} = updateRubricPreview();
+
+      const newQ = {{
+        id: "cust_" + Date.now(),
+        tier: tier,
+        cat: cat,
+        kw: title,
+        text: `[Custom ${{total.toFixed(1)}}/10] ${{title}}: ${{quest}}`
+      }};
+      state.customQuests.push(newQ);
+      state.checked[newQ.id] = true;
+      saveState();
+
+      const jsonSnippet = {{
+        id: newQ.id,
+        title: title,
+        category: cat === "GAME" ? "Game" : cat === "DOJO" ? "Crackme" : "Software",
+        computed_tier: tier,
+        computed_score: total,
+        rubric: rubric,
+        quest: quest,
+        completed: true
+      }};
+      document.getElementById("jsonOutput").textContent = JSON.stringify(jsonSnippet, null, 2);
+      showToast(`Added ${{title}} (Tier ${{tier}}) to your quest log`);
+    }}
+
+    // Static regex/AST evaluator for .CT XML, C++ trainers/DLLs, and Python solvers.
+    function gradeArtifactText(text, filename) {{
+      const lowerName = (filename || "").toLowerCase();
+      const isCT = lowerName.endsWith(".ct") || lowerName.endsWith(".cea") || text.includes("<CheatTable") || text.includes("[ENABLE]");
+      const ev = {{ a1: [], a2: [], a3: [], a4: [], a5: [] }};
+      let a1 = 0.4, a2 = 0.2, a3 = 0.2, a4 = 0.0, a5 = 0.0;
+      let metricsText = "";
+
+      if (isCT) {{
+        const activeText = text.replace(/\\{{[\\s\\S]*?\\}}/g, "");
+        const lowAll = text.toLowerCase();
+
+        const offsetBlocks = text.match(/<Offsets>[\\s\\S]*?<\\/Offsets>/gi) || [];
+        let maxPtrDepth = 0;
+        offsetBlocks.forEach(blk => {{
+          const offs = blk.match(/<Offset>/gi) || [];
+          if (offs.length > maxPtrDepth) maxPtrDepth = offs.length;
+        }});
+
+        const dispMatches = [...activeText.matchAll(/\\[(?:e?[a-z]{{2,3}}|r[a-z0-9]{{1,2}})\\+([0-9a-fA-F]{{2,8}})\\]/g)];
+        const allDispMatches = [...text.matchAll(/\\[(?:e?[a-z]{{2,3}}|r[a-z0-9]{{1,2}})\\+([0-9a-fA-F]{{2,8}})\\]/g)];
+        const maxDisp = dispMatches.reduce((m, x) => Math.max(m, parseInt(x[1], 16)), 0);
+        const maxContextDisp = allDispMatches.reduce((m, x) => Math.max(m, parseInt(x[1], 16)), 0);
+
+        const aobCount = (activeText.match(/\\baobscan(?:module|region)?\\b/gi) || []).length;
+        const allocCount = (activeText.match(/\\balloc\\s*\\(/gi) || []).length;
+        const luaCount = (text.match(/\\{{\\$lua\\}}|<LuaScript>/gi) || []).length;
+        const nearAlloc64 = (activeText.match(/alloc\\s*\\(\\s*\\w+\\s*,\\s*\\$?[0-9a-fA-F]+\\s*,\\s*\\w+\\s*\\)/gi) || []).length;
+        const cmpBranches = (activeText.match(/\\b(cmp|test)\\b[\\s\\S]*?\\b(je|jne|jz|jnz|jg|jl|ja|jb|jle|jge|jbe|jnl)\\b/gi) || []).length;
+
+        if (/big endian|cemu|rpcs3|ryujinx|arm64|powerpc/i.test(lowAll)) {{
+          a1 = 2.0; ev.a1.push("Cross-ISA emulator or big-endian target (2.0)");
+        }} else if (/gameassembly\\.dll|il2cpp|global-metadata/i.test(lowAll)) {{
+          a1 = 1.7; ev.a1.push("Unity IL2CPP native assembly (1.7)");
+        }} else if (/gobjects|gnames|uworld|fnamepool|processevent/i.test(lowAll)) {{
+          a1 = 1.5; ev.a1.push("Unreal Engine 4/5 reflection (1.5)");
+        }} else if (/unityplayer\\.dll|mono_|launchmonodatacollector/i.test(lowAll) || (/\\b(rax|rcx|rdx|r8|r9|r11|movsxd)\\b/i.test(text) && /call\\s+r1[0-5]/i.test(text))) {{
+          a1 = 1.15; ev.a1.push("64-bit Unity / Managed JIT runtime (1.15)");
+        }} else if (/\\b(rax|rcx|rdx|r8|r9|r11|movsxd|qword ptr)\\b/i.test(text)) {{
+          a1 = 1.0; ev.a1.push("Native x86_64 architecture (1.0)");
+        }} else if (/isaac-ng\\.exe/i.test(lowAll)) {{
+          a1 = 0.95; ev.a1.push("Custom C++20 game engine (isaac-ng.exe) (0.95)");
+        }} else if (/engine\\.dll|core\\.dll|render\\.dll/i.test(lowAll)) {{
+          a1 = 0.75; ev.a1.push("Multi-module C++ engine (Engine.dll / Core.dll) (0.75)");
+        }} else if (/popcapgame1\\.exe|plantsvszombies/i.test(lowAll)) {{
+          a1 = 0.55; ev.a1.push("32-bit C++ framework (popcapgame1.exe x86) (0.55)");
+        }} else {{
+          a1 = 0.4; ev.a1.push("Standard 32-bit x86 target (0.4)");
+        }}
+
+        if (maxPtrDepth >= 5) {{
+          a2 = 1.05; ev.a2.push(`Deep ${{maxPtrDepth}}-level pointer chains (${{offsetBlocks.length}} chains) (1.05)`);
+        }} else if (maxPtrDepth >= 3) {{
+          a2 = 0.80; ev.a2.push(`Multi-level ${{maxPtrDepth}}-deep pointer chains (0.80)`);
+        }} else if (maxContextDisp >= 0x10000 && maxDisp >= 0x1000) {{
+          a2 = 1.00; ev.a2.push(`Large C++ class offsets (active +0x${{maxDisp.toString(16).toUpperCase()}}, context +0x${{maxContextDisp.toString(16).toUpperCase()}}) (1.00)`);
+        }} else if (maxDisp >= 0x1000) {{
+          a2 = 0.65; ev.a2.push(`C++ class member offsets up to +0x${{maxDisp.toString(16).toUpperCase()}} (0.65)`);
+        }} else if (maxPtrDepth >= 1 || maxDisp > 0) {{
+          a2 = 0.45; ev.a2.push(`Struct displacement addressing (+0x${{maxDisp.toString(16).toUpperCase()}}) (0.45)`);
+        }} else {{
+          a2 = 0.20; ev.a2.push("Direct or static addressing (0.20)");
+        }}
+        if (/mov\\s+\\w+,\\s*\\[[^\\]]+\\][\\s\\S]*?test\\s+\\w+,\\s*\\w+[\\s\\S]*?jz/i.test(activeText)) {{
+          a2 = +(Math.min(2.0, a2 + 0.20)).toFixed(2);
+          ev.a2.push("Manual NULL-checked pointer walk in assembly (+0.20)");
+        }}
+
+        if (allocCount >= 1) {{
+          a3 = 0.65; ev.a3.push(`Auto Assembler codecaves (${{allocCount}} allocs, ${{aobCount}} AOB scans) (0.65)`);
+        }}
+        if (aobCount >= 5) {{
+          a3 += 0.25; ev.a3.push(`Multi-feature AOB suite (${{aobCount}} injections) (+0.25)`);
+        }}
+        if (aobCount >= 8) {{
+          a3 += 0.45; ev.a3.push("8+ AOB scripts spanning multiple subsystems (+0.45)");
+        }}
+        if (/check_enemy|enemy_hit|god\\s*mode|one[\\s-]*shot/i.test(activeText) || cmpBranches >= 3) {{
+          a3 += 0.30; ev.a3.push("Shared-code entity filter (Player vs Enemy) (+0.30)");
+        }}
+        if (luaCount >= 1) {{
+          a3 += 0.20; ev.a3.push(`Embedded Lua automation (${{luaCount}} blocks) (+0.20)`);
+        }}
+        if (nearAlloc64 >= 1) {{
+          a3 += 0.35; ev.a3.push(`64-bit RIP-relative near codecaves (${{nearAlloc64}} hooks) (+0.35)`);
+        }}
+        if (/Float|Double|movss|addss|subss|mulss|xmm/i.test(text)) {{
+          a3 += 0.15; ev.a3.push("Floating-point / SSE manipulation (+0.15)");
+        }}
+        if (ev.a3.length === 0) ev.a3.push("Basic scalar or static value patch (0.20)");
+        a3 = +(Math.min(2.0, a3)).toFixed(2);
+
+        if (/vmprotect|themida|arxan|vmp0/i.test(lowAll)) {{
+          a4 = 2.0; ev.a4.push("Commercial virtualizer or integrity guard target (2.0)");
+        }} else if (aobCount > 0 && nearAlloc64 > 0 && /aobscan\\(/i.test(activeText)) {{
+          a4 = 0.55; ev.a4.push("Moduleless dynamic CLR/Mono JIT heap AOB scanning (0.55)");
+        }} else if (/\\b(rol|ror|shl|shr|cmov\\w+)\\b/i.test(text)) {{
+          a4 = 0.35; ev.a4.push("Bitwise or conditional-move state logic (0.35)");
+        }} else {{
+          a4 = 0.0; ev.a4.push("Unobfuscated target binary (0.0)");
+        }}
+
+        a5 = 0.0; ev.a5.push("Ring-3 user-mode Cheat Engine table (0.0)");
+        metricsText = `CT Metrics: AOB = ${{aobCount}} | Allocs = ${{allocCount}} | Pointer chains = ${{offsetBlocks.length}} (max depth ${{maxPtrDepth}}) | Max offset = +0x${{maxDisp.toString(16).toUpperCase()}} | Lua = ${{luaCount}}`;
+      }} else {{
+        const clean = text.replace(/\\/\\*[\\s\\S]*?\\*\\/|\"\"\"[\\s\\S]*?\"\"\"/g, "").replace(/\\/\\/[^\\n]*|#[^\\n]*/g, "").toLowerCase();
+
+        if (/remill|mcsema|sleigh|llvm::|irbuilder/.test(clean)) {{ a1 = 2.0; ev.a1.push("Compiler IR / LLVM / SLEIGH lifter (2.0)"); }}
+        else if (/jni_getcreatedjavavms|jvmti|cemu|arm64/.test(clean)) {{ a1 = 1.8; ev.a1.push("Cross-ISA / JVM Native Interface (1.8)"); }}
+        else if (/il2cpp|gameassembly\\.dll|lua_state/.test(clean)) {{ a1 = 1.6; ev.a1.push("IL2CPP / embedded Lua VM internals (1.6)"); }}
+        else if (/dllmain|virtualprotect|vtable|worldtoscreen|calceulerangles|getprocaddress/.test(clean)) {{ a1 = 1.35; ev.a1.push("Native x64 C++ engine ABI / VMT / 3D math (1.35)"); }}
+        else if (/harmonypatch|bepinex|dnspy/.test(clean)) {{ a1 = 1.0; ev.a1.push("Managed .NET / Harmony runtime patching (1.0)"); }}
+        else if (/openprocess|readprocessmemory|writeprocessmemory|e_lfanew|inspect_pe/.test(clean)) {{ a1 = 0.80; ev.a1.push("Win32 process & PE header APIs (0.80)"); }}
+        else {{ a1 = 0.50; ev.a1.push("Standard user-mode binary or script (0.50)"); }}
+
+        if (/\\b(cr3|pml4|mmcopyvirtualmemory|eprocess)\\b/.test(clean)) {{ a2 = 2.0; ev.a2.push("x64 CR3 page table / kernel memory walk (2.0)"); }}
+        else if (/vtable|vmt|virtualprotect|getprocaddress|fnspawn/.test(clean)) {{ a2 = 1.5; ev.a2.push("In-process function pointer / VMT resolution (1.5)"); }}
+        else if (/viewmatrix|worldtoscreen|clipw|ndcx/.test(clean)) {{ a2 = 1.45; ev.a2.push("4x4 view-projection matrix & clip-space vectors (1.45)"); }}
+        else if (/resolvepointerchain|offsets|e_lfanew/.test(clean)) {{ a2 = 0.90; ev.a2.push("Multi-level dynamic pointer chain / PE walk (0.90)"); }}
+        else {{ a2 = 0.40; ev.a2.push("Direct buffer or struct parsing (0.40)"); }}
+
+        if (/z3|solver\\s*\\(\\)|bitvec|angr|claripy|disassemble_crackme06_vm/.test(clean)) {{ a3 = 2.0; ev.a3.push("SMT theorem proving (Z3) & custom VM disassembler (2.0)"); }}
+        else if (/trampoline|minhook|mh_createhook|internalworkerthread/.test(clean)) {{ a3 = 1.85; ev.a3.push("Internal DLL worker thread & native hook (1.85)"); }}
+        else if (/worldtoscreen|calceulerangles|atan2/.test(clean)) {{ a3 = 1.75; ev.a3.push("3D linear algebra, perspective divide & aim trig (1.75)"); }}
+        else if (/aob|shannon_entropy|math\\.log2/.test(clean)) {{ a3 = 1.40; ev.a3.push("Wildcard AOB scanner & Shannon entropy analyzer (1.40)"); }}
+        else if (/readprocessmemory|writeprocessmemory/.test(clean)) {{ a3 = 0.85; ev.a3.push("External Win32 RPM/WPM trainer loop (0.85)"); }}
+        else {{ a3 = 0.50; ev.a3.push("Standard control flow logic (0.50)"); }}
+
+        if (/disassemble_crackme06_vm|z3|bitvec|claripy/.test(clean)) {{ a4 = 2.5; ev.a4.push("Custom stack VM bytecode & Z3 symbolic solving (2.5)"); }}
+        else if (/isdebuggerpresent|ntqueryinformationprocess|rdtsc|shannon_entropy/.test(clean)) {{ a4 = 1.1; ev.a4.push("Anti-debugging, packer entropy, or hash checks (1.1)"); }}
+        else if (/rol8|ror8/.test(clean)) {{ a4 = 0.5; ev.a4.push("Bitwise XOR / ROL / ROR cipher inversion (0.5)"); }}
+        else {{ a4 = 0.0; ev.a4.push("Unobfuscated target (0.0)"); }}
+
+        if (/iocreatedevice|mmcopyvirtualmemory|memflow/.test(clean)) {{ a5 = 1.5; ev.a5.push("Ring-0 kernel / KVM VMI boundary (1.5)"); }}
+        else if (/disassemble_crackme06_vm/.test(clean)) {{ a5 = 1.4; ev.a5.push("Multi-stage CTF & symbolic solver workbench (1.4)"); }}
+        else if (/dllmain|dll_process_attach/.test(clean)) {{ a5 = 1.2; ev.a5.push("In-process injected native DLL (DLL_PROCESS_ATTACH) (1.2)"); }}
+        else if (/openprocess/.test(clean)) {{ a5 = 0.3; ev.a5.push("Cross-process Win32 handle (OpenProcess) (0.3)"); }}
+        else {{ a5 = 0.0; ev.a5.push("Standard Ring-3 utility (0.0)"); }}
+
+        metricsText = `Source Metrics: ${{text.split("\\n").length}} lines | File: ${{filename}}`;
+      }}
+
+      const total = +(Math.min(10.0, Math.max(0.5, a1 + a2 + a3 + a4 + a5))).toFixed(1);
+      const tObj = scoreToTierObj(total);
+      return {{ filename, total, tier: tObj.code, tierTitle: tObj.title, a1, a2, a3, a4, a5, ev, metricsText }};
+    }}
+
+    function clearArtifactEditor() {{
+      document.getElementById("gradedFileName").textContent = "unsaved_artifact.txt";
+      document.getElementById("artifactCodeBox").value = "";
+      runAutoGrader();
+    }}
+
+    function loadSampleArtifact(name, silent = false) {{
+      document.getElementById("gradedFileName").textContent = name;
+      document.getElementById("artifactCodeBox").value = SAMPLE_ARTIFACTS[name] || "";
+      runAutoGrader();
+      if (!silent) showToast(`Loaded ${{name}}`);
+    }}
+
+    function handleArtifactUpload(input) {{
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {{
+        document.getElementById("gradedFileName").textContent = file.name;
+        document.getElementById("artifactCodeBox").value = e.target.result;
+        runAutoGrader();
+        showToast(`Analyzed ${{file.name}}`);
+      }};
+      reader.readAsText(file);
+    }}
+
+    (function initDropzone() {{
+      const dz = document.getElementById("artifactDropzone");
+      if (!dz) return;
+      dz.addEventListener("dragover", e => {{ e.preventDefault(); dz.classList.add("dragover"); }});
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => {{
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {{
+          document.getElementById("gradedFileName").textContent = file.name;
+          document.getElementById("artifactCodeBox").value = ev.target.result;
+          runAutoGrader();
+          showToast(`Analyzed dropped file: ${{file.name}}`);
+        }};
+        reader.readAsText(file);
+      }});
+    }})();
+
+    function runAutoGrader() {{
+      const fname = document.getElementById("gradedFileName").textContent || "artifact.CT";
+      const code = document.getElementById("artifactCodeBox").value || "";
+      const emptyEl = document.getElementById("gradeEmptyState");
+      const resPanel = document.getElementById("gradeResultPanel");
+      const claimBtn = document.getElementById("claimArtifactBtn");
+
+      if (!code.trim()) {{
+        lastGradedResult = null;
+        emptyEl.hidden = false;
+        resPanel.hidden = true;
+        claimBtn.disabled = true;
+        return;
+      }}
+
+      emptyEl.hidden = true;
+      resPanel.hidden = false;
+      claimBtn.disabled = false;
+
+      const res = gradeArtifactText(code, fname);
+      lastGradedResult = res;
+
+      document.getElementById("gradeTierHeadline").textContent = `Tier ${{res.tier}} (${{res.tierTitle}})`;
+      document.getElementById("gradeScoreHeadline").textContent = `${{res.total.toFixed(1)}} / 10.0`;
+      document.getElementById("gradeMetricsBox").textContent = res.metricsText;
+
+      const rows = [
+        {{ name: "Axis 1: Architecture & Runtime", val: res.a1, max: 2.0, desc: res.ev.a1.join("; ") }},
+        {{ name: "Axis 2: Memory Indirection", val: res.a2, max: 2.0, desc: res.ev.a2.join("; ") }},
+        {{ name: "Axis 3: Code & Hook Logic", val: res.a3, max: 2.0, desc: res.ev.a3.join("; ") }},
+        {{ name: "Axis 4: Protection & Obfuscation", val: res.a4, max: 2.5, desc: res.ev.a4.join("; ") }},
+        {{ name: "Axis 5: Privilege Boundary", val: res.a5, max: 1.5, desc: res.ev.a5.join("; ") }}
+      ];
+      document.getElementById("gradeAxesBreakdown").innerHTML = rows.map(r => {{
+        const pct = Math.min(100, Math.round((r.val / r.max) * 100));
+        return `
+          <div class="axis-row">
+            <div class="axis-top">
+              <strong>${{r.name}}</strong>
+              <span class="axis-val">+${{r.val.toFixed(2)}} / ${{r.max.toFixed(1)}}</span>
+            </div>
+            <div class="axis-bar" aria-hidden="true"><span style="width:${{pct}}%;"></span></div>
+            <div class="axis-desc">${{escapeHtml(r.desc)}}</div>
+          </div>
+        `;
+      }}).join("");
+    }}
+
+    function addGradedArtifactAsQuest() {{
+      if (!lastGradedResult) return;
+      const newQ = {{
+        id: "graded_" + Date.now(),
+        tier: lastGradedResult.tier,
+        cat: "TOOL",
+        kw: lastGradedResult.filename,
+        text: `[Auto-Graded ${{lastGradedResult.total.toFixed(1)}}/10] ${{lastGradedResult.filename}}: Verified ${{lastGradedResult.tierTitle}} Artifact`
+      }};
+      state.customQuests.push(newQ);
+      state.checked[newQ.id] = true;
+      saveState();
+      showToast(`Claimed ${{lastGradedResult.filename}} (Tier ${{lastGradedResult.tier}})`);
+    }}
+
+    // Hall of Fame scoreboard and JSON import/export.
     function renderScoreboard(prog) {{
       const tbody = document.getElementById("scoreboardBody");
       const userName = state.playerName || "New Challenger";
       tbody.innerHTML = `
         <tr>
-          <td>🥇 <strong>#1</strong></td>
-          <th scope="row"><strong style="color:var(--heading);">deavers</strong> <span style="color:var(--accent-bright); font-size:0.75rem;">[Author / Verified]</span></th>
+          <td class="mono">#1</td>
+          <th scope="row">deavers <span style="color:var(--accent); font-size:0.78rem; font-weight:500;">(Author, verified)</span></th>
           <td>Adventurer (Managed JIT)</td>
-          <td><span class="tier-badge">Tier C</span></td>
-          <td style="color:var(--gold); font-weight:700; font-family:var(--font-mono);">6,850 EXP</td>
-          <td><code>PvZ.CT</code> (2.1 E+), <code>UnrealTournament_UT99.CT</code> (2.9 D), <code>isaac-ng.CT</code> (3.8 C-), <code>StreetsOfRogue_v98.CT</code> (4.1 C)</td>
+          <td><span class="tier-code">Tier C</span></td>
+          <td class="mono" style="font-weight:600;">6,850 EXP</td>
+          <td><code>PvZ.CT</code> (E+), <code>UnrealTournament_UT99.CT</code> (D), <code>isaac-ng.CT</code> (C-), <code>StreetsOfRogue_v98.CT</code> (C)</td>
         </tr>
-        <tr style="background:var(--accent-soft);">
-          <td>⚡ <strong>YOU</strong></td>
-          <th scope="row"><strong style="color:var(--heading);">${{userName}}</strong> <span style="color:var(--green-bright); font-size:0.75rem;">[Browser Session]</span></th>
-          <td>${{prog.curTier.title}}</td>
-          <td><span class="tier-badge">Tier ${{prog.curTier.code}}</span></td>
-          <td style="color:var(--gold); font-weight:700; font-family:var(--font-mono);">${{prog.totalExp.toLocaleString()}} EXP</td>
-          <td>${{prog.totalChecked}} Quests Checked</td>
+        <tr style="background: var(--accent-soft);">
+          <td class="mono">YOU</td>
+          <th scope="row">${{escapeHtml(userName)}} <span style="color:var(--ink-muted); font-size:0.78rem; font-weight:500;">(Local session)</span></th>
+          <td>${{escapeHtml(prog.curTier.title)}}</td>
+          <td><span class="tier-code">Tier ${{escapeHtml(prog.curTier.code)}}</span></td>
+          <td class="mono" style="font-weight:600; color:var(--accent);">${{prog.totalExp.toLocaleString("en-US")}} EXP</td>
+          <td>${{prog.totalChecked}} quests checked locally</td>
         </tr>
       `;
     }}
@@ -2003,22 +3127,32 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
 
     function importProgressJson(input) {{
       const file = input.files && input.files[0];
+      const errBox = document.getElementById("syncErrorAlert");
+      const errText = document.getElementById("syncErrorText");
       if (!file) return;
+      errBox.hidden = true;
+
       const reader = new FileReader();
       reader.onload = function(e) {{
         try {{
           const data = JSON.parse(e.target.result);
-          if (data.browser_state) {{
+          if (!data || typeof data !== "object") throw new Error("JSON root must be an object.");
+          if (data.browser_state && typeof data.browser_state === "object") {{
             state = Object.assign(state, data.browser_state);
           }} else if (data.player_name) {{
-            state.playerName = data.player_name;
+            state.playerName = String(data.player_name);
+          }} else {{
+            throw new Error("Missing browser_state or player_name field.");
           }}
           document.getElementById("uiPlayerName").value = state.playerName;
           saveState();
-          showToast("Profile imported successfully!");
+          showToast("Imported profile from " + file.name);
         }} catch (err) {{
-          showToast("Error reading JSON file");
+          errText.textContent = "Could not import " + file.name + ": " + err.message + " Select a valid player_progress.json exported from RE:DOJO.";
+          errBox.hidden = false;
+          showToast("Import failed: invalid JSON");
         }}
+        input.value = "";
       }};
       reader.readAsText(file);
     }}
@@ -2029,7 +3163,8 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
       DEFAULT_QUESTS.forEach(q => {{ if (q.deavers) state.checked[q.id] = true; }});
       document.getElementById("uiPlayerName").value = "deavers";
       saveState();
-      showToast("Loaded verified deavers preset (Tier C | 6,850 EXP)");
+      const prog = calculateProgression();
+      showToast(`Loaded deavers preset (Tier ${{prog.curTier.code}}, ${{prog.totalExp.toLocaleString("en-US")}} EXP)`);
     }}
 
     function resetProfile() {{
@@ -2045,45 +3180,58 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
       renderTiers();
     }}
 
-    // Same-Document View Transition + Accessible ARIA Tab Selection & Focus Routing
-    function switchTab(name, btn, focusTargetHeading = false) {{
-      const applyDomSwitch = () => {{
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-        document.querySelectorAll(".tab-btn").forEach(b => {{
-          b.classList.remove("active");
-          b.setAttribute("aria-selected", "false");
-        }});
-        const targetPanel = document.getElementById("tab-" + name);
-        if (targetPanel) targetPanel.classList.add("active");
-        const activeBtn = btn || document.getElementById("tabbtn-" + name);
-        if (activeBtn) {{
-          activeBtn.classList.add("active");
-          activeBtn.setAttribute("aria-selected", "true");
-        }}
-      }};
+    // Roving-tabindex keyboard tablist.
+    const tabButtons = Array.from(document.querySelectorAll('#mainTablist [role="tab"]'));
 
-      const routeFocus = () => {{
-        if (!focusTargetHeading) return;
+    function switchTab(name, focusHeading = false) {{
+      document.querySelectorAll(".tab-panel").forEach(p => {{
+        p.hidden = p.id !== "tab-" + name;
+      }});
+      tabButtons.forEach(b => {{
+        const selected = b.dataset.tab === name;
+        b.setAttribute("aria-selected", String(selected));
+        b.tabIndex = selected ? 0 : -1;
+        if (selected && b.scrollIntoView) {{
+          b.scrollIntoView({{ block: "nearest", inline: "nearest" }});
+        }}
+      }});
+      if (focusHeading) {{
         const heading = document.getElementById("heading-" + name);
         if (heading) heading.focus({{ preventScroll: true }});
-      }};
-
-      if (!document.startViewTransition) {{
-        applyDomSwitch();
-        routeFocus();
-        return;
       }}
-      const transition = document.startViewTransition(() => {{
-        applyDomSwitch();
-      }});
-      transition.finished.then(routeFocus);
     }}
 
-    // Command Palette (Ctrl+K / Cmd+K)
+    tabButtons.forEach((btn, idx) => {{
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab, false));
+      btn.addEventListener("keydown", e => {{
+        let next = null;
+        if (e.key === "ArrowRight") next = (idx + 1) % tabButtons.length;
+        else if (e.key === "ArrowLeft") next = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabButtons.length - 1;
+        if (next !== null) {{
+          e.preventDefault();
+          tabButtons[next].focus();
+          switchTab(tabButtons[next].dataset.tab, false);
+        }}
+      }});
+    }});
+
+    // Command palette dialog with Safari backdrop-dismiss fallback.
+    const cmdDialog = document.getElementById("cmdDialog");
+    if (cmdDialog && !("closedBy" in HTMLDialogElement.prototype)) {{
+      cmdDialog.addEventListener("click", event => {{
+        if (event.target !== cmdDialog) return;
+        const rect = cmdDialog.getBoundingClientRect();
+        const inside = rect.top <= event.clientY && event.clientY <= rect.bottom &&
+                       rect.left <= event.clientX && event.clientX <= rect.right;
+        if (!inside) cmdDialog.close();
+      }});
+    }}
+
     function openCmdPalette() {{
-      const dlg = document.getElementById("cmdDialog");
-      if (!dlg) return;
-      if (!dlg.open) dlg.showModal();
+      if (!cmdDialog) return;
+      if (!cmdDialog.open) cmdDialog.showModal();
       const inp = document.getElementById("cmdSearchInput");
       inp.value = "";
       renderCmdResults();
@@ -2091,8 +3239,7 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
     }}
 
     function closeCmdPalette() {{
-      const dlg = document.getElementById("cmdDialog");
-      if (dlg && dlg.open) dlg.close();
+      if (cmdDialog && cmdDialog.open) cmdDialog.close();
     }}
 
     function renderCmdResults() {{
@@ -2101,45 +3248,65 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
       if (!list) return;
 
       const actions = [
-        {{ label: "⚔️ Go to 28-Tier Campaign Quests", sub: "Navigation", act: () => switchTab("quests", null, true) }},
-        {{ label: "🔥 Go to Top 200 Popular Games (#001–#200)", sub: "Navigation", act: () => switchTab("top200", null, true) }},
-        {{ label: "🔬 Go to Automated .CT / Script Grader", sub: "Navigation", act: () => switchTab("autograde", null, true) }},
-        {{ label: "📖 Go to x86/x64 & Engine Cheat Sheet", sub: "Navigation", act: () => switchTab("cheatsheet", null, true) }},
-        {{ label: "⚖️ Go to 5-Axis Target Calculator", sub: "Navigation", act: () => switchTab("adder", null, true) }},
-        {{ label: "🧙‍♂️ Load Verified Author Preset (deavers — Tier C)", sub: "Preset", act: () => applyDeaversPreset() }},
-        {{ label: "🌱 Reset Profile to Clean New Game (Tier F-)", sub: "Preset", act: () => resetProfile() }}
+        {{ label: "Campaign Quests (29 Tiers)", sub: "Tab", act: () => switchTab("quests", true) }},
+        {{ label: "Top 200 Offline Games", sub: "Tab", act: () => switchTab("top200", true) }},
+        {{ label: "Automated Artifact Grader", sub: "Tab", act: () => switchTab("autograde", true) }},
+        {{ label: "RE & Assembly Cheat Sheet", sub: "Tab", act: () => switchTab("cheatsheet", true) }},
+        {{ label: "5-Axis Target Calculator", sub: "Tab", act: () => switchTab("adder", true) }},
+        {{ label: "Hall of Fame", sub: "Tab", act: () => switchTab("scoreboard", true) }},
+        {{ label: "Save & README Sync", sub: "Tab", act: () => switchTab("sync", true) }},
+        {{ label: "Load Author Preset (deavers, Tier C)", sub: "Preset", act: () => applyDeaversPreset() }},
+        {{ label: "Reset Profile to Tier F-", sub: "Preset", act: () => resetProfile() }},
+        {{ label: "Switch Theme: Sumi Dark", sub: "Theme", act: () => setExplicitTheme("sumi") }},
+        {{ label: "Switch Theme: Washi Light", sub: "Theme", act: () => setExplicitTheme("washi") }},
+        {{ label: "Switch Theme: Kuro OLED", sub: "Theme", act: () => setExplicitTheme("oled") }},
+        {{ label: "Switch Theme: Disassembler Slate", sub: "Theme", act: () => setExplicitTheme("slate") }},
+        {{ label: "Switch Theme: Warm Sepia", sub: "Theme", act: () => setExplicitTheme("sepia") }}
       ];
 
-      TOP200_GAMES.slice(0, 60).forEach(g => {{
+      TOP200_GAMES.forEach(g => {{
+        const title = g.title.replace(/⭐|✅/g, "").trim();
         actions.push({{
-          label: `🎮 #${{g.rank}} ${{g.title}} (${{g.engine}})`,
-          sub: `Tier ${{g.tier}} • ${{g.diff}}`,
+          label: `#${{g.rank}} ${{title}} (${{g.engine}})`,
+          sub: `Tier ${{g.tier}} | ${{g.diff}}`,
           act: () => {{
-            switchTab("top200", null, true);
+            switchTab("top200", true);
             const sb = document.getElementById("top200Search");
-            if (sb) {{ sb.value = g.title; renderTop200(); }}
+            if (sb) {{ sb.value = title; renderTop200(); }}
           }}
         }});
       }});
 
       const matches = actions.filter(a => !q || a.label.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q)).slice(0, 12);
+      if (matches.length === 0) {{
+        list.innerHTML = '<li class="cmd-empty">No matching tabs, presets, or games. Try another keyword.</li>';
+        return;
+      }}
+
       list.innerHTML = matches.map((m, idx) => `
-        <li class="cmd-item" tabindex="0" data-cmd-idx="${{idx}}">
-          <span>${{m.label}}</span>
-          <span class="tier-badge">${{m.sub}}</span>
+        <li class="cmd-item">
+          <button type="button" data-cmd-idx="${{idx}}">
+            <span>${{escapeHtml(m.label)}}</span>
+            <span class="cmd-sub">${{escapeHtml(m.sub)}}</span>
+          </button>
         </li>
       `).join("");
 
-      list.querySelectorAll(".cmd-item").forEach(el => {{
-        const idx = Number(el.getAttribute("data-cmd-idx"));
-        el.onclick = () => {{ closeCmdPalette(); matches[idx].act(); }};
-        el.onkeydown = (ev) => {{
-          if (ev.key === "Enter" || ev.key === " ") {{
-            ev.preventDefault();
-            closeCmdPalette();
-            matches[idx].act();
-          }}
-        }};
+      list.querySelectorAll("button[data-cmd-idx]").forEach(btn => {{
+        const idx = Number(btn.getAttribute("data-cmd-idx"));
+        btn.addEventListener("click", () => {{
+          closeCmdPalette();
+          matches[idx].act();
+        }});
+      }});
+    }}
+
+    if (cmdDialog) {{
+      cmdDialog.addEventListener("keydown", e => {{
+        if (e.key === "Escape") {{
+          e.preventDefault();
+          closeCmdPalette();
+        }}
       }});
     }}
 
@@ -2150,9 +3317,10 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
       }}
     }});
 
+    applyThemeUI();
     loadState();
     updateRubricPreview();
-    loadSampleArtifact("PvZ.CT");
+    loadSampleArtifact("PvZ.CT", true);
     recalcAndRender();
   </script>
 </body>
@@ -2160,4 +3328,4 @@ python Tools_and_Scripts/rpg_manager.py --from-json</pre>
 """
 
 (ROOT / "docs" / "index.html").write_text(html, encoding="utf-8")
-print(f"[+] Generated 100%-English docs/index.html ({len(html):,} bytes)!")
+print(f"[+] Built Kurogane Dojo docs/index.html ({len(html):,} bytes)")

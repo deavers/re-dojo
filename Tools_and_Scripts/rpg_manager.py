@@ -133,19 +133,23 @@ def render_top100_section() -> str:
     top200 = json.loads(TOP100_DB_PATH.read_text(encoding="utf-8"))
     lines = [
         "<!-- TOP100_GAMES_START -->",
-        f"## 🔥 Top {len(top200)} Most Popular & Iconic Games for Reverse Engineering (`#001` – `#{len(top200):03d}`)",
+        f"## Top {len(top200)} Offline Games for Reverse Engineering (`#001` to `#{len(top200):03d}`)",
         "",
-        f"Complete reference guide of the **Top {len(top200)} most popular & iconic offline/single-player PC games** (sorted by difficulty from `0.5 / 10` to `9.8 / 10`), detailing each game's **Engine & Architecture**, **RPG Tier**, **Difficulty**, and **What to Search & Reverse (in-memory structs, pointer chains, classes, VMTs, matrices, and functions)**:",
+        f"Sorted by difficulty from `0.5 / 10` to `9.8 / 10`, with each target's engine, RPG tier, and memory structures to inspect. Use the [interactive web app](https://deavers.github.io/re-dojo/) for instant search and engine filters.",
         "",
-        "| # | Game Title | Engine & Architecture | Tier | Difficulty | 🎯 What to Search & Reverse (Structs, Offsets, Classes & Hooks) |",
+        f"<details>",
+        f"<summary><strong>Expand full Top {len(top200)} Games table (#001 to #{len(top200):03d})</strong></summary>",
+        "",
+        "| # | Game Title | Engine & Architecture | Tier | Difficulty | What to Search & Reverse |",
         "| :-: | :--- | :--- | :-: | :-: | :--- |",
     ]
     for g in top200:
         r_str = g["rank"] if isinstance(g["rank"], str) else f"{int(g['rank']):03d}"
+        clean_title = g["title"].replace("⭐", "").replace("✅", "").strip()
         lines.append(
-            f"| **{r_str}** | **{g['title']}** | {g['engine']} | **{g['tier']}** | `{g['diff']}` | {g['what_to_find']} |"
+            f"| **{r_str}** | **{clean_title}** | {g['engine']} | **{g['tier']}** | `{g['diff']}` | {g['what_to_find']} |"
         )
-    lines.append("<!-- TOP100_GAMES_END -->")
+    lines.extend(["", "</details>", "<!-- TOP100_GAMES_END -->"])
     return "\n".join(lines)
 
 
@@ -229,13 +233,9 @@ def calculate_progression(tier_counts: dict) -> dict:
 
 def build_rpg_card_block(player_name: str, stats: dict) -> str:
     pct = int(round((stats["total_checked"] / stats["total_boxes"]) * 100))
-    filled_bars = int(round((stats["cleared_count"] / len(TIERS)) * 28))
-    # Pure ASCII progress bars guarantee 100% monospace alignment in VS Code & GitHub
-    bar_str = "#" * filled_bars + "-" * (28 - filled_bars)
+    filled_bars = int(round((stats["cleared_count"] / len(TIERS)) * 20))
+    bar_str = "#" * filled_bars + "-" * (20 - filled_bars)
     tp_bar = "#" * stats["cur_tp"] + "-" * (3 - stats["cur_tp"])
-
-    badge_rank = quote(stats["rank_label"])
-    badge_exp = quote(f"{stats['total_exp']:,} EXP ({stats['total_checked']}/{stats['total_boxes']} Quests)")
 
     s1 = "x" if stats["total_checked"] >= 1 else " "
     s2 = "x" if stats["current_idx"] >= 5 else " "
@@ -246,50 +246,34 @@ def build_rpg_card_block(player_name: str, stats: dict) -> str:
     s7 = "x" if stats["current_idx"] >= 18 else " "
     s8 = "x" if stats["current_idx"] >= 25 else " "
 
-    inner_w = 88
-
-    def box_row(text: str) -> str:
-        padded = f"  {text}"
-        return f"║{padded:<{inner_w}.{inner_w}}║"
-
-    top_border = "╔" + ("═" * inner_w) + "╗"
-    mid_border = "╠" + ("═" * inner_w) + "╣"
-    bot_border = "╚" + ("═" * inner_w) + "╝"
-
-    exp_str = f"{stats['total_exp']:,} ({pct}% Quests Done)"
-    rows = [
-        top_border,
-        box_row(f"ADVENTURER   : {player_name:<26} CLASS     : {stats['class_title']}"),
-        box_row(f"CURRENT RANK : {stats['rank_label']:<26} TOTAL EXP : {exp_str}"),
-        box_row(f"TIER CLEAR   : [{bar_str}] {stats['cleared_count']:>2} / {len(TIERS)} Tiers Cleared"),
-        box_row(f"RANK-UP TRIAL: [{tp_bar}] {stats['cur_tp']}/3 TP in Tier {stats['current_code']:<4} (3 Same-Tier OR 1 Higher-Tier = Rank Up!)"),
-        mid_border,
-        box_row("PASSIVE SKILL TREE UNLOCKED:"),
-        box_row(f" [{s1}] Stage 1: Memory Scanning & Bitmasks    [{s2}] Stage 2: Pointer Chains & AutoAsm"),
-        box_row(f" [{s3}] Stage 3: Shared Code Entity Filters    [{s4}] Stage 4: .NET / Unity Mono Dissect"),
-        box_row(f" [{s5}] Stage 5: C++ VMT & Internal DLL Hooks  [{s6}] Stage 6: UE4/5 SDK & 3D W2S Math"),
-        box_row(f" [{s7}] Stage 7: IL2CPP & Custom Bytecode VMs  [{s8}] Stage 8: Symbolic Z3, O-LLVM & VMI"),
-        bot_border,
-    ]
-    ascii_box = "\n".join(rows)
-
     return f"""<!-- RPG_CARD_START -->
-![Focus](https://img.shields.io/static/v1?label=Focus&message=Offline%20RE%20%26%20Binary%20Auditing&color=blue&style=for-the-badge)
-![Current Rank](https://img.shields.io/static/v1?label=Player%20Rank&message={badge_rank}&color=success&style=for-the-badge)
-![Total EXP](https://img.shields.io/static/v1?label=Progress&message={badge_exp}&color=orange&style=for-the-badge)
-![Web RPG](https://img.shields.io/static/v1?label=Live%20Web%20RPG&message=deavers.github.io%2Fre--dojo&color=blueviolet&style=for-the-badge)
-![License](https://img.shields.io/static/v1?label=License&message=MIT&color=green&style=for-the-badge)
+| Adventurer | Current Rank | Total EXP | Tiers Cleared | Rank-Up Trial |
+| :--- | :--- | :--- | :--- | :--- |
+| `{player_name}` | **{stats['rank_label']}** | `{stats['total_exp']:,} EXP` ({stats['total_checked']}/{stats['total_boxes']}, {pct}%) | `[{bar_str}]` {stats['cleared_count']}/{len(TIERS)} | `[{tp_bar}]` {stats['cur_tp']}/3 TP in `{stats['current_code']}` |
 
-```text
-{ascii_box}
-```
+<details>
+<summary>Passive Skill Tree (8 Stages)</summary>
+
+- `[{s1}]` Stage 1: Memory Scanning & Bitmasks
+- `[{s2}]` Stage 2: Pointer Chains & Auto Assembler
+- `[{s3}]` Stage 3: Shared Code Entity Filters
+- `[{s4}]` Stage 4: .NET & Unity Mono Dissection
+- `[{s5}]` Stage 5: C++ VMT & Internal DLL Hooks
+- `[{s6}]` Stage 6: UE4/5 SDK & 3D WorldToScreen Math
+- `[{s7}]` Stage 7: IL2CPP & Custom Bytecode VMs
+- `[{s8}]` Stage 8: Symbolic Z3, O-LLVM & VMI
+
+</details>
 <!-- RPG_CARD_END -->"""
 
 
 def extract_current_player_name(md_text: str) -> str:
-    m = re.search(r"ADVENTURER\s*:\s*([^\s].*?)\s+CLASS\s*:", md_text)
+    m = re.search(r"\|\s*`([^`]+)`\s*\|\s*\*\*Tier\s+", md_text)
     if m:
         return m.group(1).strip()
+    m_old = re.search(r"ADVENTURER\s*:\s*([^\s].*?)\s+CLASS\s*:", md_text)
+    if m_old:
+        return m_old.group(1).strip()
     return "New Challenger"
 
 
